@@ -42,19 +42,10 @@ describe('context actions', () => {
     expect(actions.putAway).toHaveBeenCalledOnce();
   });
 
-  it('offers to try Spotify again while it cannot be reached, hands busy or not', async () => {
-    const actions = setState({onPlatter: {recordId: 'a', side: 0}, spotify: 'unavailable'});
+  it('stays the same row whatever Spotify does: Retry is offered in the hint line', () => {
+    setState({onPlatter: {recordId: 'a', side: 0}, spotify: 'unavailable'});
     render(<ContextActions />);
-    expect(names()).toEqual(['Retry Spotify', 'Flip to side B', 'Brush', 'Put away']);
-    act(() => useApp.setState({busy: true}));
-    expect(screen.getByRole('button', {name: 'Retry Spotify'})).toBeEnabled();
-    await press('Retry Spotify');
-    expect(actions.retrySpotify).toHaveBeenCalledOnce();
-
-    for (const spotify of ['idle', 'loading', 'ready', 'needsTap'] as const) {
-      act(() => useApp.setState({spotify}));
-      expect(names()).not.toContain('Retry Spotify');
-    }
+    expect(names()).toEqual(['Flip to side B', 'Brush', 'Put away']);
   });
 
   it('offers nothing with empty hands and an empty platter', () => {

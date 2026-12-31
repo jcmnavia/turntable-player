@@ -1,4 +1,5 @@
 import {act, render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {describe, expect, it} from 'vitest';
 import type {RefusalReason} from '../sim/types';
 import {useApp} from '../state/store';
@@ -60,6 +61,20 @@ describe('hint line', () => {
     expect(region(container)).toBe(before);
     act(() => useApp.setState({hover: null}));
     expect(before).toBeEmptyDOMElement();
+  });
+
+  it('offers Retry inside a hint that asks for it, and never inside a refusal', async () => {
+    const actions = setState({
+      hint: {text: "Spotify can't be reached.", tone: 'warn', retry: true},
+    });
+    render(<HintLine />);
+    await userEvent.click(screen.getByRole('button', {name: 'Retry'}));
+    expect(actions.retrySpotify).toHaveBeenCalledOnce();
+
+    act(() => useApp.setState({refusal: 'noPower'}));
+    expect(screen.queryByRole('button', {name: 'Retry'})).not.toBeInTheDocument();
+    act(() => useApp.setState({refusal: null, hint: {text: 'Press Start', tone: 'info'}}));
+    expect(screen.queryByRole('button', {name: 'Retry'})).not.toBeInTheDocument();
   });
 
   it('puts an orange dot before a warning only', () => {

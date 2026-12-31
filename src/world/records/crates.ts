@@ -264,11 +264,6 @@ export class Riffle {
     this.travel[crate] = 0;
   }
 
-  closeAll(): void {
-    this.focus.fill(null);
-    this.travel.fill(0);
-  }
-
   /** Opens the crate at a record, and returns its slot. */
   open(recordId: string): Slot | null {
     const slot = this.model.slots.find((s) => s.recordId === recordId) ?? null;

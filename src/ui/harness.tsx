@@ -1,5 +1,6 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
+import {SPOTIFY_HINTS} from '../state/hints';
 import {initialState, unboundActions, useApp} from '../state/store';
 import type {AppActions, AppState} from '../state/types';
 import '../styles.css';
@@ -46,12 +47,12 @@ const STATES: Record<string, Partial<AppState>> = {
   spotifyNeedsTap: {
     ...onPlatter,
     spotify: 'needsTap',
-    hint: {text: 'Tap play on the Spotify card to start it.', tone: 'warn'},
+    hint: SPOTIFY_HINTS.needsTap,
   },
   spotifyUnavailable: {
     ...onPlatter,
     spotify: 'unavailable',
-    hint: {text: "Spotify can't be reached. The deck still works.", tone: 'warn'},
+    hint: SPOTIFY_HINTS.unavailable,
   },
   house,
   library: {...onPlatter, panel: 'library'},

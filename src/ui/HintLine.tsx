@@ -13,6 +13,7 @@ export function HintLine() {
   const refusal = useApp((s) => s.refusal);
   const hint = useApp((s) => s.hint);
   const hover = useApp((s) => s.hover);
+  const retry = useApp((s) => s.actions.retrySpotify);
   const said = refusal ? REFUSALS[refusal] : hint?.text;
   const warn = !refusal && hint?.tone === 'warn';
 
@@ -25,6 +26,11 @@ export function HintLine() {
         <p className="tt-glass tt-hint">
           {warn && <span className="tt-dot" aria-hidden="true" />}
           {said}
+          {!refusal && hint?.retry && (
+            <button type="button" className="tt-button tt-primary" onClick={retry}>
+              Retry
+            </button>
+          )}
         </p>
       )}
     </div>

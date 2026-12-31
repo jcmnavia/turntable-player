@@ -69,7 +69,7 @@ export class Interaction {
   onMove: (x: number, y: number) => void = () => {};
   /** The material a hovered mesh shows instead of its own. */
   hoverMaterial: (material: Material) => Material = (m) => m;
-  /** The last pointer to act was a finger, which is over nothing once it lifts. */
+  /** The last pointer to act was a finger or a pen, which is over nothing once it lifts. */
   touch = false;
 
   private readonly entries: Entry[] = [];
@@ -139,7 +139,7 @@ export class Interaction {
   }
 
   private place(event: PointerEvent | WheelEvent): void {
-    if ('pointerType' in event) this.touch = event.pointerType === 'touch';
+    if ('pointerType' in event) this.touch = event.pointerType !== 'mouse';
     const rect = this.canvas.getBoundingClientRect();
     this.ndc.set(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -247,6 +247,8 @@ export class Interaction {
   };
 
   private readonly down = (event: PointerEvent): void => {
+    // The main button only: the menu another one opens would swallow its release.
+    if (event.button !== 0) return;
     this.place(event);
     this.last = {x: event.clientX, y: event.clientY};
     this.pinch.set(event.pointerId, {x: event.clientX, y: event.clientY});

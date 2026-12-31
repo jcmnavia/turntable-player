@@ -6,9 +6,9 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 
 - **Folder and branch:** `/Users/juan/Documents/repos/jcmn.dev/turntable-player`, branch `feat/turntable-player`. `main` holds one empty root commit. There is no remote yet.
 - **Done:** every task. The app runs end to end: crates with 46 records (42 through Spotify, 4 shellac 78s of our own), jackets, the deck with all its parts, tips, brush, three looks, the interface, saved settings.
-- **Proved:** 737 unit and component tests; 34 browser tests (`pnpm e2e`): a Spotify record against the fake player (also unreachable, then Retry), the deck, the 78s with real sound analysis, the crates with a mouse and with a finger, a change of quality that neither holds the deck up nor wipes the picture, and six screen sizes on which no part of the deck may be under the interface. By hand against the real Spotify embed, signed out, muted, in headless Chrome at 60 frames a second on WebGPU. Pictures of seventeen states at seven screen sizes, all looked at.
+- **Proved:** 758 unit and component tests; 34 browser tests (`pnpm e2e`): a Spotify record against the fake player (also unreachable, then Retry), the deck, the 78s with real sound analysis, the crates with a mouse and with a finger, a change of quality that neither holds the deck up nor wipes the picture, and six screen sizes on which no part of the deck may be under the interface. By hand against the real Spotify embed, signed out, muted, in headless Chrome at 60 frames a second on WebGPU. Pictures of seventeen states at seven screen sizes, all looked at.
 - **Desk dry run, first round** (three testers on a frozen build, at desktop, tablet and phone sizes): everything they found is fixed or answered below.
-- **Review:** pass 1 done and fixed (commit `7c7be3c`). Pass 2 (everything since pass 1) found eight things, four of them real bugs, all fixed in the commit that follows this line's own; they are listed under the table below. Next: pass 3 on what pass 2 changed, the testers' second round (running on a build frozen before pass 2), then the judge.
+- **Review:** pass 1 done and fixed (commit `7c7be3c`). Pass 2 (everything since pass 1) found eight things, all fixed (`b067185`). Pass 3 (what pass 2 changed) found ten, most of them in the crates again, so that part was rewritten as one module with one rule (`src/app/crateHands.ts`, 19 tests) instead of being patched a third time; all ten are answered below. Next: pass 4 on what pass 3 changed, the testers' second round (running on a build frozen before pass 2), then the judge.
 - **After that:** the repository and the PRs, which wait for the user.
 - **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; set `PORT` for another). `pnpm test` runs the unit tests, `pnpm e2e` the browser tests (they start the server themselves), `pnpm check` types and lint.
 - **Pictures:** not in the repository (screenshots stay out of git). The last set is in `/tmp/tt-fix/shots/` (contact sheets in `sheets/`), made by `/tmp/tt-fix/main/gallery.mjs` against the dev server.
@@ -47,6 +47,16 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 - A crate could fall shut while a sleeve was sliding back into it.
 - Found while testing those: pointing at the 78s' tab flipped the tab away from under the pointer, and the crate shut again 1.4 s later. A crate now stays open while the pointer is anywhere within it, and a sleeve that is still falling does not take the pointer.
 - From the review of the layout: the rows of chips and actions were measured with a font only Apple has. A narrow face is now named for Android too, and the tight row applies up to 374 px.
+
+### What review pass 3 found
+
+- Spotify's warnings (needs a tap, cannot be reached) were hidden whenever a crate was open or a jacket in the hand, which on a touch screen is most of the time. They come first in the hint line now, wherever the user is.
+- "Retry Spotify" among the action buttons disappeared with a panel open on a phone and changed the shape of the row. Retry is a button inside the hint itself now: always in sight, and the row of actions never changes with Spotify's state.
+- A click on the cover that shows was dropped while that sleeve was still coming to rest. The guard against falling sleeves is for the hover only.
+- A crate could shut under a still pointer when the hands finished a task, and (older) while a sleeve slid back in after the mouse had left. One rule now decides: a crate stays open while the pointer is within it, a jacket is in the hand, the hands are at work, or a finger opened it and the view is still on the crates.
+- A right click left the pointer stuck pressed on macOS (the menu swallows the release): only the main button presses. A pen was taken for a mouse: it lifts like a finger.
+- The invisible room round a crate showed a hand cursor and took clicks: it has neither now.
+- "The cover is shut", a record's name and Spotify's hint texts were each written more than once: one definition each.
 
 ### What the user decided
 

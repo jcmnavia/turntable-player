@@ -32,6 +32,8 @@ export type Phase =
 export interface Hint {
   text: string;
   tone: 'info' | 'warn';
+  /** Offers to try Spotify again, in the hint itself. */
+  retry?: boolean;
 }
 
 export interface Toast {

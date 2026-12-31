@@ -739,6 +739,19 @@ body {
     vertical-align: 1px;
   }
 
+  /* A button in a hint (Retry) rides in the pill; on a touch screen it makes the pill taller. */
+  .tt-hint .tt-button {
+    min-height: calc(var(--control) - 16px);
+    margin: -2px -8px -2px 10px;
+    vertical-align: middle;
+  }
+
+  @media (pointer: coarse) {
+    .tt-hint .tt-button {
+      min-height: var(--control);
+    }
+  }
+
   .tt-toasts {
     position: absolute;
     z-index: 20;

@@ -22,7 +22,7 @@ function setup(handlers: Partial<Handlers>) {
     const event = new MouseEvent(type, {clientX: x, clientY: y, bubbles: true});
     canvas.dispatchEvent(Object.assign(event, {pointerType}));
   };
-  return {pointer, fire, box};
+  return {pointer, fire, box, canvas};
 }
 
 describe('pointer on a part', () => {
@@ -150,7 +150,7 @@ describe('pointer on a part', () => {
     expect(hoverMove).toHaveBeenCalled();
   });
 
-  it('knows whether the last pointer was a finger', () => {
+  it('knows whether the last pointer was a finger or a pen, which lift off the screen', () => {
     const {pointer, fire} = setup({click});
     fire('pointermove', 100, 100);
     expect(pointer.touch).toBe(false);
@@ -159,5 +159,21 @@ describe('pointer on a part', () => {
     fire('pointerup', 100, 100, 'touch');
     fire('pointermove', 100, 100, 'mouse');
     expect(pointer.touch).toBe(false);
+    fire('pointerdown', 100, 100, 'pen');
+    expect(pointer.touch).toBe(true);
+  });
+
+  it('takes a press of the main button only: a menu would swallow the release of another', () => {
+    const {pointer, fire, canvas} = setup({click, dragStart, drag});
+    const background = vi.fn();
+    pointer.onBackgroundDrag = background;
+    const event = new MouseEvent('pointerdown', {clientX: 100, clientY: 100, button: 2});
+    canvas.dispatchEvent(Object.assign(event, {pointerType: 'mouse'}));
+    // No release follows. The mouse moves on with no button down.
+    fire('pointermove', 140, 100);
+    fire('pointermove', 180, 100);
+    expect(drag).not.toHaveBeenCalled();
+    expect(background).not.toHaveBeenCalled();
+    expect(click).not.toHaveBeenCalled();
   });
 });
