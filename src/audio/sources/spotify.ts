@@ -13,8 +13,13 @@ const FROM_START = 0.01;
 const JOIN_WITHIN = 1500;
 /** An update this close (ms) to the duration is the end of the track. */
 const END_WITHIN = 350;
-/** A pause this soon (ms) after our own `pause()` is its doing, not the user's. */
+/** What the player reports this soon (ms) after our own `pause()` is not the user's doing. */
 const OWN_PAUSE = 800;
+/**
+ * The real player drops a `pause()` sent before it has started. Playback this soon (ms) after one
+ * is our own `play()` landing late, and is paused again.
+ */
+const LATE_START = 2500;
 /** Playback this soon (ms) after `ended` is the player settling, not the user. */
 const OWN_END = 1500;
 
@@ -106,6 +111,8 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
   let loadedUri = '';
   let last: SpotifyPlaybackData | null = null;
   let sounding = false;
+  /** The loaded track has sounded and not ended. Only then does the real player obey a seek. */
+  let started = false;
   /** Seconds each track plays for, as the player reported it. */
   const measured = new Map<string, number>();
   /** Without a sign-in every track is a clip: the length last seen of one. */
@@ -127,6 +134,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
   let watchdog: unknown = null;
   let refused = false;
   let pausedAt = -Infinity;
+  let lateUntil = -Infinity;
   let endedAt = -Infinity;
   let announced = false;
   let transport: Transport = {
@@ -155,6 +163,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
   const awaitSound = () => {
     starting = true;
     heard = false;
+    lateUntil = -Infinity;
     stopWatchdog();
     watchdog = setTimer(() => {
       watchdog = null;
@@ -165,6 +174,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
 
   const pause = () => {
     pausedAt = now();
+    if (starting) lateUntil = pausedAt + LATE_START;
     starting = heard = sounding = false;
     stopWatchdog();
     controller?.pause();
@@ -177,7 +187,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
 
   const loadTrack = (uri: string, startAt?: number) => {
     loadedUri = uri;
-    sounding = false;
+    sounding = started = false;
     if (startAt === undefined) controller?.loadUri(uri);
     else controller?.loadUri(uri, false, startAt);
   };
@@ -196,7 +206,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
       if (wanted.fraction > FROM_START) pendingSeek = wanted.fraction;
       if (uri !== loadedUri) loadTrack(uri);
       controller?.play();
-    } else if (uri !== loadedUri) {
+    } else if (uri !== loadedUri || !started) {
       loadTrack(uri, wanted.fraction * seconds);
       controller?.play();
     } else {
@@ -229,6 +239,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     };
     const events: SourceEvent[] = [{type: 'transport', transport: getTransport()}];
 
+    const late = !isPaused && now() < lateUntil;
     const audible = !isPaused && duration > 0;
     if (audible && refused) {
       refused = false;
@@ -241,6 +252,10 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     }
 
     const atEnd = duration > 0 && position >= data.duration - END_WITHIN;
+    if (uri === loadedUri) {
+      if (atEnd) started = false;
+      else if (audible) started = true;
+    }
     if (engaged && atEnd && uri === wantedUri()) {
       engaged = false;
       pendingSeek = null;
@@ -248,7 +263,13 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
       events.push({type: 'ended', track: wanted.track});
     } else if (!engaged) {
       if (isPaused) announced = false;
-      else if (audible && !announced && now() - endedAt >= OWN_END) {
+      else if (
+        audible &&
+        !late &&
+        !announced &&
+        now() - pausedAt > OWN_PAUSE &&
+        now() - endedAt >= OWN_END
+      ) {
         announced = true;
         events.push({type: 'external', playing: true});
       }
@@ -258,7 +279,8 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     }
 
     events.forEach(emit);
-    // After the events: a listener may have moved the needle, which cancels or replaces the seek.
+    // Both after the events: a listener may have moved the needle, which changes what is due.
+    if (late && now() < lateUntil) pause();
     if (pendingSeek !== null && heard) {
       const seconds = pendingSeek * duration;
       pendingSeek = null;

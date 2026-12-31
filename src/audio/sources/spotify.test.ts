@@ -2,7 +2,12 @@
 import {describe, expect, it} from 'vitest';
 import {createFakeSpotify, type FakeSpotifyOptions} from '../testing/fakeSpotifyApi';
 import type {SourceEvent, SourceTrack} from '../types';
-import {createSpotifySource, type SpotifyOptions} from './spotify';
+import {
+  createSpotifySource,
+  type SpotifyController,
+  type SpotifyOptions,
+  type SpotifyPlaybackData,
+} from './spotify';
 
 const A = 'spotify:track:a';
 const B = 'spotify:track:b';
@@ -40,8 +45,38 @@ function manualClock() {
 /** Lets every settled promise run. */
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
+/**
+ * Sends the source an update the fake would not: the real player also reports things late, or
+ * before it has started.
+ */
+function tapUpdates(fake: ReturnType<typeof createFakeSpotify>) {
+  let send: (event: {data: SpotifyPlaybackData}) => void = () => {};
+  const create = fake.api.createController;
+  fake.api.createController = (element, options, callback) =>
+    create(element, options, (controller) => {
+      const add = controller.addListener.bind(controller) as (name: string, fn: unknown) => void;
+      controller.addListener = ((name: string, fn: typeof send) => {
+        if (name === 'playback_update') send = fn;
+        add(name, fn);
+      }) as SpotifyController['addListener'];
+      callback(controller);
+    });
+  return (data: Partial<SpotifyPlaybackData> = {}) =>
+    send({
+      data: {
+        isPaused: false,
+        isBuffering: false,
+        duration: 15636,
+        position: 3000,
+        playingURI: A,
+        ...data,
+      },
+    });
+}
+
 function setup(fakeOptions: FakeSpotifyOptions = {}, options: SpotifyOptions = {}) {
   const fake = createFakeSpotify(fakeOptions);
+  const send = tapUpdates(fake);
   const clock = manualClock();
   const source = createSpotifySource({loadApi: async () => fake.api, ...clock, ...options});
   const host = document.createElement('div');
@@ -78,7 +113,7 @@ function setup(fakeOptions: FakeSpotifyOptions = {}, options: SpotifyOptions = {
   /** The calls made since the last time this was asked. */
   const newCalls = () => fake.calls.splice(0);
 
-  return {fake, clock, source, host, events, run, load, ready, of, signals, newCalls};
+  return {fake, send, clock, source, host, events, run, load, ready, of, signals, newCalls};
 }
 
 describe('mount and load', () => {
@@ -247,6 +282,68 @@ describe('engage', () => {
     run(100);
     expect(source.getTransport()).toMatchObject({engaged: true, time: 7.818});
   });
+
+  it('plays a track under 1 % from its start', async () => {
+    const {source, ready, run, newCalls} = setup();
+    await ready();
+    newCalls();
+    source.engage({track: 0, fraction: 0.005});
+    run(2000);
+    expect(newCalls()).toEqual(['play']);
+  });
+
+  it('does not take a short track, or a signed-in one, for a clip', async () => {
+    const short = setup({previewMs: 14_000});
+    short.source.mount(short.host);
+    await short.load(TRACKS.map((track) => ({...track, duration: 30})));
+    short.source.setRate(1);
+    const full = setup({signedIn: true, fullMs: {[A]: 200_000, [B]: 180_000}});
+    await full.ready();
+
+    for (const {source, run, newCalls} of [short, full]) {
+      source.engage({track: 0, fraction: 0});
+      run(1000);
+      newCalls();
+      source.engage({track: 1, fraction: 0.5});
+      expect(newCalls()).toEqual([`loadUri ${B} 0`, 'play']);
+    }
+  });
+
+  it('seeks only once the track sounds', async () => {
+    const {source, ready, send, newCalls} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0.5});
+    newCalls();
+    send({isPaused: true});
+    expect(newCalls()).toEqual([]);
+    send();
+    expect(newCalls()).toEqual(['seek 7.818']);
+  });
+
+  // The real player drops a seek on a track it has not sounded yet, or has finished.
+  it('loads at the point, rather than seek, a track not yet sounded', async () => {
+    const {source, ready, load, run, newCalls} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(1000);
+    source.disengage();
+    await load([TRACKS[1], TRACKS[0]]);
+    newCalls();
+
+    source.engage({track: 0, fraction: 0.5});
+    expect(newCalls()).toEqual([`loadUri ${B} 7.818`, 'play']);
+  });
+
+  it('loads at the point, rather than seek, a track that has ended', async () => {
+    const {source, ready, run, newCalls} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(20_000);
+    newCalls();
+
+    source.engage({track: 0, fraction: 0.5});
+    expect(newCalls()).toEqual([`loadUri ${A} 7.818`, 'play']);
+  });
 });
 
 describe('speed', () => {
@@ -394,6 +491,119 @@ describe('the user inside the card', () => {
   });
 });
 
+// What the real player does that the fake does not.
+describe('updates that are not the user', () => {
+  it('ignores the pauses the player reports before a loaded track sounds', async () => {
+    const {source, ready, run, send, signals} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(3000);
+    source.engage({track: 1, fraction: 0.5});
+    send({isPaused: true, isBuffering: true, playingURI: B, position: 7818});
+    expect(signals()).toEqual([]);
+    expect(source.getTransport().engaged).toBe(true);
+  });
+
+  it('pauses before the player has said anything, when the needle leaves', async () => {
+    const {source, ready, newCalls} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    newCalls();
+    source.disengage();
+    expect(newCalls()).toEqual(['pause']);
+  });
+
+  it('pauses again when the player drops a pause sent before it started', async () => {
+    const {source, ready, clock, send, signals, newCalls} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    source.disengage();
+    newCalls();
+
+    clock.advance(1100);
+    send();
+    expect(newCalls()).toEqual(['pause']);
+    expect(signals()).toEqual([]);
+
+    // Much later it can only be the user.
+    clock.advance(1500);
+    send();
+    expect(newCalls()).toEqual([]);
+    expect(signals()).toEqual([{type: 'external', playing: true}]);
+  });
+
+  it('does the same when the platter slows before the player started', async () => {
+    const {source, ready, send, signals, newCalls} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    source.setRate(0);
+    newCalls();
+    send();
+    expect(newCalls()).toEqual(['pause']);
+    expect(source.getTransport().engaged).toBe(true);
+    send({isPaused: true});
+    expect(signals()).toEqual([]);
+  });
+
+  it('lets it start when the platter is back at speed', async () => {
+    const {source, ready, send, newCalls} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    source.setRate(0);
+    source.setRate(1);
+    newCalls();
+    send();
+    expect(newCalls()).toEqual([]);
+  });
+
+  it('waits out an update already on its way when the needle leaves', async () => {
+    const {source, ready, run, clock, send, signals} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(3000);
+    source.disengage();
+
+    send();
+    clock.advance(800);
+    send();
+    expect(signals()).toEqual([]);
+    clock.advance(1);
+    send();
+    expect(signals()).toEqual([{type: 'external', playing: true}]);
+  });
+
+  it('takes a pause soon after our own for ours', async () => {
+    const {source, ready, run, clock, send, signals} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(3000);
+    source.setRate(0);
+    source.setRate(1);
+
+    send();
+    send({isPaused: true});
+    expect(signals()).toEqual([]);
+    clock.advance(801);
+    send({isPaused: true});
+    expect(signals()).toEqual([{type: 'external', playing: false}]);
+  });
+
+  it('takes playback right after the end for the player settling', async () => {
+    const {source, ready, clock, send, signals} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    send({position: 15636});
+    expect(signals()).toEqual([{type: 'ended', track: 0}]);
+
+    clock.advance(1499);
+    send();
+    expect(signals()).toHaveLength(1);
+    clock.advance(1);
+    send();
+    expect(signals().at(-1)).toEqual({type: 'external', playing: true});
+  });
+});
+
 describe('a browser that wants a tap', () => {
   it('says blocked after 2.5 s, and unblocked once the user taps', async () => {
     const {fake, source, ready, run, signals} = setup({blockPlay: true});
@@ -523,6 +733,35 @@ describe('a player that cannot be loaded', () => {
 });
 
 describe('dispose', () => {
+  it('destroys a player that the API hands over after it', async () => {
+    const {fake, source, host} = setup();
+    let handOver = () => {};
+    const create = fake.api.createController;
+    fake.api.createController = (element, options, callback) => {
+      handOver = () => create(element, options, callback);
+    };
+    source.mount(host);
+    void source.load(TRACKS);
+    await flush();
+    source.dispose();
+    handOver();
+    expect(fake.calls).toEqual(['destroy']);
+  });
+
+  it('says nothing about a load that fails after it', async () => {
+    let fail = () => {};
+    const loadApi = () =>
+      new Promise<never>((_resolve, reject) => (fail = () => reject(new Error('no script'))));
+    const {source, host, events} = setup({}, {loadApi});
+    source.mount(host);
+    const rejected = expect(source.load(TRACKS)).rejects.toThrow('spotify unavailable');
+    await flush();
+    source.dispose();
+    fail();
+    await rejected;
+    expect(events).toEqual([]);
+  });
+
   it('destroys the player, drops its timers and tells subscribers nothing more', async () => {
     const {fake, source, ready, clock, events, newCalls} = setup({blockPlay: true});
     await ready();
