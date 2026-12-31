@@ -29,7 +29,7 @@ export function SettingsPanel() {
         options={QUALITY_CHOICES}
         onChoose={actions.setQuality}
       />
-      <div className="tt-row">
+      <div className="flex flex-wrap gap-2">
         <button type="button" className="tt-button" aria-pressed={mute.muted} onClick={mute.toggle}>
           {mute.label}
         </button>

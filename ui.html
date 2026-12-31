@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Turntable: interface</title>
+    <style>
+      /* A stand-in for the room, warm and dark with a lit spot, so that the glass shows. */
+      #world {
+        background:
+          radial-gradient(ellipse 45% 40% at 52% 48%, #d9a066 0%, rgba(217, 160, 102, 0) 70%),
+          linear-gradient(165deg, #2a2030 0%, #6b4232 45%, #b97a4a 68%, #3a2620 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="world" aria-hidden="true"></div>
+    <div id="ui"></div>
+    <script type="module" src="/src/ui/harness.tsx"></script>
+  </body>
+</html>

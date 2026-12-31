@@ -16,6 +16,7 @@ export function Choices<T extends string | number>({
   options,
   onChoose,
   variant = 'row',
+  numeric,
   disabled,
   describedBy,
 }: {
@@ -24,6 +25,8 @@ export function Choices<T extends string | number>({
   options: readonly Choice<T>[];
   onChoose: (value: T) => void;
   variant?: 'row' | 'list';
+  /** The labels are numbers. */
+  numeric?: boolean;
   disabled?: boolean;
   describedBy?: string;
 }) {
@@ -33,6 +36,7 @@ export function Choices<T extends string | number>({
     <fieldset
       className="tt-choices"
       data-variant={variant}
+      data-numeric={numeric}
       disabled={disabled}
       aria-describedby={describedBy}
     >

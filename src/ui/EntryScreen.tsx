@@ -15,7 +15,7 @@ export function EntryScreen() {
   return (
     <main className="tt-veil">
       <div className="tt-paper tt-entry">
-        <h1 className="tt-wordmark">Turntable</h1>
+        <h1 className="tt-wordmark text-3xl">Turntable</h1>
         <p>A record player you operate by hand. Sound on.</p>
         <div className="tt-loading">
           {!ready && (

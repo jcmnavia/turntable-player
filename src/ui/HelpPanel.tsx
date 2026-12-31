@@ -14,7 +14,7 @@ export function HelpPanel() {
   return (
     <Panel panel="help">
       <h3 className="tt-label">How it works</h3>
-      <ol className="tt-steps">
+      <ol className="list-decimal space-y-1 pl-5">
         {STEPS.map((step) => (
           <li key={step}>{step}</li>
         ))}

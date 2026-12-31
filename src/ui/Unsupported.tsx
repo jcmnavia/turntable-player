@@ -33,7 +33,7 @@ export function Unsupported() {
   return (
     <main className="tt-page">
       <div className="tt-page-inner">
-        <h1 className="tt-wordmark">Turntable</h1>
+        <h1 className="tt-wordmark text-3xl">Turntable</h1>
         <p>This browser can't draw the room (it needs WebGL 2 or WebGPU). Here are the records:</p>
         <ul>
           {catalog.map((record) => (

@@ -72,8 +72,8 @@ export function LibraryPanel() {
                   style={{backgroundColor: cover.palette[0]}}
                   aria-hidden="true"
                 />
-                <span className="tt-record-text">
-                  <span className="tt-record-title">{title}</span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="tt-record-title font-semibold">{title}</span>
                   <span className="tt-soft">
                     {artist} · <span className="tt-num">{year}</span>
                   </span>

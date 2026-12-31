@@ -89,7 +89,7 @@ export function ControlsPanel() {
 
   return (
     <Panel panel="controls">
-      <div className="tt-row">
+      <div className="flex flex-wrap gap-2">
         <button type="button" className="tt-button" aria-pressed={power} onClick={actions.power}>
           <span className="tt-led" data-on={power} aria-hidden="true" />
           Power
@@ -102,6 +102,7 @@ export function ControlsPanel() {
 
       <Choices
         legend="Speed"
+        numeric
         value={speed}
         options={SPEED_CHOICES}
         onChoose={actions.setSpeed}
@@ -125,7 +126,7 @@ export function ControlsPanel() {
         </p>
       )}
 
-      <div className="tt-row">
+      <div className="flex flex-wrap gap-2">
         <button type="button" className="tt-button" aria-pressed={cueUp} onClick={actions.cue}>
           <span aria-hidden="true">{cueUp ? '▲' : '▼'}</span>
           Cue up/down
@@ -164,7 +165,7 @@ export function ControlsPanel() {
         format={(value) => `${value}`}
         onMove={(value) => actions.setVolume(value / 100)}
       />
-      <div className="tt-row">
+      <div className="flex flex-wrap gap-2">
         <button type="button" className="tt-button" onClick={actions.toggleLamp}>
           {lampOn ? 'Lamp off' : 'Lamp on'}
         </button>
