@@ -73,7 +73,7 @@ export function buildDisc(
   root.add(body);
 
   const makeSurface = (side: number): Mesh => {
-    const surface = ctx.part(polarRing(spec.labelRadius, spec.outerRadius - edge, 160, 4), slot, {
+    const surface = ctx.part(polarRing(spec.labelRadius, spec.outerRadius - edge, 192, 10), slot, {
       grooves: sides[side].grooves,
     });
     surface.castShadow = false;

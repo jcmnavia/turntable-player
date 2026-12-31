@@ -351,6 +351,8 @@ export class Records {
   async autoplay(): Promise<void> {
     const {host} = this;
     const {deck} = host;
+    // The record may have landed this very frame: let the deck hear of it first.
+    await host.tweens.until(() => deck.record !== null, 0.5);
     if (!deck.record) return;
     await this.openCover();
     if (!deck.power) host.send({type: 'power'});

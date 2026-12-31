@@ -131,6 +131,7 @@ export function extrude(shape: Shape, depth: number, bevel = 0): BufferGeometry 
 export function polarRing(inner: number, outer: number, around = 128, across = 6): BufferGeometry {
   const positions: number[] = [];
   const normals: number[] = [];
+  const tangents: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
   for (let j = 0; j <= across; j++) {
@@ -141,6 +142,8 @@ export function polarRing(inner: number, outer: number, around = 128, across = 6
       const a = u * Math.PI * 2;
       positions.push(Math.cos(a) * r, 0, Math.sin(a) * r);
       normals.push(0, 1, 0);
+      // Along the grooves. Given per vertex: derived per triangle it would facet the shine.
+      tangents.push(-Math.sin(a), 0, Math.cos(a), 1);
       uvs.push(u, v);
     }
   }
@@ -157,6 +160,7 @@ export function polarRing(inner: number, outer: number, around = 128, across = 6
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('tangent', new Float32BufferAttribute(tangents, 4));
   geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   return geometry;
