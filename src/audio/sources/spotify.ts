@@ -326,7 +326,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     }
 
     // The card was started under a platter that is not at speed.
-    const stray = !atSpeed && sounding && now() - pausedAt > OWN_PAUSE;
+    const stray = sounding && now() - pausedAt > OWN_PAUSE;
 
     events.forEach(emit);
     if (ended) emit({type: 'transport', transport: getTransport()});
@@ -374,10 +374,8 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     clearTimer(readyTimer);
     settle = () => {};
     connection = reloading = answer = null;
-    loadedUri = '';
-    ready = engaged = sounding = started = starting = announced = false;
+    ready = engaged = sounding = starting = false;
     pendingSeek = null;
-    lateUntil = -Infinity;
     transport = {...transport, playing: false, buffering: false};
     unavailable = true;
     emit({type: 'blocked', reason: 'unavailable'});

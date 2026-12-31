@@ -541,14 +541,24 @@ describe('end of a track', () => {
     expect(source.getTransport()).toEqual(silent);
   });
 
+  it('plays a track again that ended a moment before its last update', async () => {
+    const {source, ready, send, newCalls} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    send({position: 15_400});
+    newCalls();
+    source.engage({track: 0, fraction: 0.99});
+    expect(newCalls().at(-1)).toBe('play');
+  });
+
   // The real player repeats its last update, still "playing", and sends no pause.
   it('takes an update at the very end for silence', async () => {
     const {source, ready, clock, send, signals, newCalls} = setup({blockPlay: true});
     await ready();
     source.engage({track: 0, fraction: 0});
     send({position: 15_636});
-    send({position: 15_636});
-    expect(source.getTransport()).toMatchObject({playing: false, fraction: 1});
+    send({position: 15_636, isBuffering: true});
+    expect(source.getTransport()).toMatchObject({playing: false, buffering: false, fraction: 1});
 
     clock.advance(2000);
     send({position: 15_636});
@@ -980,11 +990,8 @@ describe('a player that cannot be loaded', () => {
   });
 
   it('gives up on a later load that is not answered in 8 s', async () => {
-    const {fake, source, hold, ready, clock, run, signals} = setup();
+    const {fake, source, hold, ready, clock, signals} = setup();
     await ready();
-    source.engage({track: 0, fraction: 0});
-    run(3000);
-    source.disengage();
 
     hold.ready = true;
     const first = expect(source.load([TRACKS[1]])).rejects.toThrow('spotify unavailable');
@@ -996,8 +1003,12 @@ describe('a player that cannot be loaded', () => {
     clock.advance(7999);
     fake.advance(0);
     expect(signals()).toEqual([]);
+    // A needle put down just before: the failure lifts it, and nothing more is said of it.
+    source.engage({track: 0, fraction: 0});
     clock.advance(1);
     await Promise.all([first, second]);
+    expect(source.getTransport().engaged).toBe(false);
+    clock.advance(3000);
     expect(signals()).toEqual([unavailable]);
     source.engage({track: 0, fraction: 0});
     expect(source.getTransport().engaged).toBe(false);
