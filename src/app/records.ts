@@ -179,7 +179,7 @@ export class Records {
   }
 
   /** Brings the arm home and waits for it. */
-  private async armHome(): Promise<void> {
+  async armHome(): Promise<void> {
     const {host} = this;
     if (!host.deck.arm.onRest) {
       host.send({type: 'armReturn'});
@@ -187,7 +187,8 @@ export class Records {
     }
   }
 
-  private async openCover(): Promise<void> {
+  /** Opens the dust cover and waits until it is out of the way. */
+  async openCover(): Promise<void> {
     const {host} = this;
     if (!host.deck.cover.open) host.send({type: 'cover', open: true});
     await host.tweens.until(() => host.deck.cover.x > 0.8, 3);
@@ -288,6 +289,9 @@ export class Records {
     const {host} = this;
     await this.armHome();
     await this.openCover();
+    // A record is not taken off a turning platter.
+    if (host.deck.motor) host.send({type: 'startStop'});
+    await host.tweens.until(() => Math.abs(host.deck.platter.omega) < 0.05, 10);
     host.send({type: 'remove'});
     host.sideLifted(playing.record, playing.side);
     playing.specks.mesh.removeFromParent();
@@ -347,8 +351,8 @@ export class Records {
     await this.home(jacket, slot);
   }
 
-  /** Power, motor, and the needle at the start of the side. */
-  async autoplay(): Promise<void> {
+  /** Power, motor up to speed, and the needle at the start of `band`. */
+  async autoplay(band = 0): Promise<void> {
     const {host} = this;
     const {deck} = host;
     // The record may have landed this very frame: let the deck hear of it first.
@@ -357,12 +361,10 @@ export class Records {
     await this.openCover();
     if (!deck.power) host.send({type: 'power'});
     if (!deck.motor) host.send({type: 'startStop'});
-    const speed = FORMATS[deck.record.format].speed;
     await host.tweens.until(
       () => Math.abs(deck.platter.omega - omegaOf(deck.speed, deck.pitch)) < 0.03,
       4,
     );
-    if (deck.speed !== speed && deck.record.sealed) host.send({type: 'speed', speed});
-    host.send({type: 'armTo', band: 0, lower: true});
+    host.send({type: 'armTo', band, lower: true});
   }
 }

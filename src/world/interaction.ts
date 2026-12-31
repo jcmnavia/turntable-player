@@ -71,8 +71,7 @@ export class Interaction {
   private hovered: Entry | null = null;
   private pressed: {
     entry: Entry | null;
-    x: number;
-    y: number;
+    point: Vector3;
     moved: number;
     dragging: boolean;
   } | null = null;
@@ -213,7 +212,9 @@ export class Interaction {
     const handlers = pressed.entry?.handlers;
     if (!pressed.dragging && pressed.moved > CLICK_SLOP) {
       pressed.dragging = true;
-      if (!handlers?.drag) pressed.entry = null;
+      // Only now is it a drag: a press that goes nowhere stays a click.
+      if (handlers?.drag) handlers.dragStart?.({point: pressed.point});
+      else pressed.entry = null;
     }
     if (!pressed.dragging) return;
     if (pressed.entry?.handlers.drag) pressed.entry.handlers.drag(this.drag(dx, dy));
@@ -226,7 +227,7 @@ export class Interaction {
     this.pinch.set(event.pointerId, {x: event.clientX, y: event.clientY});
     if (this.pinch.size > 1) {
       // A second finger: this is a pinch, not a press.
-      this.pressed?.entry?.handlers.dragEnd?.();
+      if (this.pressed?.dragging) this.pressed.entry?.handlers.dragEnd?.();
       this.pressed = null;
       this.pinchSpan = 0;
       return;
@@ -235,15 +236,11 @@ export class Interaction {
     const picked = this.pick();
     this.pressed = {
       entry: picked?.entry ?? null,
-      x: event.clientX,
-      y: event.clientY,
+      point: picked?.point ?? new Vector3(),
       moved: 0,
       dragging: false,
     };
-    if (picked?.entry.handlers.drag) {
-      this.setHover(picked.entry);
-      picked.entry.handlers.dragStart?.({point: picked.point});
-    }
+    if (picked?.entry.handlers.drag) this.setHover(picked.entry);
   };
 
   private readonly up = (event: PointerEvent): void => {
@@ -256,7 +253,7 @@ export class Interaction {
       this.canvas.releasePointerCapture(event.pointerId);
     }
     const handlers = pressed.entry?.handlers;
-    if (handlers?.drag) handlers.dragEnd?.();
+    if (pressed.dragging && handlers?.drag) handlers.dragEnd?.();
     if (!pressed.dragging && handlers?.click) {
       this.place(event);
       const picked = this.pick();

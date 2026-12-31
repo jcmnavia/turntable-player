@@ -1,6 +1,7 @@
 /** Surface noise: the sound of the groove itself under the stylus. */
 
 import {STOPPED_RATE} from './platterDsp';
+import {prng} from '../sim/random';
 
 const LOOP_SECONDS = 4;
 const LOOP_SEED = 78;
@@ -10,25 +11,13 @@ const POPS_PER_SECOND = 6;
 /** Time constant of a pop's decay: after 1.5 ms about 5 % of it is left. */
 const POP_DECAY_SECONDS = 0.0005;
 
-/** A small seeded generator of numbers in [0, 1). */
-function mulberry32(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /** Renders `seconds` of stereo surface noise at `sampleRate`: steady hiss plus sparse pops. Pure and deterministic for a given seed. */
 export function renderCrackle(
   seconds: number,
   sampleRate: number,
   seed: number,
 ): [Float32Array, Float32Array] {
-  const random = mulberry32(seed);
+  const random = prng(seed);
   const length = Math.round(seconds * sampleRate);
   const left = new Float32Array(length);
   const right = new Float32Array(length);

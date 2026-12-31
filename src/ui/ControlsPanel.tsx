@@ -1,5 +1,5 @@
 import {useId, useState} from 'react';
-import {PITCH_RANGE, SPEEDS, STYLI, STYLUS_ORDER} from '../sim/constants';
+import {PITCH_DETENT, PITCH_RANGE, SPEEDS, STYLI, STYLUS_ORDER} from '../sim/constants';
 import {useApp} from '../state/store';
 import {Choices} from './Choices';
 import {Panel} from './Panel';
@@ -31,6 +31,7 @@ function Fader({
   reported,
   format,
   disabled,
+  settle,
   onMove,
 }: {
   label: string;
@@ -40,6 +41,8 @@ function Fader({
   reported: number;
   format: (value: number) => string;
   disabled?: boolean;
+  /** Where the control comes to rest for a value the hand gave it (a detent, say). */
+  settle?: (value: number) => number;
   onMove: (value: number) => void;
 }) {
   const id = useId();
@@ -62,7 +65,7 @@ function Fader({
         disabled={disabled}
         onChange={(event) => {
           const next = Number(event.target.value);
-          show(next);
+          show(settle ? settle(next) : next);
           onMove(next);
         }}
       />
@@ -117,6 +120,8 @@ export function ControlsPanel() {
         reported={Math.round(pitch * 1000) / 10}
         format={signedPercent}
         disabled={sealed}
+        // The deck's fader clicks into zero near the centre; the slider shows the same.
+        settle={(percent) => (Math.abs(percent) < PITCH_DETENT * 100 ? 0 : percent)}
         // Tenths of a percent, free of the slider's rounding: 1.2 is exactly 0.012.
         onMove={(percent) => actions.setPitch(Math.round(percent * 10) / 1000)}
       />

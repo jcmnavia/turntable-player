@@ -344,6 +344,20 @@ describe('the arm in the hand', () => {
     expect(deck.arm.onRest).toBe(true);
   });
 
+  it('goes home when flicked back to the rest and let go before it gets there', () => {
+    const deck = playing();
+    command(deck, {type: 'armGrab'});
+    command(deck, {type: 'armDrag', yaw: 0.6});
+    run(deck, 1);
+    command(deck, {type: 'armDrag', yaw: DECK.arm.restYaw});
+    run(deck, 0.02);
+    expect(deck.arm.yaw).toBeGreaterThan(0.3);
+    command(deck, {type: 'armRelease'});
+    const events = run(deck, 3);
+    expect(types(events)).toContain('armRested');
+    expect(deck.arm.onRest).toBe(true);
+  });
+
   it('returns home on command from anywhere', () => {
     const deck = playing();
     command(deck, {type: 'armTo', band: 1, lower: true});

@@ -139,6 +139,17 @@ describe('deck controls', () => {
     expect(button('Lamp on')).toBeInTheDocument();
   });
 
+  it('shows zero while the fader sits in its centre detent, as the deck does', () => {
+    const actions = open();
+    fireEvent.change(pitch(), {target: {value: '0.2'}});
+    expect(actions.setPitch).toHaveBeenLastCalledWith(0.002);
+    expect(pitch()).toHaveValue('0');
+    fireEvent.change(pitch(), {target: {value: '-0.3'}});
+    expect(pitch()).toHaveValue('0');
+    fireEvent.change(pitch(), {target: {value: '0.4'}});
+    expect(pitch()).toHaveValue('0.4');
+  });
+
   it('locks speed and pitch for a sealed record, and says why', () => {
     open({sealed: false});
     const locked = () => screen.queryByText('Locked for Spotify records.');

@@ -107,6 +107,7 @@ describe('houseRecord', () => {
               title: 'Dippermouth Blues',
               duration: 157.3,
               url: '/audio/78/dippermouth-blues.m4a',
+              credit: "King Oliver's Jazz Band, Gennett 5132, 1922",
               sourceUrl: 'https://example.org/dippermouth',
               licence: 'Public domain in the United States',
             },
@@ -118,6 +119,7 @@ describe('houseRecord', () => {
               title: 'Weather Bird Rag',
               duration: 162,
               url: '/audio/78/weather-bird-rag.m4a',
+              credit: 'Somebody Else, Okeh 4918, 1924',
               sourceUrl: 'https://example.org/weather-bird',
               licence: 'Public domain',
             },
@@ -147,5 +149,16 @@ describe('cleanTitle', () => {
     expect(cleanTitle('P.Y.T. (Pretty Young Thing)')).toBe('P.Y.T. (Pretty Young Thing)');
     expect(cleanTitle('Money - 2011 Remastered Version')).toBe('Money');
     expect(cleanTitle('Changes - 2015 Remaster')).toBe('Changes');
+    expect(
+      cleanTitle('Folsom Prison Blues - Live at Folsom State Prison, Folsom, CA - January 1968'),
+    ).toBe('Folsom Prison Blues');
+    expect(cleanTitle('Think - Instrumental')).toBe('Think');
+    expect(cleanTitle('Hang On to Your Love - Long Version')).toBe('Hang On to Your Love');
+    expect(cleanTitle('Blue Moon - Take 9/M')).toBe('Blue Moon');
+    expect(cleanTitle('The End of a Love Affair - Mono Take 4 with Vocal Overdub Take 8')).toBe(
+      'The End of a Love Affair',
+    );
+    expect(cleanTitle('Song 2 - 2012 Remaster')).toBe('Song 2');
+    expect(cleanTitle('Wish You Were Here - Pt. 1')).toBe('Wish You Were Here - Pt. 1');
   });
 });

@@ -17,12 +17,23 @@ describe('now playing card', () => {
     expect(container).toHaveTextContent('1923');
     expect(screen.getByText('Gaslight Blues')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
-    expect(container).toHaveTextContent('The Lantern Jazz Band, Gennett 5132, 1923');
-    expect(container).toHaveTextContent('Public domain in the United States');
+    // Side B is playing: its own credit, licence and source, not side A's.
+    expect(container).toHaveTextContent('The Lantern Jazz Band, Gennett 5140, 1924');
+    expect(container).toHaveTextContent('Public domain in the United States (1924)');
     const link = screen.getByRole('link', {name: 'Source'});
-    expect(link).toHaveAttribute('href', 'https://example.org/harbour-stomp');
+    expect(link).toHaveAttribute('href', 'https://example.org/gaslight-blues');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noreferrer');
+  });
+
+  it("falls back to the record's own credit when a side has none", () => {
+    setState({nowPlaying: {...playing, side: 0}});
+    const {container} = render(<NowPlayingCard />);
+    expect(container).toHaveTextContent('The Lantern Jazz Band, Gennett 5132, 1923');
+    expect(screen.getByRole('link', {name: 'Source'})).toHaveAttribute(
+      'href',
+      'https://example.org/harbour-stomp',
+    );
   });
 
   it('names no track between tracks', () => {

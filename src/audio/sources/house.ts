@@ -44,13 +44,15 @@ export function createHouseSource(deps: HouseDeps): MusicSource {
   let rate = 0;
   /** Counts loads, so that one that was overtaken can tell. */
   let latest = 0;
+  /** Counts needle drops, so that a report from before the last one can be told apart. */
+  let drop = 0;
   let port: MessagePort | null = null;
 
   const moving = () => Math.abs(rate) > STOPPED_RATE;
   const emit = (event: SourceEvent) => listeners.forEach((listener) => listener(event));
 
   function receive({data}: MessageEvent<PlatterReport>): void {
-    if (!transport.engaged || data.track !== transport.track) return;
+    if (!transport.engaged || data.track !== transport.track || data.seq !== drop) return;
     // The transport is changed before anyone hears of it: a listener may engage straight away.
     if (data.type === 'position') {
       const {sampleRate} = tracks[data.track];
@@ -111,7 +113,7 @@ export function createHouseSource(deps: HouseDeps): MusicSource {
       const node = deps.getNode();
       const size = tracks[track];
       if (!node || !size) return;
-      send(node, {type: 'engage', track, fraction});
+      send(node, {type: 'engage', track, fraction, seq: ++drop});
       transport = {
         engaged: true,
         playing: moving(),

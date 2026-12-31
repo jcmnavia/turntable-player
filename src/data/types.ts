@@ -31,7 +31,8 @@ export interface CatalogTrack {
   spotifyUri?: string;
   /** Path under the site root for house records, e.g. `/audio/78/dippermouth-blues.m4a`. */
   url?: string;
-  /** For house records: the page this side's recording was taken from, and its licence line. */
+  /** For house records: who plays on this side, the page its recording was taken from, and its licence line. */
+  credit?: string;
   sourceUrl?: string;
   licence?: string;
 }

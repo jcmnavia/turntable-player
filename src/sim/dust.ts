@@ -2,30 +2,13 @@
  * Dust on a record, 0 = clean to 1 = filthy. All results are clamped to 0..1.
  */
 
+import {hash, prng} from './random';
 import {clamp} from './springs';
 
 /** Dust gathered per day in the sleeve. */
 const DUST_PER_DAY = 0.01;
 /** Share of the dust that one turn under the brush leaves behind. */
 const LEFT_PER_TURN = 0.35;
-
-/** 32-bit FNV-1a over the UTF-16 code units of `text`. */
-function hash(text: string): number {
-  let value = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 0x01000193);
-  return value >>> 0;
-}
-
-/** mulberry32: a small seeded generator of numbers in 0..1. */
-function random(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), state | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
 
 /** Dust a record has when it is first seen: 0.25 to 0.7, the same every time for the same id. */
 export function initialDust(recordId: string): number {
@@ -62,7 +45,7 @@ export function crackleLevel(dust: number, tipNoise: number, mismatch: boolean):
  * every time.
  */
 export function specks(recordId: string, count: number): {r: number; a: number; rank: number}[] {
-  const next = random(hash(recordId));
+  const next = prng(hash(recordId));
   return Array.from({length: count}, () => ({
     // The square root spreads the specks evenly over the area.
     r: Math.sqrt(next()),

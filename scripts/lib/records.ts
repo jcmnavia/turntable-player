@@ -41,9 +41,13 @@ export function coverUrl(releaseGroup: string, size: 250 | 500): string {
 export function cleanTitle(title: string): string {
   return title
     .replace(/\s*[([](?:feat\.?|featuring|with)\s[^)\]]*[)\]]/gi, '')
-    .replace(/\s+-\s+(?:\d{4}\s+)?(?:digital\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))*$/i, '')
+    .replace(EDITION_NOTE, '')
     .trim();
 }
+
+/** A trailing " - ..." that names an edition, not the song: a remaster, a take, a live date. */
+const EDITION_NOTE =
+  /\s+-\s+(?:(?:\d{4}\s+)?(?:digital\s+)?remaster|live\b|instrumental\b|(?:long|single|album|mono|stereo)\b|take\s+\d).*$/i;
 
 export function recordId({artist, title}: CuratedAlbum): string {
   return slug(`${artist} ${title}`);
@@ -73,8 +77,18 @@ export function spotifyRecord(
   };
 }
 
-function houseSide({title, duration, file, sourceUrl, licence}: HouseSide): CatalogSide {
-  return {tracks: [{title, duration, url: `/audio/78/${file}`, sourceUrl, licence}]};
+/** Who plays on a side and where it was issued: "Bessie Smith, Columbia A3844, 1923". */
+function creditOf({performer, label, year}: HouseSide): string {
+  return `${performer}, ${label}, ${year}`;
+}
+
+function houseSide(side: HouseSide): CatalogSide {
+  const {title, duration, file, sourceUrl, licence} = side;
+  return {
+    tracks: [
+      {title, duration, url: `/audio/78/${file}`, credit: creditOf(side), sourceUrl, licence},
+    ],
+  };
 }
 
 export function houseRecord({id, title, artist, year, sides}: HouseRecord): CatalogRecord {
@@ -88,7 +102,7 @@ export function houseRecord({id, title, artist, year, sides}: HouseRecord): Cata
     format: 'shellac10',
     source: {
       kind: 'house',
-      credit: `${a.performer}, ${a.label}, ${a.year}`,
+      credit: creditOf(a),
       sourceUrl: a.sourceUrl,
       licence: a.licence,
     },

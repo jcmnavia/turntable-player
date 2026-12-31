@@ -1,4 +1,4 @@
-import {DECK, FORMATS, omegaOf, PITCH_RANGE, STYLI} from './constants';
+import {DECK, FORMATS, omegaOf, PITCH_DETENT, PITCH_RANGE, STYLI} from './constants';
 import {brushTurns} from './dust';
 import {locate, radiusOf} from './groove';
 import {stepPlatter} from './platter';
@@ -38,8 +38,6 @@ const RUN_OUT_TURNS = 2;
 /** Seconds the stylus sits on the mat or the label before the deck saves it. */
 const MAT_SECONDS = 1;
 const LABEL_SECONDS = 0.6;
-/** The pitch fader's centre detent, either side of zero. */
-const DETENT = 0.004;
 
 export function createDeck(): DeckState {
   return {
@@ -140,13 +138,13 @@ export function command(deck: DeckState, cmd: DeckCommand): DeckEvent[] {
     case 'pitch': {
       if (deck.record?.sealed) {
         deck.pitch = 0;
-        if (Math.abs(cmd.value) >= DETENT) {
+        if (Math.abs(cmd.value) >= PITCH_DETENT) {
           events.push({type: 'refused', part: 'pitch', reason: 'sealed'});
         }
         break;
       }
       const wanted = clamp(cmd.value, -PITCH_RANGE, PITCH_RANGE);
-      const next = Math.abs(wanted) < DETENT ? 0 : wanted;
+      const next = Math.abs(wanted) < PITCH_DETENT ? 0 : wanted;
       if (next === 0 && deck.pitch !== 0) events.push({type: 'click', part: 'detent'});
       deck.pitch = next;
       break;
@@ -179,7 +177,8 @@ export function command(deck: DeckState, cmd: DeckCommand): DeckEvent[] {
     case 'armRelease':
       if (!arm.held) break;
       arm.held = false;
-      if (arm.yaw - restYaw < REST_CATCH) {
+      // Where the fingers were heading counts, not how far the arm had got.
+      if (Math.min(arm.yaw, arm.heldYaw) - restYaw < REST_CATCH) {
         sendHome(deck);
       } else if (!arm.cueUp && overRecord(deck) && tipRefused(deck, deck.record)) {
         arm.cueUp = true;

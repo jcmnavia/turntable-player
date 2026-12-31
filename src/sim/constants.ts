@@ -8,6 +8,9 @@ export const SPEEDS: readonly Speed[] = [33, 45, 78];
 /** The pitch fader's reach either side of exact speed. */
 export const PITCH_RANGE = 0.08;
 
+/** The fader's centre detent: closer to zero than this, the pitch is zero. */
+export const PITCH_DETENT = 0.004;
+
 /** Angular speed in rad/s of a speed key with the pitch fader at `pitch`. */
 export function omegaOf(speed: Speed, pitch = 0): number {
   return ((RPM[speed] * 2 * Math.PI) / 60) * (1 + pitch);

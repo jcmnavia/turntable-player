@@ -40,7 +40,18 @@ export const HOUSE_78: CatalogRecord = {
   },
   sides: [
     {tracks: [{title: 'Harbour Stomp', duration: 170, url: '/audio/78/harbour-stomp.m4a'}]},
-    {tracks: [{title: 'Gaslight Blues', duration: 182, url: '/audio/78/gaslight-blues.m4a'}]},
+    {
+      tracks: [
+        {
+          title: 'Gaslight Blues',
+          duration: 182,
+          url: '/audio/78/gaslight-blues.m4a',
+          credit: 'The Lantern Jazz Band, Gennett 5140, 1924',
+          sourceUrl: 'https://example.org/gaslight-blues',
+          licence: 'Public domain in the United States (1924)',
+        },
+      ],
+    },
   ],
   cover: {palette: ['#7a3b2e', '#e7dcc6', '#1b1820']},
 };

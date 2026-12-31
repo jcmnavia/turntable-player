@@ -5,11 +5,13 @@ import {createVoice, renderVoice, type Voice} from './platterDsp';
 export type PlatterCommand =
   | {type: 'load'; track: number; channels: Float32Array[]; sampleRate: number}
   | {type: 'clear'}
-  | {type: 'engage'; track: number; fraction: number}
+  /** `seq` numbers each time the needle goes down; reports echo it. */
+  | {type: 'engage'; track: number; fraction: number; seq: number}
   | {type: 'disengage'};
 
 export type PlatterReport =
-  {type: 'position'; track: number; frame: number; frames: number} | {type: 'ended'; track: number};
+  | {type: 'position'; track: number; frame: number; frames: number; seq: number}
+  | {type: 'ended'; track: number; seq: number};
 
 const REPORTS_PER_SECOND = 30;
 
@@ -20,7 +22,7 @@ class PlatterProcessor extends AudioWorkletProcessor {
 
   private readonly voices = new Map<number, Voice>();
   /** The track under the needle, until the needle goes down somewhere else. */
-  private current: {track: number; voice: Voice} | null = null;
+  private current: {track: number; voice: Voice; seq: number} | null = null;
   /** What the needle has left, heard until it has faded out. */
   private fading: Voice[] = [];
   private spare = [new Float32Array(128), new Float32Array(128)];
@@ -46,7 +48,7 @@ class PlatterProcessor extends AudioWorkletProcessor {
         this.leave();
         voice.position = command.fraction * (voice.channels[0].length - 1);
         voice.engaged = true;
-        this.current = {track: command.track, voice};
+        this.current = {track: command.track, voice, seq: command.seq};
         this.unreported = 0;
         break;
       }
@@ -105,14 +107,22 @@ class PlatterProcessor extends AudioWorkletProcessor {
   }
 
   private report(frames: number, ended: boolean): void {
-    const {track, voice} = this.current!;
+    const {track, voice, seq} = this.current!;
+    // A lifted or finished needle has nothing new to say.
+    if (!voice.engaged && !ended) return;
     this.unreported += frames;
     const interval = sampleRate / REPORTS_PER_SECOND;
     if (this.unreported >= interval) {
       this.unreported -= interval;
-      this.send({type: 'position', track, frame: voice.position, frames: voice.channels[0].length});
+      this.send({
+        type: 'position',
+        track,
+        frame: voice.position,
+        frames: voice.channels[0].length,
+        seq,
+      });
     }
-    if (ended) this.send({type: 'ended', track});
+    if (ended) this.send({type: 'ended', track, seq});
   }
 
   private send(report: PlatterReport): void {

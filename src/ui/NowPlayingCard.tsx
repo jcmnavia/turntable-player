@@ -6,8 +6,12 @@ export function NowPlayingCard() {
   if (!now || now.record.source.kind !== 'house') return null;
 
   const {record, side, track, fraction} = now;
-  const {credit, licence, sourceUrl} = now.record.source;
-  const title = track === null ? null : record.sides[side]?.tracks[track]?.title;
+  // Each side of a 78 is its own recording, with its own source and licence.
+  const playing = record.sides[side]?.tracks[track ?? 0];
+  const credit = playing?.credit ?? now.record.source.credit;
+  const licence = playing?.licence ?? now.record.source.licence;
+  const sourceUrl = playing?.sourceUrl ?? now.record.source.sourceUrl;
+  const title = track === null ? null : playing?.title;
   const percent = Math.round(fraction * 100);
 
   return (

@@ -9,7 +9,7 @@ import {command, createDeck, stepDeck} from '../sim/deck';
 import {crackleLevel} from '../sim/dust';
 import {locate} from '../sim/groove';
 import {damp} from '../sim/springs';
-import {yawTowards} from '../sim/tonearm';
+import {radiusAtYaw, yawTowards} from '../sim/tonearm';
 import type {DeckCommand, DeckEvent, SourceFeed, Speed, StylusId} from '../sim/types';
 import {bindActions, useApp} from '../state/store';
 import type {
@@ -140,6 +140,12 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     }
   }
 
+  /** The needle is already down but the source could not start yet: ask again. */
+  function resume(): void {
+    const needle = deck.needle;
+    if (needle.where === 'groove' && !engaged?.ended) engage(needle.band, needle.fraction);
+  }
+
   function disengage(): void {
     engaged = null;
     source?.disengage();
@@ -155,11 +161,14 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
           if (engaged && event.track === engaged.band) engaged.ended = true;
           break;
         case 'external':
-          if (event.playing && deck.arm.onRest) {
+          // Someone used the card's own button: the deck follows.
+          if (!event.playing) {
+            send({type: 'cue', up: true});
+          } else if (deck.arm.onRest) {
             const track = source.getTransport().track;
             hands.run(() => playFrom(track));
-          } else if (!event.playing) {
-            send({type: 'cue', up: true});
+          } else {
+            send({type: 'cue', up: false});
           }
           break;
         case 'blocked':
@@ -167,6 +176,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
           break;
         case 'unblocked':
           setSpotify('ready');
+          resume();
           break;
         case 'transport':
           break;
@@ -216,9 +226,9 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
       source
         .load(tracks)
         .then(() => {
-          if (source === loading && loading.kind === 'spotify' && spotifyStatus === 'loading') {
-            setSpotify('ready');
-          }
+          if (source !== loading) return;
+          if (loading.kind === 'spotify' && spotifyStatus === 'loading') setSpotify('ready');
+          resume();
         })
         .catch(() => {
           if (source !== loading) return;
@@ -253,34 +263,29 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
       refuse('noRecord');
       return;
     }
-    if (!deck.cover.open) send({type: 'cover', open: true});
-    if (!deck.power) send({type: 'power'});
-    if (!deck.motor) send({type: 'startStop'});
-    await tweens.until(
-      () => Math.abs(deck.platter.omega - omegaOf(deck.speed, deck.pitch)) < 0.03,
-      4,
-    );
-    send({type: 'armTo', band, lower: true});
+    await hand.autoplay(band);
   }
 
+  /** The band the stylus is in or over; -1 when the arm is home. */
   const bandNow = (): number => {
-    const needle = deck.needle;
+    const {needle, record} = deck;
     if (needle.where === 'groove') return needle.band;
     if (needle.where === 'gap') return needle.next - 1;
-    if (needle.where === 'runOut') return (deck.record?.layout.bands.length ?? 1) - 1;
-    return -1;
+    if (!record || deck.arm.onRest) return -1;
+    const last = record.layout.bands.length - 1;
+    if (needle.where === 'runOut') return last;
+    const place = locate(record.layout, radiusAtYaw(deck.arm.yaw));
+    if (place.zone === 'band') return place.band;
+    if (place.zone === 'gap') return place.next - 1;
+    return place.zone === 'runOut' || place.zone === 'label' ? last : -1;
   };
 
   async function swapTip(id: StylusId): Promise<void> {
     if (deck.stylus === id) return;
     const {tray, deckView} = stage;
     goTo('stylus');
-    if (!deck.arm.onRest) {
-      send({type: 'armReturn'});
-      await tweens.until(() => deck.arm.onRest, 6);
-    }
-    if (!deck.cover.open) send({type: 'cover', open: true});
-    await tweens.until(() => deck.cover.x > 0.8, 3);
+    await hand.armHome();
+    await hand.openCover();
 
     const fitted = stage.deck.styli[deck.stylus];
     const seat = {position: new Vector3(), quaternion: new Quaternion()};
@@ -310,12 +315,13 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     await tweens.move(fresh, seat, 0.24, {easing: ease.in});
     engine.sfx.tipSnap();
     send({type: 'stylus', id});
-    await tweens.wait(0.05);
+    await tweens.until(() => deck.stylus === id, 0.5);
     deckView.hideStylus = false;
     fresh.visible = false;
     tray.root.attach(fresh);
     fresh.position.set(...freshPlace);
     fresh.rotation.set(0, Math.PI, 0);
+    if (deck.stylus !== id) return;
     deckView.rebalance();
     saved.stylus = id;
     persist();
@@ -327,14 +333,11 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
       return;
     }
     goTo('deck');
-    if (!deck.arm.onRest) {
-      send({type: 'armReturn'});
-      await tweens.until(() => deck.arm.onRest, 6);
-    }
-    if (!deck.cover.open) send({type: 'cover', open: true});
+    await hand.armHome();
+    await hand.openCover();
     if (!deck.power) send({type: 'power'});
     if (!deck.motor) send({type: 'startStop'});
-    await tweens.until(() => deck.cover.x > 0.8 && deck.platter.omega > 1, 4);
+    await tweens.until(() => deck.platter.omega > 1, 4);
 
     const {brush, root, home} = stage.brush;
     const spec = FORMATS[deck.record.format];
@@ -599,8 +602,8 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
   });
 
   // Crates: the sleeve under the pointer shows its cover; a click pulls it out.
-  let crateLeft = 0;
   stage.crates.targets.forEach((target, crate) => {
+    let crateLeft = 0;
     const flipTo = (point: Vector3): void => {
       window.clearTimeout(crateLeft);
       stage.riffle.setFocus(crate, stage.riffle.indexAt(crate, point.z));
@@ -819,6 +822,11 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     // In steps of a sixtieth at most, so a slow frame still moves the deck in real time.
     const steps = Math.max(1, Math.ceil(dt * 60));
     for (let step = 0; step < steps; step++) events.push(...stepDeck(deck, dt / steps, feed()));
+    // Nothing of ours sounds while Spotify does: decided before this frame's effects play.
+    const spotifySounding =
+      source?.kind === 'spotify' &&
+      (engaged !== null || source.getTransport().playing || deck.time < duckUntil);
+    engine.sfx.setDucked(Boolean(spotifySounding));
     react(events);
 
     const record = deck.record;
@@ -833,12 +841,6 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
       contact: Boolean(house && inGroove),
       rate,
     });
-
-    // Nothing of ours sounds while Spotify does.
-    const spotifySounding =
-      source?.kind === 'spotify' &&
-      (engaged !== null || source.getTransport().playing || deck.time < duckUntil);
-    engine.sfx.setDucked(Boolean(spotifySounding));
 
     const hum = deck.power ? Math.min(1, Math.abs(deck.platter.omega) / omegaOf(33)) * 0.7 : 0;
     if (Math.abs(hum - motorLevel) > 0.02) {
@@ -897,10 +899,8 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     }
   });
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) world.stop();
-    else world.start();
-  });
+  // Hidden, nothing is drawn, but time goes on: the next track still has to be started.
+  document.addEventListener('visibilitychange', () => world.setHidden(document.hidden));
 
   if (import.meta.env.DEV || import.meta.env.MODE === 'test') {
     window.__tt = {deck, send, world, stage, hand, engine, spotify, store: useApp, tweens};

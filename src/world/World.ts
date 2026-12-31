@@ -35,6 +35,9 @@ export class World {
   private readonly frames = new Set<(dt: number, time: number) => void>();
   private readonly practicals = new Map<string, number>();
   private running = false;
+  private hiddenTimer = 0;
+  /** Seconds the world has run, drawn or not. */
+  private elapsed = 0;
   /** Frame times of the last couple of seconds, for stepping quality down. */
   private slow = 0;
   private counted = 0;
@@ -115,6 +118,31 @@ export class World {
   stop(): void {
     this.running = false;
     void this.renderer.setAnimationLoop(null);
+    window.clearInterval(this.hiddenTimer);
+  }
+
+  /**
+   * A hidden tab gets no frames. The world then stops drawing and keeps time with a timer
+   * instead, so whatever listens to `onFrame` (the deck, the music's sequencing) carries on.
+   */
+  setHidden(hidden: boolean): void {
+    window.clearInterval(this.hiddenTimer);
+    if (!this.running) return;
+    if (!hidden) {
+      this.timer.reset();
+      void this.renderer.setAnimationLoop(this.tick);
+      return;
+    }
+    void this.renderer.setAnimationLoop(null);
+    let last = performance.now();
+    this.hiddenTimer = window.setInterval(() => {
+      const now = performance.now();
+      // Browsers slow a hidden tab's timers to about one a second.
+      const dt = Math.min((now - last) / 1000, 1.5);
+      last = now;
+      this.elapsed += dt;
+      for (const frame of this.frames) frame(dt, this.elapsed);
+    }, 250);
   }
 
   dispose(): void {
@@ -139,8 +167,8 @@ export class World {
     this.timer.update();
     // A tab coming back from the background would otherwise simulate one huge step.
     const dt = Math.min(this.timer.getDelta(), 0.25);
-    const time = this.timer.getElapsed();
-    for (const frame of this.frames) frame(dt, time);
+    this.elapsed += dt;
+    for (const frame of this.frames) frame(dt, this.elapsed);
     this.rig.update(dt);
     this.pointer.update();
     this.runtime.setFocus(this.rig.distance);

@@ -233,7 +233,7 @@ describe('engage and disengage', () => {
   it('puts the needle down at the point asked for', async () => {
     const {source, port} = await loaded();
     source.engage({track: 1, fraction: 0.25});
-    expect(port.messages()).toEqual([{type: 'engage', track: 1, fraction: 0.25}]);
+    expect(port.messages()).toEqual([{type: 'engage', track: 1, fraction: 0.25, seq: 1}]);
     expect(source.getTransport()).toEqual({
       ...IDLE,
       engaged: true,
@@ -298,7 +298,7 @@ describe('what the worklet reports', () => {
     const {source, port, events} = await loaded();
     source.setRate(1);
     source.engage({track: 1, fraction: 0});
-    port.emit({type: 'position', track: 1, frame: 250, frames: 1001});
+    port.emit({type: 'position', track: 1, frame: 250, frames: 1001, seq: 1});
     const transport = {
       engaged: true,
       playing: true,
@@ -315,10 +315,10 @@ describe('what the worklet reports', () => {
   it('ignores positions of another track, or with the needle up', async () => {
     const {source, port, events} = await loaded();
     source.engage({track: 1, fraction: 0.5});
-    port.emit({type: 'position', track: 0, frame: 100, frames: 4001});
+    port.emit({type: 'position', track: 0, frame: 100, frames: 4001, seq: 1});
     expect(source.getTransport()).toMatchObject({track: 1, fraction: 0.5});
     source.disengage();
-    port.emit({type: 'position', track: 1, frame: 900, frames: 1001});
+    port.emit({type: 'position', track: 1, frame: 900, frames: 1001, seq: 1});
     expect(source.getTransport()).toMatchObject({engaged: false, fraction: 0.5});
     expect(events).toEqual([]);
   });
@@ -327,15 +327,28 @@ describe('what the worklet reports', () => {
     const {source, port, events} = await loaded();
     source.setRate(1);
     source.engage({track: 1, fraction: 0.5});
-    port.emit({type: 'ended', track: 1});
+    port.emit({type: 'ended', track: 1, seq: 1});
     expect(events).toEqual([{type: 'ended', track: 1}]);
     expect(source.getTransport()).toMatchObject({engaged: false, playing: false});
+  });
+
+  it('ignores a report that was on its way when the needle went down again', async () => {
+    const {source, port, events} = await loaded();
+    source.setRate(1);
+    source.engage({track: 1, fraction: 1});
+    source.engage({track: 1, fraction: 0});
+    port.emit({type: 'position', track: 1, frame: 1000, frames: 1001, seq: 1});
+    port.emit({type: 'ended', track: 1, seq: 1});
+    expect(source.getTransport()).toMatchObject({engaged: true, fraction: 0});
+    expect(events).toEqual([]);
+    port.emit({type: 'position', track: 1, frame: 100, frames: 1001, seq: 2});
+    expect(source.getTransport().fraction).toBeCloseTo(0.1, 6);
   });
 
   it('ignores the end of a track that is not the engaged one', async () => {
     const {source, port, events} = await loaded();
     source.engage({track: 1, fraction: 0.5});
-    port.emit({type: 'ended', track: 0});
+    port.emit({type: 'ended', track: 0, seq: 1});
     expect(source.getTransport().engaged).toBe(true);
     expect(events).toEqual([]);
   });
@@ -346,7 +359,7 @@ describe('what the worklet reports', () => {
       if (event.type === 'ended') source.engage({track: 1, fraction: 0});
     });
     source.engage({track: 0, fraction: 0.9});
-    port.emit({type: 'ended', track: 0});
+    port.emit({type: 'ended', track: 0, seq: 1});
     expect(source.getTransport()).toMatchObject({engaged: true, track: 1});
   });
 
@@ -356,7 +369,7 @@ describe('what the worklet reports', () => {
     source.subscribe(other);
     source.engage({track: 0, fraction: 0});
     unsubscribe();
-    port.emit({type: 'position', track: 0, frame: 1, frames: 4001});
+    port.emit({type: 'position', track: 0, frame: 1, frames: 4001, seq: 1});
     expect(events).toEqual([]);
     expect(other).toHaveBeenCalledTimes(1);
   });
@@ -379,7 +392,7 @@ describe('dispose', () => {
     // Nor does anything that happens afterwards.
     await source.load(SIDE);
     source.engage({track: 0, fraction: 0});
-    port.emit({type: 'ended', track: 0});
+    port.emit({type: 'ended', track: 0, seq: 1});
     expect(events).toEqual([]);
   });
 
