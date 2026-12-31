@@ -4,7 +4,8 @@ import {enter, hands, peek, pickRecord} from './app';
 /** A 78 on the platter, side A playing, with the 78 tip fitted. */
 async function play78(page: Page): Promise<void> {
   await page.getByRole('button', {name: 'Deck controls'}).click();
-  await page.getByRole('dialog').getByRole('radio', {name: /78 SP/}).check({force: true});
+  await page.getByRole('dialog').getByRole('radio', {name: /78 SP/}).click({force: true});
+  await expect.poll(async () => (await peek(page)).stylus, {timeout: 40_000}).toBe('sp78');
   await hands(page);
   await page.keyboard.press('Escape');
   await pickRecord(page, 'Whispering');

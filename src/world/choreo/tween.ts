@@ -83,14 +83,17 @@ export class Tweens {
     return this.run(seconds, () => {}, ease.linear);
   }
 
-  /** Resolves on the first frame `done()` is true, or after `timeout` seconds. */
+  /**
+   * Resolves on the first frame `done()` is true, or after `timeout` seconds. It waits for the
+   * world (a platter up to speed, an arm back home), so `speed` does not shorten it.
+   */
   until(done: () => boolean, timeout = 8): Promise<void> {
     if (done()) return Promise.resolve();
     return new Promise((resolve) => {
       let elapsed = 0;
       const stop = this.frames((dt) => {
         elapsed += dt;
-        if (done() || elapsed >= timeout * Math.max(this.speed, 0.05)) {
+        if (done() || elapsed >= timeout) {
           stop();
           resolve();
         }
