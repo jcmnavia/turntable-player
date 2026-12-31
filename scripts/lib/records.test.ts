@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {CuratedAlbum, HouseRecord} from '../../src/data/types';
-import {houseRecord, spotifyRecord, type SpotifyAlbum} from './records';
+import {cleanTitle, houseRecord, spotifyRecord, type SpotifyAlbum} from './records';
 
 const CURATED_ALBUM: CuratedAlbum = {
   artist: 'Simon & Garfunkel',
@@ -134,5 +134,18 @@ describe('houseRecord', () => {
     const other = houseRecord({...HOUSE, id: ''});
     expect(other.cover.palette).toEqual(['#14274a', '#d8b25a', '#f1ece2']);
     expect(houseRecord({...HOUSE, title: 'Renamed'}).cover).toEqual(houseRecord(HOUSE).cover);
+  });
+});
+
+describe('cleanTitle', () => {
+  it('drops the guest credits Spotify appends, and keeps real subtitles', () => {
+    expect(cleanTitle('So What (feat. John Coltrane, Cannonball Adderley & Bill Evans)')).toBe(
+      'So What',
+    );
+    expect(cleanTitle('The Girl Is Mine (with Paul McCartney)')).toBe('The Girl Is Mine');
+    expect(cleanTitle('Breathe (In the Air)')).toBe('Breathe (In the Air)');
+    expect(cleanTitle('P.Y.T. (Pretty Young Thing)')).toBe('P.Y.T. (Pretty Young Thing)');
+    expect(cleanTitle('Money - 2011 Remastered Version')).toBe('Money');
+    expect(cleanTitle('Changes - 2015 Remaster')).toBe('Changes');
   });
 });

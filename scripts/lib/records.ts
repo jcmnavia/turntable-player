@@ -34,6 +34,17 @@ export function coverUrl(releaseGroup: string, size: 250 | 500): string {
   return `https://coverartarchive.org/release-group/${releaseGroup}/front-${size}`;
 }
 
+/**
+ * A track title as it should read on a label: without the guest credits ("feat.", "with") and
+ * the remaster notes Spotify appends. Real subtitles in brackets stay.
+ */
+export function cleanTitle(title: string): string {
+  return title
+    .replace(/\s*[([](?:feat\.?|featuring|with)\s[^)\]]*[)\]]/gi, '')
+    .replace(/\s+-\s+(?:\d{4}\s+)?(?:digital\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))*$/i, '')
+    .trim();
+}
+
 export function recordId({artist, title}: CuratedAlbum): string {
   return slug(`${artist} ${title}`);
 }
@@ -44,7 +55,7 @@ export function spotifyRecord(
   palette: Palette,
 ): CatalogRecord {
   const tracks = album.tracks.map(({uri, title, durationMs}) => ({
-    title,
+    title: cleanTitle(title),
     duration: Math.round(durationMs / 100) / 10,
     spotifyUri: uri,
   }));
