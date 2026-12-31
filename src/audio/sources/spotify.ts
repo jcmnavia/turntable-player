@@ -142,6 +142,8 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
   let pendingSeek: number | null = null;
   /** The length the start was worked out from, when it was another track's. */
   let assumed: number | null = null;
+  /** A finished track was loaded again: the player repeats its end before it lets go of it. */
+  let leaving = false;
   /** The track we paused ourselves at a known position. */
   let pausedUri = '';
 
@@ -178,6 +180,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     starting = true;
     heard = false;
     lateUntil = -Infinity;
+    leaving = false;
     stopWatchdog();
     watchdog = setTimer(() => {
       watchdog = null;
@@ -244,6 +247,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     if (assumed !== null && atEnd) {
       awaitSound();
       loadTrack(wantedUri(), fraction * duration);
+      leaving = true;
       controller?.play();
     } else {
       controller?.seek(fraction * duration);
@@ -253,6 +257,9 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
   const onUpdate = ({data}: {data: SpotifyPlaybackData}) => {
     if (disposed) return;
     const {isPaused, isBuffering, position, playingURI: uri} = data;
+    const atEnd = data.duration > 0 && position >= data.duration - END_WITHIN;
+    if (leaving && atEnd && !isPaused) return;
+    leaving = false;
     const time = position / 1000;
     const duration = data.duration / 1000;
     const index = tracks.findIndex((track) => track.spotifyUri === uri);
@@ -288,7 +295,6 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
       stopWatchdog();
     }
 
-    const atEnd = duration > 0 && position >= data.duration - END_WITHIN;
     if (uri === loadedUri) {
       if (atEnd) started = false;
       else if (audible) started = true;

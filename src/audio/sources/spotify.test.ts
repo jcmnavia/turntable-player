@@ -399,19 +399,37 @@ describe('a clip length assumed from another track', () => {
     expect(signals()).toEqual([{type: 'ended', track: 1}]);
   });
 
-  it('does not take the pauses reported there for the end or the user', async () => {
-    const {source, send, signals, newCalls} = await afterTrackA();
+  // As traced on the real player: paused at the end, then "playing" there twice.
+  it('reads nothing into what the player repeats of the end it is leaving', async () => {
+    const {source, ready, send, signals, newCalls} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    send({duration: 29_700});
     source.engage({track: 1, fraction: 0.9});
     newCalls();
     const atEnd = {duration: 16_700, position: 16_700, playingURI: B};
     send({...atEnd, isPaused: true});
-    expect(signals()).toEqual([]);
-    expect(newCalls()).toEqual([]);
     send(atEnd);
-    newCalls();
-    send({...atEnd, position: 15_000, isPaused: true});
+    send(atEnd);
+    expect(rounded(newCalls())).toEqual([`loadUri ${B} 15.03`, 'play']);
+    send({...atEnd, isPaused: true, position: 15_000});
+    send({...atEnd, position: 15_985});
     expect(signals()).toEqual([]);
-    expect(source.getTransport().engaged).toBe(true);
+    send(atEnd);
+    expect(signals()).toEqual([{type: 'ended', track: 1}]);
+  });
+
+  it('still hears the end if the second start lands there too', async () => {
+    const {source, ready, send, signals} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    send({duration: 29_700});
+    source.engage({track: 1, fraction: 0.99});
+    const atEnd = {duration: 16_700, position: 16_700, playingURI: B};
+    send(atEnd);
+    send({...atEnd, isPaused: true, position: 16_500});
+    send(atEnd);
+    expect(signals()).toEqual([{type: 'ended', track: 1}]);
   });
 });
 
