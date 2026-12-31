@@ -1,27 +1,25 @@
 import type {CatalogRecord} from '../../../data/types';
 import type {RecordArt} from '../../types';
 import type {Ctx2D} from './index';
+import {fillCircle, strokeCircle} from './shapes';
 import {
-  CONDENSED,
-  SANS,
+  INK,
+  bold,
+  condensed,
   contrastOn,
+  drawFitted,
   ellipsise,
   fitLines,
-  fitText,
   formatDuration,
   hash,
+  plain,
   prng,
   shade,
   spacedLetters,
 } from './text';
 
 const PAPER = '#f1ece2';
-const INK = '#1c1a18';
 const BARS = 40;
-
-const condensed = (px: number) => `600 ${px}px ${CONDENSED}`;
-const bold = (px: number) => `bold ${px}px ${SANS}`;
-const plain = (px: number) => `${px}px ${SANS}`;
 
 /** One large shape between the heights `top` and `bottom`, one of five. */
 function drawShape(ctx: Ctx2D, kind: number, size: number, top: number, bottom: number): void {
@@ -29,14 +27,8 @@ function drawShape(ctx: Ctx2D, kind: number, size: number, top: number, bottom: 
   const height = bottom - top;
   const middle = (top + bottom) / 2;
   const radius = Math.min(height / 2, size * 0.27);
-  const dot = (x: number, y: number, r: number) => {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  };
-
   if (kind === 0) {
-    dot(size - margin - radius, middle, radius);
+    fillCircle(ctx, size - margin - radius, middle, radius);
   } else if (kind === 1) {
     ctx.beginPath();
     ctx.arc(size / 2, bottom, Math.min(height, size * 0.43), Math.PI, Math.PI * 2);
@@ -61,22 +53,16 @@ function drawShape(ctx: Ctx2D, kind: number, size: number, top: number, bottom: 
   } else if (kind === 3) {
     ctx.lineWidth = radius / 13;
     for (let ring = 1; ring <= 6; ring++) {
-      ctx.beginPath();
-      ctx.arc(
-        size - margin - radius,
-        middle,
-        (radius * ring) / 6 - ctx.lineWidth / 2,
-        0,
-        Math.PI * 2,
-      );
-      ctx.stroke();
+      const outer = (radius * ring) / 6;
+      strokeCircle(ctx, size - margin - radius, middle, outer - ctx.lineWidth / 2);
     }
   } else {
     const side = Math.min(height, size * 0.6);
     const cell = side / 6;
     for (let row = 0; row < 6; row++) {
       for (let column = 0; column < 6; column++) {
-        dot(
+        fillCircle(
+          ctx,
           size - margin - side + (column + 0.5) * cell,
           middle - side / 2 + (row + 0.5) * cell,
           cell * 0.3,
@@ -103,9 +89,7 @@ function drawAccent(
   if (bar) {
     ctx.fillRect(x, y, width, height);
   } else {
-    ctx.beginPath();
-    ctx.arc(x + height / 2, y + height / 2, height / 2, 0, Math.PI * 2);
-    ctx.fill();
+    fillCircle(ctx, x + height / 2, y + height / 2, height / 2);
   }
 }
 
@@ -170,21 +154,6 @@ export function drawFrontCover(ctx: Ctx2D, size: number, art: RecordArt): void {
   ctx.font = condensed(size * 0.034);
   ctx.fillText(String(record.year), size - margin, size - margin);
   ctx.restore();
-}
-
-/** One line of type, shrunk from `max` towards `min` and then cut to fit `width`. */
-function fitted(
-  ctx: Ctx2D,
-  text: string,
-  x: number,
-  y: number,
-  width: number,
-  max: number,
-  min: number,
-  font: (px: number) => string,
-): void {
-  fitText(ctx, text, width, max, Math.round(min), font);
-  ctx.fillText(ellipsise(ctx, text, width), x, y);
 }
 
 function drawTracks(ctx: Ctx2D, size: number, record: CatalogRecord): void {
@@ -257,8 +226,8 @@ export function drawBackCover(ctx: Ctx2D, size: number, art: RecordArt): void {
   ctx.fillStyle = INK;
   const artist = record.artist.toUpperCase();
   const top = margin + size * 0.035;
-  fitted(ctx, artist, margin, top, width, size * 0.044, size * 0.028, condensed);
-  fitted(ctx, record.title, margin, top + size * 0.07, width, size * 0.064, size * 0.036, bold);
+  drawFitted(ctx, artist, margin, top, width, size * 0.044, size * 0.028, condensed);
+  drawFitted(ctx, record.title, margin, top + size * 0.07, width, size * 0.064, size * 0.036, bold);
   ctx.fillStyle = dominant;
   ctx.fillRect(margin, margin + size * 0.135, width, size * 0.004);
 
@@ -273,8 +242,8 @@ export function drawBackCover(ctx: Ctx2D, size: number, art: RecordArt): void {
   if (house) {
     const room = width - barcode - size * 0.03;
     const small = [size * 0.022, size * 0.018] as const;
-    fitted(ctx, house.credit, margin, bottom - size * 0.03, room, ...small, plain);
-    fitted(ctx, house.licence, margin, bottom, room, ...small, plain);
+    drawFitted(ctx, house.credit, margin, bottom - size * 0.03, room, ...small, plain);
+    drawFitted(ctx, house.licence, margin, bottom, room, ...small, plain);
   }
   drawBarcode(ctx, size - margin - barcode, bottom - size * 0.07, barcode, size * 0.07, record.id);
   ctx.restore();
@@ -292,7 +261,16 @@ export function drawSpine(ctx: Ctx2D, width: number, height: number, art: Record
   ctx.fillStyle = contrastOn(background);
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  fitted(ctx, name, width * 0.04, height / 2, width * 0.88, height * 0.6, height * 0.36, condensed);
+  drawFitted(
+    ctx,
+    name,
+    width * 0.04,
+    height / 2,
+    width * 0.88,
+    height * 0.6,
+    height * 0.36,
+    condensed,
+  );
   ctx.textAlign = 'right';
   ctx.font = condensed(Math.floor(height * 0.46));
   ctx.fillText(String(record.year), width * 0.99, height / 2);

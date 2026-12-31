@@ -6,6 +6,13 @@ export const CONDENSED = "'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Ne
 export const SERIF = "Georgia, 'Times New Roman', serif";
 export const TYPEWRITER = "'Courier New', Courier, monospace";
 
+export const condensed = (px: number) => `600 ${px}px ${CONDENSED}`;
+export const bold = (px: number) => `bold ${px}px ${SANS}`;
+export const plain = (px: number) => `${px}px ${SANS}`;
+
+/** Printing ink on white and light paper. */
+export const INK = '#1c1a18';
+
 const DARK = '#111111';
 const LIGHT = '#f7f3ea';
 
@@ -72,6 +79,21 @@ export function ellipsise(ctx: Ctx2D, text: string, maxWidth: number): string {
     cut = `${chars.join('').trimEnd()}…`;
   } while (chars.length > 0 && ctx.measureText(cut).width > maxWidth);
   return cut;
+}
+
+/** One line of type, shrunk from `maxSize` towards `minSize` and then cut to fit `maxWidth`. */
+export function drawFitted(
+  ctx: Ctx2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  maxSize: number,
+  minSize: number,
+  font: (size: number) => string,
+): void {
+  fitText(ctx, text, maxWidth, maxSize, Math.round(minSize), font);
+  ctx.fillText(ellipsise(ctx, text, maxWidth), x, y);
 }
 
 const oneSpaced = (text: string) => text.trim().replace(/\s+/g, ' ');

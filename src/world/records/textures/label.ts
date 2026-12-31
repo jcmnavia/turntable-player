@@ -1,13 +1,15 @@
 import type {Speed} from '../../../sim/types';
 import type {RecordArt} from '../../types';
 import type {Ctx2D} from './index';
+import {fillCircle, strokeCircle} from './shapes';
 import {
-  CONDENSED,
-  SANS,
   SERIF,
+  bold,
+  condensed,
   contrastOn,
   ellipsise,
   fitLines,
+  plain,
   shade,
   spacedLetters,
 } from './text';
@@ -23,17 +25,13 @@ const sideLetter = (side: number) => (side === 0 ? 'A' : 'B');
 
 function disc(ctx: Ctx2D, centre: number, radius: number, color: string): void {
   ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(centre, centre, radius, 0, Math.PI * 2);
-  ctx.fill();
+  fillCircle(ctx, centre, centre, radius);
 }
 
 function ring(ctx: Ctx2D, centre: number, radius: number, width: number, color: string): void {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
-  ctx.beginPath();
-  ctx.arc(centre, centre, radius, 0, Math.PI * 2);
-  ctx.stroke();
+  strokeCircle(ctx, centre, centre, radius);
 }
 
 /** Lines of type centred on `x`, the block centred on `y`. */
@@ -67,9 +65,6 @@ function drawLpLabel(ctx: Ctx2D, size: number, art: RecordArt): void {
   const r = size / 2;
   const [dominant, , accent] = record.cover.palette;
   const ink = contrastOn(dominant);
-  const condensed = (px: number) => `600 ${px}px ${CONDENSED}`;
-  const bold = (px: number) => `bold ${px}px ${SANS}`;
-
   disc(ctx, c, r, dominant);
   ring(ctx, c, r * 0.92, size * 0.015, accent);
   ctx.fillStyle = ink;
@@ -110,7 +105,7 @@ function drawLpLabel(ctx: Ctx2D, size: number, art: RecordArt): void {
   line(ctx, SPEED[art.speed], c + r * 0.55, c + r * 0.03, condensed(size * 0.04), r * 0.5);
 
   trackRows(art).forEach((row, i) => {
-    line(ctx, row, c, c + r * (0.25 + i * 0.082), `${size * 0.033}px ${SANS}`, r * 1.02);
+    line(ctx, row, c, c + r * (0.25 + i * 0.082), plain(size * 0.033), r * 1.02);
   });
 
   line(ctx, String(record.year), c, c + r * 0.8, condensed(size * 0.036), r * 0.6);

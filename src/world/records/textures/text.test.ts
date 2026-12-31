@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {fakeCtx} from './testing/fakeCtx';
 import {
   contrastOn,
+  drawFitted,
   ellipsise,
   fitLines,
   fitText,
@@ -103,6 +104,18 @@ describe('fitText', () => {
     const {ctx} = fakeCtx();
     expect(fitText(ctx, 'abcdefghij', 10, 40, 8, sans)).toBe(8);
     expect(ctx.font).toBe(sans(8));
+  });
+});
+
+describe('drawFitted', () => {
+  it('writes the text at the size that fits, cut if even the smallest is too wide', () => {
+    const {ctx, named} = fakeCtx();
+    drawFitted(ctx, 'abcdefghij', 1, 2, 111, 40, 8, sans);
+    drawFitted(ctx, 'abcdefghij', 3, 4, 34, 40, 8, sans);
+    expect(named('fillText').map((call) => [call.args, call.font])).toEqual([
+      [['abcdefghij', 1, 2], sans(20)],
+      [['abcdef…', 3, 4], sans(8)],
+    ]);
   });
 });
 
