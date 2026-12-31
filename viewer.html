@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Turntable: model viewer</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1b1922;
+        color: #eee;
+        font: 13px system-ui;
+      }
+      #viewer {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      #flat {
+        padding: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="viewer"></canvas>
+    <div id="flat"></div>
+    <script type="module" src="/src/viewer.ts"></script>
+  </body>
+</html>
