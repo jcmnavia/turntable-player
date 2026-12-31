@@ -150,6 +150,28 @@ describe('drawLabel on an LP', () => {
     }
   });
 
+  /** A word of `length` letters. */
+  const word = (length: number) => 'w'.repeat(length);
+  const SMALLEST = Math.round(SIZE * 0.034);
+
+  it('goes down to the smallest size for three lines, and not past what is needed', () => {
+    // Three words of 32 letters: a line holds 32 at 17 px and only 31 at 18 px.
+    const lines = titleLines([word(32), word(32), word(32)].join(' '));
+    expect(lines.map(textOf)).toEqual([word(32), word(32), word(32)]);
+    for (const line of lines) expect(fontPx(line.font)).toBe(SMALLEST);
+    expect(SMALLEST).toBe(17);
+  });
+
+  it('cuts a title that three lines cannot hold, at the smallest size and no smaller', () => {
+    // 35 letters would fit a line at 15 px: the type stops at 17 px and the words are cut.
+    const lines = titleLines([word(35), word(35), word(35)].join(' '));
+    expect(lines).toHaveLength(3);
+    for (const line of lines) {
+      expect(fontPx(line.font)).toBe(SMALLEST);
+      expect(textOf(line).endsWith('…')).toBe(true);
+    }
+  });
+
   it.each([
     [0, 'A'],
     [1, 'B'],

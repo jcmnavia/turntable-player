@@ -266,6 +266,28 @@ describe('drawBackCover', () => {
     expect(rows(ZIGGY).foot).toBeCloseTo(rows('Blue').foot);
   });
 
+  it('wraps at the largest size at which nothing is cut', () => {
+    // At 23 px a line holds 34 letters, and the second line has 34; at 24 px it would be cut.
+    const lines = titleLines(draw({...sampleLp, ...ziggy}));
+    expect(lines.map(textOf)).toEqual([
+      'The Rise and Fall of Ziggy',
+      'Stardust and the Spiders from Mars',
+    ]);
+    for (const line of lines) expect(fontPx(line.font)).toBe(23);
+  });
+
+  it('cuts a title that two lines cannot hold, at the smallest size, and still makes way', () => {
+    const endless = Array.from({length: 24}, () => 'word').join(' ');
+    const fake = draw({...sampleLp, title: endless});
+    const lines = titleLines(fake);
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(fontPx(line.font)).toBe(Math.round(SIZE * 0.036));
+    expect(textOf(lines[1]!).endsWith('…')).toBe(true);
+    expect(textOf(lines[0]!)).not.toContain('…');
+    const short = draw({...sampleLp, title: 'Blue'});
+    expect(ruleOf(fake) - ruleOf(short)).toBeCloseTo(Math.round(SIZE * 0.036) * 1.1);
+  });
+
   it('lists every track of both sides with its number and running time', () => {
     const {named} = draw();
     const written = named('fillText');
