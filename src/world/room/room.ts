@@ -43,12 +43,12 @@ function rectPath<T extends Path>(path: T, width: number, height: number, radius
   return path;
 }
 
-/** Bevel on the edges of every `panel` and its holes. */
+/** Bevel on the edges of a `panel` and of its holes, unless said otherwise. */
 const BEVEL = 0.001;
 
 /** A rectangular opening in a `panel`, as large at its narrowest as asked. */
-export function rectHole(width: number, height: number): Path {
-  return rectPath(new Path(), width + 2 * BEVEL, height + 2 * BEVEL);
+export function rectHole(width: number, height: number, bevel = BEVEL): Path {
+  return rectPath(new Path(), width + 2 * bevel, height + 2 * bevel);
 }
 
 /** A round opening in a `panel`. */
@@ -63,11 +63,12 @@ export function panel(
   thickness: number,
   holes: Path[],
   corner = 0,
+  bevel = BEVEL,
 ): BufferGeometry {
-  const outline = rectPath(new Shape(), width - 2 * BEVEL, height - 2 * BEVEL, corner - BEVEL);
+  const outline = rectPath(new Shape(), width - 2 * bevel, height - 2 * bevel, corner - bevel);
   outline.holes.push(...holes);
-  const depth = thickness - 2 * BEVEL;
-  return extrude(outline, depth, BEVEL).translate(0, 0, -depth / 2);
+  const depth = thickness - 2 * bevel;
+  return extrude(outline, depth, bevel).translate(0, 0, -depth / 2);
 }
 
 function at<T extends Object3D>(object: T, x: number, y: number, z: number): T {
