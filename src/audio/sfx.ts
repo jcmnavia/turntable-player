@@ -116,6 +116,71 @@ const CLICKS: Record<ClickKind, (deck: Deck, now: number) => void> = {
   },
 };
 
+/** Two sines through a lowpass. Returns the gain that sets how loud the hum is. */
+function createMotor({context, master}: Deck): GainNode {
+  const level = createGain(context, 0);
+  level.connect(master);
+  const filter = createFilter(context, 'lowpass', 400);
+  filter.connect(level);
+  for (const [frequency, peak] of [
+    [100, 0.012],
+    [200, 0.006],
+  ] as const) {
+    const oscillator = context.createOscillator();
+    oscillator.type = 'sine';
+    oscillator.frequency.value = frequency;
+    oscillator.connect(createGain(context, peak)).connect(filter);
+    oscillator.start(context.currentTime);
+  }
+  return level;
+}
+
+/** The shared noise on a loop. Returns the gain that sets how loud the swish is. */
+function createBrush({context, master, noise}: Deck): GainNode {
+  const level = createGain(context, 0);
+  level.connect(master);
+  const source = context.createBufferSource();
+  source.buffer = noise;
+  source.loop = true;
+  source
+    .connect(createFilter(context, 'bandpass', 4000, 0.7))
+    .connect(createGain(context, 0.06))
+    .connect(level);
+  source.start(context.currentTime);
+  return level;
+}
+
+/**
+ * A sound that stays: built by `create` the first time its level reaches an attached deck, and
+ * only turned up and down after that.
+ */
+function continuous(
+  deck: () => Deck | null,
+  create: (deck: Deck) => GainNode,
+  timeConstant: number,
+) {
+  let level = 0;
+  let node: GainNode | null = null;
+
+  function apply(): void {
+    const attached = deck();
+    if (!attached) return;
+    node ??= create(attached);
+    node.gain.setTargetAtTime(level, attached.context.currentTime, timeConstant);
+  }
+
+  return {
+    set(value: number): void {
+      level = clamp(value);
+      apply();
+    },
+    /** Applies a level that was set before there was a deck. */
+    resume(): void {
+      if (level > 0) apply();
+    },
+  };
+}
+
 /**
  * Synthesised mechanical sounds, routed into `destination`. `context` may be null before the
  * engine is unlocked: every call is then a no-op, and `attach` supplies the context later.
@@ -124,6 +189,8 @@ export function createSfx(): Sfx & {
   attach(context: AudioContext, destination: AudioNode): void;
 } {
   let deck: Deck | null = null;
+  const motor = continuous(() => deck, createMotor, 0.05);
+  const brush = continuous(() => deck, createBrush, 0.08);
 
   /** Builds a one-shot, unless there is nothing to build it on. */
   function play(sound: (deck: Deck, now: number) => void): void {
@@ -135,6 +202,8 @@ export function createSfx(): Sfx & {
       const master = createGain(context, 1);
       master.connect(destination);
       deck = {context, master, noise: createNoise(context)};
+      motor.resume();
+      brush.resume();
     },
 
     click(kind) {
@@ -149,7 +218,7 @@ export function createSfx(): Sfx & {
       });
     },
 
-    motor() {},
+    motor: motor.set,
 
     runOutTick() {
       play((deck, now) => {
@@ -180,7 +249,7 @@ export function createSfx(): Sfx & {
       });
     },
 
-    brush() {},
+    brush: brush.set,
 
     tipSnap() {
       play((deck, now) => {

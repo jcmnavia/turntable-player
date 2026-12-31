@@ -272,3 +272,117 @@ describe('one-shots', () => {
     ]);
   });
 });
+
+describe('continuous sounds', () => {
+  const targets = (param: FakeParam) => param.events.map(({method, args}) => [method, ...args]);
+  const gains = (context: Context) =>
+    context.nodes.filter((node): node is FakeGain => node.kind === 'gain');
+
+  /** The level gain is the one that feeds the master and is scheduled towards a target. */
+  function levelOf({context, master}: ReturnType<typeof setup>) {
+    const [level, ...others] = gains(context).filter(
+      (node) =>
+        node.connections.includes(master) &&
+        node.gain.events.some(({method}) => method === 'setTargetAtTime'),
+    );
+    expect(others).toHaveLength(0);
+    return level!;
+  }
+
+  it('hums with two sines through a lowpass and a level that starts silent', () => {
+    const deck = setup();
+    deck.sfx.motor(0.5);
+
+    const level = levelOf(deck);
+    expect(level.gain.value).toBe(0);
+    expect(targets(level.gain)).toEqual([['setTargetAtTime', 0.5, NOW, 0.05]]);
+
+    const oscillators = deck.context.nodes.filter(
+      (node): node is FakeOscillator => node.kind === 'oscillator',
+    );
+    expect(oscillators).toHaveLength(2);
+    const lowpasses = oscillators.map((oscillator, i) => {
+      expect(oscillator.type).toBe('sine');
+      expect(oscillator.frequency.value).toBe([100, 200][i]);
+      expect(oscillator.started).toBe(NOW);
+      expect(oscillator.stopped).toBeNull();
+      const gain = only(oscillator.connections) as FakeGain;
+      expect(gain.gain.value).toBe([0.012, 0.006][i]);
+      return only(gain.connections) as FakeBiquad;
+    });
+    expect(lowpasses[1]).toBe(lowpasses[0]);
+    expect(lowpasses[0]!.type).toBe('lowpass');
+    expect(lowpasses[0]!.frequency.value).toBe(400);
+    expect(only(lowpasses[0]!.connections)).toBe(level);
+  });
+
+  it('brushes with looping noise through a bandpass and a level that starts silent', () => {
+    const deck = setup();
+    deck.sfx.brush(0.5);
+
+    const level = levelOf(deck);
+    expect(level.gain.value).toBe(0);
+    expect(targets(level.gain)).toEqual([['setTargetAtTime', 0.5, NOW, 0.08]]);
+
+    const [source, ...others] = deck.context.nodes.filter(
+      (node): node is FakeBufferSource => node.kind === 'bufferSource',
+    );
+    expect(others).toHaveLength(0);
+    expect(source!.loop).toBe(true);
+    expect(source!.buffer!.length).toBe(deck.context.sampleRate);
+    expect(source!.started).toBe(NOW);
+    expect(source!.stopped).toBeNull();
+    const filter = only(source!.connections) as FakeBiquad;
+    expect([filter.type, filter.frequency.value, filter.Q.value]).toEqual(['bandpass', 4000, 0.7]);
+    const gain = only(filter.connections) as FakeGain;
+    expect(gain.gain.value).toBe(0.06);
+    expect(only(gain.connections)).toBe(level);
+  });
+
+  describe.each([
+    ['motor', 0.05],
+    ['brush', 0.08],
+  ] as const)('%s level', (name, timeConstant) => {
+    const to = (level: number) => ['setTargetAtTime', level, NOW, timeConstant];
+
+    it('changes without building the sound again', () => {
+      const deck = setup();
+      deck.sfx[name](0.5);
+      const built = deck.context.nodes.length;
+      deck.sfx[name](0.2);
+      deck.sfx[name](0);
+
+      expect(deck.context.nodes).toHaveLength(built);
+      expect(targets(levelOf(deck).gain)).toEqual([to(0.5), to(0.2), to(0)]);
+    });
+
+    it('stays within 0..1', () => {
+      const deck = setup();
+      deck.sfx[name](3);
+      deck.sfx[name](-1);
+
+      expect(targets(levelOf(deck).gain)).toEqual([to(1), to(0)]);
+    });
+
+    it('set before attach is applied on attach', () => {
+      const context = createContext();
+      const sfx = createSfx();
+      sfx[name](0.2);
+      sfx[name](0.7);
+      attach(sfx, context);
+
+      const master = context.nodes[0] as FakeGain;
+      expect(targets(levelOf({context, sfx, master}).gain)).toEqual([to(0.7)]);
+    });
+
+    it('set back to 0 before attach builds nothing', () => {
+      const context = createContext();
+      const sfx = createSfx();
+      sfx[name](0.7);
+      sfx[name](0);
+      attach(sfx, context);
+
+      expect(context.nodes).toHaveLength(1);
+    });
+  });
+});
