@@ -1,0 +1,751 @@
+{
+  "albums": [
+    {
+      "artist": "John Coltrane",
+      "title": "Giant Steps",
+      "year": 1960,
+      "albumId": "6NkgPYCMAzttRIKDpuJrFp",
+      "albumName": "Giant Steps (2020 Remaster)",
+      "releaseGroup": "2cdca11d-3e45-3152-93e5-4d2a4ddb1bc6",
+      "tracks": [
+        {
+          "uri": "spotify:track:69KzcVxzsz1KvLzaxMMobe",
+          "title": "Giant Steps",
+          "durationMs": 287843
+        },
+        {
+          "uri": "spotify:track:0VQcTHC9nhOK1OCTliG9Vs",
+          "title": "Cousin Mary",
+          "durationMs": 350179
+        },
+        {
+          "uri": "spotify:track:5Wjjn7sW1VT9enCdZLqBK2",
+          "title": "Countdown",
+          "durationMs": 145832
+        },
+        {
+          "uri": "spotify:track:4ePbIoicLDkP1pQPPADmLp",
+          "title": "Spiral",
+          "durationMs": 359833
+        },
+        {
+          "uri": "spotify:track:7JsINk6Y1eUgqA7KdCX8Q3",
+          "title": "Syeeda's Song Flute",
+          "durationMs": 426196
+        },
+        {
+          "uri": "spotify:track:2Uy1vTRl2cwYDmT8YFbLDQ",
+          "title": "Naima",
+          "durationMs": 265068
+        },
+        {
+          "uri": "spotify:track:3HDAxHkpi4gZFNKiXAaYgK",
+          "title": "Mr. P.C.",
+          "durationMs": 417445
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Charles Mingus",
+      "title": "Mingus Ah Um",
+      "year": 1959,
+      "albumId": "4Z8nWz3dGybOP7lhMZpcOo",
+      "albumName": "Mingus Ah Um",
+      "releaseGroup": "48ec720b-2fc2-35dd-8130-5b186c4abcbc",
+      "tracks": [
+        {
+          "uri": "spotify:track:0mbJqo6y9E3d57fhvYQKyT",
+          "title": "Better Get Hit In Your Soul - Instrumental",
+          "durationMs": 443293
+        },
+        {
+          "uri": "spotify:track:5eKnpzuUKdgjAKqEpWtbwD",
+          "title": "Goodbye Pork Pie Hat",
+          "durationMs": 287800
+        },
+        {
+          "uri": "spotify:track:4FGv56aPO9C1rcPDdvNz8l",
+          "title": "Boogie Stop Shuffle",
+          "durationMs": 222906
+        },
+        {
+          "uri": "spotify:track:1dLb36wK59q5QgGCZE9YyK",
+          "title": "Self-Portrait In Three Colours",
+          "durationMs": 186706
+        },
+        {
+          "uri": "spotify:track:2gFBaR1YsD54R0jpwSNzcs",
+          "title": "Open Letter to Duke",
+          "durationMs": 297093
+        },
+        {
+          "uri": "spotify:track:0DIQNz84XpsUaDE0z1z1eP",
+          "title": "Bird Calls",
+          "durationMs": 194266
+        },
+        {
+          "uri": "spotify:track:7DoBL69h4MBOiq5bRvMBzp",
+          "title": "Fables Of Faubus",
+          "durationMs": 495800
+        },
+        {
+          "uri": "spotify:track:0WXNk1DvDdPJFFGZLMRtX5",
+          "title": "Pussy Cat Dues",
+          "durationMs": 390200
+        },
+        {
+          "uri": "spotify:track:6gK2KADphfKnwsrxT3XFYe",
+          "title": "Jelly Roll",
+          "durationMs": 242706
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "AC/DC",
+      "title": "Back in Black",
+      "year": 1980,
+      "albumId": "6mUdeDZCsExyJLMdAfDuwh",
+      "albumName": "Back In Black",
+      "releaseGroup": "d3bc1a64-7561-3787-b680-0003aa50f8f1",
+      "tracks": [
+        {
+          "uri": "spotify:track:69QHm3pustz01CJRwdo20z",
+          "title": "Hells Bells",
+          "durationMs": 312815
+        },
+        {
+          "uri": "spotify:track:0C80GCp0mMuBzLf3EAXqxv",
+          "title": "Shoot to Thrill",
+          "durationMs": 318231
+        },
+        {
+          "uri": "spotify:track:6Th6ND8RQPywiyelecP5Lf",
+          "title": "What Do You Do for Money Honey",
+          "durationMs": 215675
+        },
+        {
+          "uri": "spotify:track:6rAy2MsMUabbqu2VygrblP",
+          "title": "Givin the Dog a Bone",
+          "durationMs": 212400
+        },
+        {
+          "uri": "spotify:track:5XeMsYb1rWxQL1bUUaZajn",
+          "title": "Let Me Put My Love Into You",
+          "durationMs": 256057
+        },
+        {
+          "uri": "spotify:track:08mG3Y1vljYA6bvDt4Wqkj",
+          "title": "Back In Black",
+          "durationMs": 256000
+        },
+        {
+          "uri": "spotify:track:2SiXAy7TuUkycRVbbWDEpo",
+          "title": "You Shook Me All Night Long",
+          "durationMs": 210328
+        },
+        {
+          "uri": "spotify:track:4dDurgTN3eGyU0ghzFJ0T1",
+          "title": "Have a Drink on Me",
+          "durationMs": 239104
+        },
+        {
+          "uri": "spotify:track:2MCUmp0I98gsJBmey7DfZS",
+          "title": "Shake a Leg",
+          "durationMs": 246059
+        },
+        {
+          "uri": "spotify:track:6J17MkMmuzBiIOjRH6MOBZ",
+          "title": "Rock and Roll Ain't Noise Pollution",
+          "durationMs": 255648
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Pearl Jam",
+      "title": "Ten",
+      "year": 1991,
+      "albumId": "5B4PYA7wNN4WdEXdIJu58a",
+      "albumName": "Ten",
+      "releaseGroup": "cea5d18a-1924-3cda-bebc-38933834b25d",
+      "tracks": [
+        {
+          "uri": "spotify:track:4nRyBgsqXEP2oPfzaMeZr7",
+          "title": "Once",
+          "durationMs": 231368
+        },
+        {
+          "uri": "spotify:track:6QewNVIDKdSl8Y3ycuHIei",
+          "title": "Even Flow",
+          "durationMs": 292579
+        },
+        {
+          "uri": "spotify:track:1L94M3KIu7QluZe63g64rv",
+          "title": "Alive",
+          "durationMs": 340974
+        },
+        {
+          "uri": "spotify:track:337kipThk7s7nHJ8POg1jK",
+          "title": "Why Go",
+          "durationMs": 199985
+        },
+        {
+          "uri": "spotify:track:5Xak5fmy089t0FYmh3VJiY",
+          "title": "Black",
+          "durationMs": 342653
+        },
+        {
+          "uri": "spotify:track:62nQ8UZVqR2RMvkJHkcO2o",
+          "title": "Jeremy",
+          "durationMs": 318226
+        },
+        {
+          "uri": "spotify:track:0LBmvPJYmtEJ7kkWvc3kbT",
+          "title": "Oceans",
+          "durationMs": 161888
+        },
+        {
+          "uri": "spotify:track:3zNkNyXEeDs2HeAZ0fYqxI",
+          "title": "Porch",
+          "durationMs": 210524
+        },
+        {
+          "uri": "spotify:track:3KcJEOyaLDLAERlOCBhmPA",
+          "title": "Garden",
+          "durationMs": 298929
+        },
+        {
+          "uri": "spotify:track:4tfWxyTBCJoN5gK358oL3W",
+          "title": "Deep",
+          "durationMs": 258133
+        },
+        {
+          "uri": "spotify:track:3xAka0D8585mDoShALnsd7",
+          "title": "Release",
+          "durationMs": 546077
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "MGMT",
+      "title": "Oracular Spectacular",
+      "year": 2007,
+      "albumId": "6mm1Skz3JE6AXneya9Nyiv",
+      "albumName": "Oracular Spectacular",
+      "releaseGroup": "f7da2770-bf72-3dea-8904-ff6135822724",
+      "tracks": [
+        {
+          "uri": "spotify:track:4iG2gAwKXsOcijVaVXzRPW",
+          "title": "Time to Pretend",
+          "durationMs": 261000
+        },
+        {
+          "uri": "spotify:track:19K3lUMJmOdeuOBTrbLm19",
+          "title": "Weekend Wars",
+          "durationMs": 250773
+        },
+        {
+          "uri": "spotify:track:5nv854ey1k43KaZ0kHmE4Z",
+          "title": "The Youth",
+          "durationMs": 228013
+        },
+        {
+          "uri": "spotify:track:3FtYbEfBqAlGO46NUDQSAt",
+          "title": "Electric Feel",
+          "durationMs": 229640
+        },
+        {
+          "uri": "spotify:track:1jJci4qxiYcOHhQR247rEU",
+          "title": "Kids",
+          "durationMs": 302840
+        },
+        {
+          "uri": "spotify:track:5qdCsd05UUdtAsAtET9gxV",
+          "title": "4th Dimensional Transition",
+          "durationMs": 238013
+        },
+        {
+          "uri": "spotify:track:6wxDu7ISgm5nppPMea4W7D",
+          "title": "Pieces of What",
+          "durationMs": 163773
+        },
+        {
+          "uri": "spotify:track:0w8dULoVhTuC8x8m8PKwX7",
+          "title": "Of Moons, Birds & Monsters",
+          "durationMs": 286720
+        },
+        {
+          "uri": "spotify:track:7d4coyGabEbHZ5tRpTbQT5",
+          "title": "The Handshake",
+          "durationMs": 219626
+        },
+        {
+          "uri": "spotify:track:0USruADoPffR0n8VHcRJ3r",
+          "title": "Future Reflections",
+          "durationMs": 240253
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Harry Styles",
+      "title": "Harry's House",
+      "year": 2022,
+      "albumId": "5r36AJ6VOJtp00oxSkBZ5h",
+      "albumName": "Harry's House",
+      "releaseGroup": "d712ba0e-25fa-4c03-aecd-ec0c100deba5",
+      "tracks": [
+        {
+          "uri": "spotify:track:5LYMamLv12UPbemOaTPyeV",
+          "title": "Music For a Sushi Restaurant",
+          "durationMs": 193813
+        },
+        {
+          "uri": "spotify:track:1qEmFfgcLObUfQm0j1W2CK",
+          "title": "Late Night Talking",
+          "durationMs": 177954
+        },
+        {
+          "uri": "spotify:track:4j6kId9QIqhoXvqHKgSKa0",
+          "title": "Grapejuice",
+          "durationMs": 191958
+        },
+        {
+          "uri": "spotify:track:4Dvkj6JhhA12EX05fT7y2e",
+          "title": "As It Was",
+          "durationMs": 167303
+        },
+        {
+          "uri": "spotify:track:51Zw1cKDgkad0CXv23HCMU",
+          "title": "Daylight",
+          "durationMs": 164533
+        },
+        {
+          "uri": "spotify:track:3i058E8uxTsYqJ5NWZzqSj",
+          "title": "Little Freak",
+          "durationMs": 202183
+        },
+        {
+          "uri": "spotify:track:6uvh0In7u1Xn4HgxOfAn8O",
+          "title": "Matilda",
+          "durationMs": 245964
+        },
+        {
+          "uri": "spotify:track:35TyJIMR3xRouUuo2sjS6v",
+          "title": "Cinema",
+          "durationMs": 243507
+        },
+        {
+          "uri": "spotify:track:69w5X6uTrOaWM32IetSzvO",
+          "title": "Daydreaming",
+          "durationMs": 187342
+        },
+        {
+          "uri": "spotify:track:2NcQic8JxdjAlAHuNbOIRE",
+          "title": "Keep Driving",
+          "durationMs": 140241
+        },
+        {
+          "uri": "spotify:track:0rzaRSujxA0bKyjJl6vHYq",
+          "title": "Satellite",
+          "durationMs": 218577
+        },
+        {
+          "uri": "spotify:track:6qj02zSeEJGWZ4c0dn5QzJ",
+          "title": "Boyfriends",
+          "durationMs": 194543
+        },
+        {
+          "uri": "spotify:track:1mw0RgNXIpYRyyCdBQbLgA",
+          "title": "Love Of My Life",
+          "durationMs": 191638
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Earth, Wind & Fire",
+      "title": "That's the Way of the World",
+      "year": 1975,
+      "albumId": "5tXZfxvr2VaWibD74nw8VL",
+      "albumName": "That's The Way Of The World",
+      "releaseGroup": "e9845207-8ae3-36db-b0e1-2efcdb46687d",
+      "tracks": [
+        {
+          "uri": "spotify:track:0RgcOUQg4qYAEt9RIdf3oB",
+          "title": "Shining Star",
+          "durationMs": 170212
+        },
+        {
+          "uri": "spotify:track:4BNhasx75KbS10jHq3VZTz",
+          "title": "That's the Way of the World",
+          "durationMs": 345220
+        },
+        {
+          "uri": "spotify:track:4X7hACjMfokfcgfNWPasdZ",
+          "title": "Happy Feelin'",
+          "durationMs": 215298
+        },
+        {
+          "uri": "spotify:track:0G00ZDkQ8a80JOhQHtWPOs",
+          "title": "All About Love (First Impression)",
+          "durationMs": 395905
+        },
+        {
+          "uri": "spotify:track:1bMhKF0odggEYxycGKdCBE",
+          "title": "Yearnin' Learnin'",
+          "durationMs": 220817
+        },
+        {
+          "uri": "spotify:track:1srD2uc11TcQiOmHHrJp8M",
+          "title": "Reasons",
+          "durationMs": 299363
+        },
+        {
+          "uri": "spotify:track:0NtOggwVpLNVvPslYOa3wO",
+          "title": "Africano",
+          "durationMs": 309836
+        },
+        {
+          "uri": "spotify:track:3pFPIl0YfhqTnSnqZ7XFyy",
+          "title": "See the Light",
+          "durationMs": 378272
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Curtis Mayfield",
+      "title": "Superfly",
+      "year": 1972,
+      "albumId": "295ykF5lEp4sZseuob1qTu",
+      "albumName": "Superfly",
+      "releaseGroup": "3f68cf91-b4f0-39ef-8318-93dc064a53ba",
+      "tracks": [
+        {
+          "uri": "spotify:track:7ueLs9KrHvrGIydo6IjyPV",
+          "title": "Little Child Runnin' Wild",
+          "durationMs": 326906
+        },
+        {
+          "uri": "spotify:track:0WFUAv1zBYlyu3SgoY8VQm",
+          "title": "Pusherman",
+          "durationMs": 300693
+        },
+        {
+          "uri": "spotify:track:1Ll3h8nTJKRjaYaQyAcCZs",
+          "title": "Freddie's Dead",
+          "durationMs": 328333
+        },
+        {
+          "uri": "spotify:track:2S1INdGaCyTgxYOVmT0Go6",
+          "title": "Junkie Chase - Instrumental",
+          "durationMs": 100533
+        },
+        {
+          "uri": "spotify:track:0OwvI1eDY8T8lDkd2PbKMi",
+          "title": "Give Me Your Love (Love Song)",
+          "durationMs": 260333
+        },
+        {
+          "uri": "spotify:track:6WGNKKvCYcM0J7J9Yq8IVj",
+          "title": "Eddie You Should Know Better",
+          "durationMs": 140640
+        },
+        {
+          "uri": "spotify:track:6JjUkfoKBxAQwkLFXSw4l0",
+          "title": "No Thing on Me (Cocaine Song)",
+          "durationMs": 298026
+        },
+        {
+          "uri": "spotify:track:4bNZixsjETcSVB3MoYevDq",
+          "title": "Think - Instrumental",
+          "durationMs": 228666
+        },
+        {
+          "uri": "spotify:track:2PemGQvxBjEwmrfwVtvTkX",
+          "title": "Superfly",
+          "durationMs": 233600
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Sade",
+      "title": "Diamond Life",
+      "year": 1984,
+      "albumId": "3JcNnjMVSKiNpqhErZarW0",
+      "albumName": "Diamond Life",
+      "releaseGroup": "af2a0c41-e612-3232-949d-bdca340c407c",
+      "tracks": [
+        {
+          "uri": "spotify:track:7pLuEMFougkSHXrPBtNxTR",
+          "title": "Smooth Operator",
+          "durationMs": 298893
+        },
+        {
+          "uri": "spotify:track:1j2LuIf7mv15ZVug1Xy5qz",
+          "title": "Your Love Is King",
+          "durationMs": 219426
+        },
+        {
+          "uri": "spotify:track:6ugI2y8ngkdEVpkv0i3RAD",
+          "title": "Hang On to Your Love - Long Version",
+          "durationMs": 353266
+        },
+        {
+          "uri": "spotify:track:67r1nqpzlKj3x0khmvdFoD",
+          "title": "Frankie's First Affair",
+          "durationMs": 278306
+        },
+        {
+          "uri": "spotify:track:5DYD5pUUnf3MT6LafqPqOt",
+          "title": "When Am I Going to Make a Living",
+          "durationMs": 205973
+        },
+        {
+          "uri": "spotify:track:3b0rbuHtD50p1gmfYeKCom",
+          "title": "Cherry Pie",
+          "durationMs": 378733
+        },
+        {
+          "uri": "spotify:track:4QtH20cJGjVvIcBoliUvAV",
+          "title": "Sally",
+          "durationMs": 322600
+        },
+        {
+          "uri": "spotify:track:29pqGFsm1NPsVHfSrjaDUJ",
+          "title": "I Will Be Your Friend",
+          "durationMs": 283426
+        },
+        {
+          "uri": "spotify:track:7pd7fTNMtn4jRv80CSdgcq",
+          "title": "Why Can't We Live Together",
+          "durationMs": 328333
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Johnny Cash",
+      "title": "At Folsom Prison",
+      "year": 1968,
+      "albumId": "4TJIdlY9hGSSTO1kUs1neh",
+      "albumName": "At Folsom Prison",
+      "releaseGroup": "6b4ea595-3378-3019-be5f-058412670791",
+      "tracks": [
+        {
+          "uri": "spotify:track:2fDHuS1PTkHBbCWWZF1ph9",
+          "title": "Folsom Prison Blues - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 162325
+        },
+        {
+          "uri": "spotify:track:0rE8nugfCMtsC3mzNukV8Z",
+          "title": "Dark as the Dungeon - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 187699
+        },
+        {
+          "uri": "spotify:track:2dLzyrwHEEK8umYoOYaSPc",
+          "title": "I Still Miss Someone - Live at Folsom State Prison, Folsom, CA (1st Show) - January 1968",
+          "durationMs": 96960
+        },
+        {
+          "uri": "spotify:track:7xrODhgXFNVsRtKoyt5rJo",
+          "title": "Cocaine Blues - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 183254
+        },
+        {
+          "uri": "spotify:track:2EaCm5PYjpwuIvRo3ZfEFe",
+          "title": "25 Minutes to Go - Live at Folsom State Prison, Folsom, CA (1st Show) - January 1968",
+          "durationMs": 217665
+        },
+        {
+          "uri": "spotify:track:1qrtIWJwS62EVVv976tYXh",
+          "title": "Orange Blossom Special - Live at Folsom State Prison, Folsom, CA (1st Show) - January 1968",
+          "durationMs": 181810
+        },
+        {
+          "uri": "spotify:track:1MD5D5cFRKBAwbooPvifjN",
+          "title": "The Long Black Veil - Live at Folsom State Prison, Folsom, CA (1st Show) - January 1968",
+          "durationMs": 239327
+        },
+        {
+          "uri": "spotify:track:40kj6F2dst12FXtRW7mqOc",
+          "title": "Send a Picture of Mother - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 130718
+        },
+        {
+          "uri": "spotify:track:28q8XYvQtuRtTnkZoKBTB1",
+          "title": "The Wall - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 114742
+        },
+        {
+          "uri": "spotify:track:2DATiJtJ75vDhCL59LWhlI",
+          "title": "Dirty Old Egg-Suckin' Dog - Live at Folsom State Prison, Folsom, CA (1st Show) - January 1968",
+          "durationMs": 76944
+        },
+        {
+          "uri": "spotify:track:59n3HqfAMEpFFEAuBQQCOC",
+          "title": "Flushed from the Bathroom of Your Heart - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 161846
+        },
+        {
+          "uri": "spotify:track:41HOgdemYjFSPffuBMdwzG",
+          "title": "Jackson - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 176713
+        },
+        {
+          "uri": "spotify:track:7D5WsIISgiaBTfgubAuU4Z",
+          "title": "Give My Love to Rose - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 162179
+        },
+        {
+          "uri": "spotify:track:0ry355UoTbc3NScBC2F3jA",
+          "title": "I Got Stripes - Live at Folsom State Prison, Folsom, CA (2nd Show) - January 1968",
+          "durationMs": 105577
+        },
+        {
+          "uri": "spotify:track:49NfiXJHlZoexjMjqWIPQQ",
+          "title": "Green, Green Grass of Home - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 182385
+        },
+        {
+          "uri": "spotify:track:529UhNRfvKmId4ZL7cvRDm",
+          "title": "Greystone Chapel - Live at Folsom State Prison, Folsom, CA - January 1968",
+          "durationMs": 345012
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Bob Dylan",
+      "title": "Highway 61 Revisited",
+      "year": 1965,
+      "albumId": "6YabPKtZAjxwyWbuO9p4ZD",
+      "albumName": "Highway 61 Revisited",
+      "releaseGroup": "fb48b1dc-412f-36aa-8820-1023c08c46c6",
+      "tracks": [
+        {
+          "uri": "spotify:track:3AhXZa8sUQht0UEdBJgpGc",
+          "title": "Like a Rolling Stone",
+          "durationMs": 371713
+        },
+        {
+          "uri": "spotify:track:5JqsRFZYDtIK5Rgeuzd2Jv",
+          "title": "Tombstone Blues",
+          "durationMs": 360723
+        },
+        {
+          "uri": "spotify:track:2yaf46YMxA5y6bzmWUKgXC",
+          "title": "It Takes a Lot to Laugh, It Takes a Train to Cry",
+          "durationMs": 249116
+        },
+        {
+          "uri": "spotify:track:6txGFpco4cfgG1sA1MxLCp",
+          "title": "From a Buick 6",
+          "durationMs": 199093
+        },
+        {
+          "uri": "spotify:track:0f5N14nB8xi0p3o4BlVvbx",
+          "title": "Ballad of a Thin Man",
+          "durationMs": 357546
+        },
+        {
+          "uri": "spotify:track:0c2DAekH6ZEnHhf8dM1leK",
+          "title": "Queen Jane Approximately",
+          "durationMs": 331426
+        },
+        {
+          "uri": "spotify:track:6os5B6xjuke9YfBKH3tu1e",
+          "title": "Highway 61 Revisited",
+          "durationMs": 210188
+        },
+        {
+          "uri": "spotify:track:0V1771LhL3tG36pb55EZAH",
+          "title": "Just Like Tom Thumb's Blues",
+          "durationMs": 331825
+        },
+        {
+          "uri": "spotify:track:4n1ZGm3TxYmoYe1YR8cMus",
+          "title": "Desolation Row",
+          "durationMs": 679838
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Billie Holiday",
+      "title": "Lady in Satin",
+      "year": 1958,
+      "albumId": "4LrLP7DM1KBj8r2Sc098JA",
+      "albumName": "Lady In Satin",
+      "releaseGroup": "cf7bc239-a3ba-3d87-80e5-261f750cb560",
+      "tracks": [
+        {
+          "uri": "spotify:track:6Rvz1jM5eUqzNs2Pi8RMTG",
+          "title": "I'm a Fool to Want You",
+          "durationMs": 205051
+        },
+        {
+          "uri": "spotify:track:2BUxmT11iPwKGdXx1frAUb",
+          "title": "For Heaven's Sake",
+          "durationMs": 208880
+        },
+        {
+          "uri": "spotify:track:5UPJdlkMWG2G2UwTfGSjOe",
+          "title": "You Don't Know What Love Is",
+          "durationMs": 230234
+        },
+        {
+          "uri": "spotify:track:0MwFfbwwhTxa7ZMdFjVoGp",
+          "title": "I Get Along Without You Very Well",
+          "durationMs": 180436
+        },
+        {
+          "uri": "spotify:track:07Tc9WvSJBx5Y6I9VXQVJD",
+          "title": "For All We Know",
+          "durationMs": 175176
+        },
+        {
+          "uri": "spotify:track:78bQ9c4Cu0FFrQXYUVJ41z",
+          "title": "Violets for Your Furs",
+          "durationMs": 206493
+        },
+        {
+          "uri": "spotify:track:6pyIYkI6eckBahwLKnAfHG",
+          "title": "You've Changed",
+          "durationMs": 199908
+        },
+        {
+          "uri": "spotify:track:302SryqDEpWkEFiHJFn3wF",
+          "title": "It's Easy to Remember",
+          "durationMs": 243245
+        },
+        {
+          "uri": "spotify:track:3cxsbR45aJapa001BxlGYL",
+          "title": "But Beautiful",
+          "durationMs": 271004
+        },
+        {
+          "uri": "spotify:track:0e3JeTAg6R4C659PjpMDCR",
+          "title": "Glad to Be Unhappy",
+          "durationMs": 248463
+        },
+        {
+          "uri": "spotify:track:26jR40IsdTesLrckDVGm18",
+          "title": "I'll Be Around",
+          "durationMs": 205872
+        },
+        {
+          "uri": "spotify:track:1ScLuFh6ZPY0bkSrv9uVMO",
+          "title": "The End of a Love Affair - Mono Take 4 with Vocal Overdub Take 8",
+          "durationMs": 293069
+        }
+      ],
+      "missing": []
+    }
+  ]
+}

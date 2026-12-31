@@ -1,0 +1,1264 @@
+@import 'tailwindcss';
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #15131c;
+  overscroll-behavior: none;
+}
+
+#world {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/*
+ * The interface over the canvas: printed record labels and hi-fi faceplates. Cream paper, ink,
+ * one orange. "Glass" floats on the scene; "paper" is for panels and cards.
+ */
+
+:root {
+  --paper: #f3ecdd;
+  --paper-2: #e7dcc6;
+  --ink: #1b1820;
+  --ink-soft: #5b5563;
+  --accent: #ff5a1f;
+  --ok: #2fa36b;
+  --warn: #d9480f;
+  --glass: rgba(21, 19, 28, 0.72);
+
+  /* A narrow face on every system: the rows of chips and actions are measured for one. */
+  --font-label:
+    'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed,
+    'Helvetica Neue', sans-serif;
+  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-num: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --hairline: rgba(27, 24, 32, 0.12);
+  --outline: rgba(27, 24, 32, 0.24);
+  --control: 40px;
+  --chip: 32px;
+  --edge: 16px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 44px;
+    --chip: 44px;
+  }
+}
+
+@layer components {
+  /*
+   * One grid holds everything, so that the dock, the cards, the actions, the hint line and the
+   * station chips each have a place of their own and cannot collide, and a panel never lies over
+   * Spotify's card.
+   *
+   * Narrow (below 640 px), from the top: bar, room, hint and actions, station chips, card.
+   * Wider: the card and the chips side by side, the hint and the actions above them.
+   * A phone on its side: the chips beside the buttons, the card under them on the left, the hint
+   * and the actions on the right.
+   *
+   * The elements marked `data-clear` are what the camera frames the room around, so the hint
+   * line has a slot of one height, whatever it says.
+   */
+  .tt {
+    --pad-top: max(var(--edge), env(safe-area-inset-top));
+    --pad-right: max(var(--edge), env(safe-area-inset-right));
+    --pad-bottom: max(var(--edge), env(safe-area-inset-bottom));
+    --pad-left: max(var(--edge), env(safe-area-inset-left));
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    column-gap: 12px;
+    padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tt-top {
+    grid-area: 1 / 1 / 2 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tt-top > :last-child {
+    margin-left: auto;
+  }
+
+  /* On the narrowest phones the five buttons need the whole bar. */
+  @media (max-width: 359px) {
+    .tt-brand {
+      display: none;
+    }
+  }
+
+  .tt-center {
+    grid-area: 3 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .tt-context {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tt-stations {
+    grid-area: 4 / 1;
+    justify-self: end;
+    display: flex;
+    gap: 8px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Room for the focus ring, which a scrolling box would clip. */
+    margin: 6px -4px -4px;
+    padding: 4px;
+    pointer-events: auto;
+  }
+
+  .tt-stations > * {
+    flex: none;
+  }
+
+  .tt-left {
+    grid-area: 5 / 1;
+    position: relative;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .tt-left > * {
+    margin-top: 10px;
+  }
+
+  .tt-sheet {
+    grid-area: 2 / 1 / 5 / 2;
+    align-self: end;
+    z-index: 10;
+    min-height: 0;
+    max-height: min(70dvh, 100%);
+    margin: 0 calc(-1 * var(--pad-right)) 0 calc(-1 * var(--pad-left));
+  }
+
+  /* With a panel open there is room for the actions and the hint above it, and the card below. */
+  .tt[data-panel='true'] {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  .tt[data-panel='true'] .tt-center {
+    grid-row: 2;
+    margin-top: 8px;
+  }
+
+  .tt[data-panel='true'] .tt-sheet {
+    grid-row: 3;
+    margin-top: 10px;
+  }
+
+  .tt[data-panel='true'] .tt-left {
+    grid-row: 4;
+  }
+
+  .tt[data-panel='true'] .tt-context,
+  .tt[data-panel='true'] .tt-stations,
+  .tt[data-panel='true'] .tt-now {
+    display: none;
+  }
+
+  /*
+   * No card on screen: the sheet goes down to the edge. `:where` keeps `:has` from adding weight,
+   * or this would beat the places wider screens give the sheet.
+   */
+  .tt:where(:has(.tt-dock[data-idle='true'])) .tt-sheet {
+    margin-bottom: calc(-1 * var(--pad-bottom));
+    border-bottom-width: 0;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* All five chips on a phone without scrolling, upright or on its side. */
+  @media (max-width: 639px), (max-width: 1279px) and (max-height: 500px) {
+    .tt-stations {
+      gap: 6px;
+    }
+
+    .tt-stations .tt-glass {
+      padding: 0 13px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    /* Four actions make two even rows, not three and a stray. */
+    .tt-context:has(> :nth-child(4)) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /*
+     * With a panel open the hint is directly under the bar: what does not fit its slot grows
+     * downward, over the sheet, and never over the bar's buttons.
+     */
+    .tt[data-panel='true'] .tt-center {
+      z-index: 11;
+    }
+
+    .tt[data-panel='true'] .tt-hintline {
+      justify-content: flex-start;
+    }
+  }
+
+  /*
+   * On narrow phones the five chips and three actions still take a row each. Up to 374 px:
+   * most phones that are not Apple's are 360 px wide, and their narrow face is the wider one.
+   */
+  @media (max-width: 374px) {
+    .tt-stations,
+    .tt-context {
+      gap: 4px;
+    }
+
+    .tt-stations .tt-glass,
+    .tt-context .tt-glass {
+      min-width: 40px;
+      min-height: 44px;
+      padding: 0 9px;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  @media (min-width: 640px) {
+    /* The card and the chips side by side, the actions and the hint across above them. */
+    .tt {
+      grid-template-columns: 320px minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+    }
+
+    .tt-center {
+      grid-area: 3 / 1 / 4 / -1;
+    }
+
+    .tt-left {
+      grid-area: 4 / 1;
+    }
+
+    .tt-stations {
+      grid-area: 4 / 2;
+      align-self: end;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tt .tt-sheet {
+      grid-area: 2 / 1 / 3 / -1;
+      justify-self: end;
+      align-self: start;
+      width: 360px;
+      max-width: 100%;
+      max-height: calc(100% - 12px);
+      margin: 12px 0 0;
+      border-bottom-width: 1px;
+      border-radius: 14px;
+      padding-bottom: 0;
+    }
+
+    /* A side sheet takes the right column to the bottom; the rest moves left of it. */
+    .tt[data-panel='true'] {
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+    }
+
+    .tt[data-panel='true'] .tt-sheet {
+      grid-area: 2 / 2 / -1 / 3;
+    }
+
+    .tt[data-panel='true'] .tt-center {
+      grid-area: 3 / 1;
+    }
+
+    .tt[data-panel='true'] .tt-context {
+      display: flex;
+    }
+
+    /* Beside an open sheet they have the card's width only. */
+    .tt[data-panel='true'] .tt-context:has(> :nth-child(4)) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .tt[data-panel='true'] .tt-left {
+      grid-area: 4 / 1;
+    }
+
+    .tt[data-panel='true'] .tt-now {
+      display: block;
+    }
+  }
+
+  /*
+   * A phone on its side is too short to stack the chips on the card: they go up beside the
+   * buttons, in the wordmark's place, and the card takes the left, the actions the right.
+   */
+  @media (min-width: 640px) and (max-width: 1279px) and (max-height: 500px) {
+    .tt,
+    .tt[data-panel='true'] {
+      grid-template-columns: 320px minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .tt-brand {
+      display: none;
+    }
+
+    /* The buttons' column is as wide as they are; the chips have the rest of the row. */
+    .tt-top {
+      grid-area: 1 / 3;
+    }
+
+    .tt-stations {
+      grid-area: 1 / 1 / 2 / 3;
+      align-self: center;
+      justify-self: start;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      margin-block: -4px;
+    }
+
+    .tt .tt-center {
+      grid-area: 3 / 2 / 4 / -1;
+      align-self: end;
+    }
+
+    .tt .tt-left,
+    .tt[data-panel='true'] .tt-left {
+      grid-area: 3 / 1;
+    }
+
+    /* The sheet has the right side: the hint line goes above the card. */
+    .tt[data-panel='true'] .tt-center {
+      grid-area: 2 / 1;
+    }
+
+    .tt[data-panel='true'] .tt-sheet {
+      grid-area: 2 / 2 / -1 / -1;
+    }
+
+    .tt[data-panel='true'] .tt-center > .tt-context {
+      display: none;
+    }
+
+    /* Four actions in one row beside the card: tight at 640 px, roomy on a longer phone. */
+    .tt-context {
+      gap: 4px;
+    }
+
+    .tt-context .tt-glass {
+      padding: 0 clamp(5px, 5vw - 28px, 16px);
+      letter-spacing: 0.06em;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    /* Card, actions, chips in one row, the actions in the middle of the screen. */
+    .tt,
+    .tt[data-panel='true'] {
+      grid-template-columns: 376px minmax(0, 1fr) 376px;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .tt-center,
+    .tt[data-panel='true'] .tt-center {
+      grid-area: 2 / 2 / 4 / 3;
+      align-self: end;
+    }
+
+    .tt-left,
+    .tt[data-panel='true'] .tt-left {
+      grid-area: 2 / 1 / 4 / 2;
+    }
+
+    .tt-stations,
+    .tt[data-panel='true'] .tt-stations {
+      display: flex;
+      grid-area: 3 / 3;
+      flex-wrap: nowrap;
+    }
+
+    .tt[data-panel='true'] .tt-context:has(> :nth-child(4)) {
+      display: flex;
+    }
+
+    .tt[data-panel='true'] .tt-sheet {
+      grid-area: 2 / 3 / 3 / 4;
+      max-height: calc(100% - 24px);
+      margin-bottom: 12px;
+    }
+  }
+
+  /* Only real controls and panels take the pointer; the scene stays clickable elsewhere. */
+  .tt :is(button, input, a),
+  .tt-sheet,
+  .tt-now,
+  .tt-toast,
+  .tt-veil,
+  .tt-page,
+  /* The card's place, also if Spotify's script replaces our element instead of filling it. */
+  .tt-dock > * {
+    pointer-events: auto;
+  }
+
+  /* Type */
+
+  .tt-label,
+  .tt-button,
+  .tt-wordmark,
+  .tt-option,
+  .tt-badge {
+    font-family: var(--font-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  .tt-label,
+  .tt-button,
+  .tt-option {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .tt-wordmark {
+    line-height: 1.1;
+  }
+
+  /* A dark halo, so that the word reads on a light wall as on a dark one. */
+  .tt-brand {
+    color: var(--paper);
+    text-shadow:
+      0 0 4px rgba(0, 0, 0, 0.9),
+      0 1px 12px rgba(0, 0, 0, 0.8);
+  }
+
+  .tt-num,
+  .tt-choices[data-numeric='true'] .tt-option {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  .tt-choices[data-numeric='true'] .tt-option {
+    min-width: 64px;
+    font-size: 13px;
+  }
+
+  .tt-soft {
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+
+  /* Surfaces */
+
+  .tt-glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--control);
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    color: var(--paper);
+    white-space: nowrap;
+  }
+
+  .tt-paper {
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .tt-glass[aria-expanded='true'] {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .tt-glass[aria-pressed='true'] {
+    color: var(--accent);
+  }
+
+  .tt-glass[aria-current='true'] {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--ink);
+  }
+
+  .tt-icon {
+    flex: none;
+    width: var(--control);
+    padding: 0;
+  }
+
+  .tt-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--control);
+    padding: 0 16px;
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+  }
+
+  .tt-button.tt-icon {
+    padding: 0;
+    border-color: transparent;
+  }
+
+  .tt-button[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .tt-primary {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--ink);
+  }
+
+  /* Motion and focus */
+
+  .tt :is(button, a, .tt-option) {
+    cursor: pointer;
+    transition:
+      background-color 160ms ease-out,
+      border-color 160ms ease-out,
+      color 160ms ease-out,
+      filter 160ms ease-out,
+      transform 160ms ease-out;
+  }
+
+  .tt-glass:is(button):not([aria-current], [aria-expanded='true'], :disabled):hover {
+    background: rgba(21, 19, 28, 0.9);
+  }
+
+  .tt-button:not([aria-pressed='true'], .tt-primary, :disabled):hover {
+    background: var(--paper-2);
+  }
+
+  .tt-primary:not(:disabled):hover,
+  .tt-glass[aria-current='true']:hover {
+    filter: brightness(1.08);
+  }
+
+  .tt button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+
+  .tt :is(button:disabled, fieldset:disabled, input:disabled) {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .tt .tt-primary:disabled {
+    background: var(--paper-2);
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+
+  .tt fieldset:disabled .tt-option {
+    cursor: default;
+  }
+
+  .tt :focus-visible,
+  .tt-option:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .tt .tt-sheet:focus-visible {
+    outline: none;
+  }
+
+  /* Entry and the page without 3D */
+
+  .tt-veil {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(12, 10, 16, 0.64);
+    backdrop-filter: blur(6px);
+  }
+
+  .tt-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: min(360px, 100%);
+    padding: 36px 28px 28px;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .tt-entry .tt-button {
+    width: 100%;
+    min-height: 48px;
+    font-size: 13px;
+  }
+
+  .tt-loading {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 12px;
+  }
+
+  .tt-progress {
+    width: 100%;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--paper-2);
+  }
+
+  .tt-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 160ms linear;
+  }
+
+  .tt-page {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    background: var(--paper);
+  }
+
+  .tt-page-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: max(40px, env(safe-area-inset-top)) 24px max(40px, env(safe-area-inset-bottom));
+  }
+
+  .tt-page li {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .tt-page li > * {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+  }
+
+  .tt-page a strong {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  /* Hint line and toasts */
+
+  /*
+   * A slot of one pill and the gap under it, empty or not, so that a hint never moves a button.
+   * What does not fit (a second pill, a second line) grows upward, over the room.
+   */
+  .tt-hintline {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: stretch;
+    height: calc(var(--control) + 8px);
+  }
+
+  /* A block, so that the dot stays with the words when they take two lines. */
+  .tt-hint {
+    display: block;
+    flex: none;
+    max-width: 100%;
+    margin-bottom: 8px;
+    padding-block: 8px;
+    /* One line is shorter than the pill: it goes in the middle. */
+    align-content: center;
+    border-radius: 20px;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .tt-dot {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .tt-hint .tt-dot {
+    margin-right: 8px;
+    vertical-align: 1px;
+  }
+
+  /*
+   * A button in a hint (Retry) rides in the pill, which closes round it: the button stays
+   * inside the hint's slot, and only words go above it. Nothing that takes a tap may.
+   */
+  .tt-hint:has(.tt-button) {
+    padding-block: 2px;
+  }
+
+  .tt-hint .tt-button {
+    min-height: calc(var(--control) - 4px);
+    margin: 0 -12px 0 10px;
+    vertical-align: middle;
+  }
+
+  /* The focus goes to the line when its button has gone (see HintLine). */
+  .tt .tt-hintline:focus-visible {
+    outline: none;
+  }
+
+  .tt-toasts {
+    position: absolute;
+    z-index: 20;
+    top: calc(var(--pad-top) + var(--control) + 10px);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    /* The padding gives the cards' shadows room inside the scrolling box. */
+    width: min(392px, 100% - 2 * var(--edge) + 32px);
+    padding: 0 16px 20px;
+    /* A long pile scrolls; it never reaches down to Spotify's card. */
+    max-height: 30dvh;
+    overflow-y: auto;
+  }
+
+  /*
+   * Wide enough to sit between the wordmark and the buttons. A phone on its side has the chips
+   * there instead.
+   */
+  @media (min-width: 900px) and (min-height: 501px), (min-width: 1280px) {
+    .tt-toasts {
+      top: var(--pad-top);
+    }
+  }
+
+  .tt-toast {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 8px 8px 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    animation: tt-drop 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .tt-toast[data-tone='warn'] {
+    border-left: 4px solid var(--warn);
+  }
+
+  /* Spotify's place. Nothing here styles the card: the host is ours, what is in it is theirs. */
+
+  .tt-dock {
+    width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    .tt-dock {
+      width: 320px;
+    }
+  }
+
+  .tt-dock[data-idle='true'] {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+
+  /* The card is as high as its place: the full one, or on a short screen the compact one. */
+  .tt-dock-host:not(:empty) {
+    height: 152px;
+  }
+
+  @media (max-height: 500px) {
+    .tt-dock-host:not(:empty) {
+      height: 80px;
+    }
+  }
+
+  /* The record playing on our own deck */
+
+  .tt-now {
+    width: 100%;
+    padding: 14px 16px 12px;
+  }
+
+  @media (min-width: 640px) {
+    .tt-now {
+      width: 320px;
+    }
+  }
+
+  .tt-now > .tt-label {
+    margin-bottom: 6px;
+    color: var(--ink-soft);
+  }
+
+  .tt-now-title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .tt-now-track {
+    min-height: 1.45em;
+    margin: 8px 0 6px;
+    font-weight: 600;
+  }
+
+  .tt-now .tt-progress > span {
+    background: var(--ink);
+  }
+
+  .tt-credit {
+    margin-top: 8px;
+    color: var(--ink-soft);
+    font-size: 11px;
+  }
+
+  .tt-credit a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 2px;
+  }
+
+  /* A finger's worth of target around the word, which takes no room. */
+  @media (pointer: coarse) {
+    .tt-credit a {
+      margin: -16px -6px;
+      padding: 16px 6px;
+    }
+  }
+
+  .tt-licence-short {
+    display: none;
+  }
+
+  /* On a phone, a short licence and a closer card, which leaves the deck in sight. */
+  @media (max-width: 639px), (max-height: 500px) {
+    .tt-licence-full {
+      display: none;
+    }
+
+    .tt-licence-short {
+      display: inline;
+    }
+
+    .tt-now {
+      padding: 10px 12px 8px;
+    }
+
+    .tt-now > .tt-label {
+      display: none;
+    }
+
+    .tt-now-title {
+      font-size: 15px;
+    }
+  }
+
+  /* Panels */
+
+  .tt-sheet {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: tt-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @media (min-width: 640px) {
+    .tt-sheet {
+      animation-name: tt-slide;
+    }
+  }
+
+  .tt-sheet-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px 6px 20px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .tt-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+    padding: 16px 20px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tt-sheet-body > * {
+    flex: none;
+  }
+
+  .tt-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(27, 24, 32, 0.22);
+  }
+
+  .tt-led[data-on='true'] {
+    background: var(--ok);
+    box-shadow: 0 0 6px var(--ok);
+  }
+
+  /* Radio groups */
+
+  .tt-choices {
+    min-width: 0;
+  }
+
+  .tt-choices legend {
+    margin-bottom: 8px;
+    color: var(--ink-soft);
+  }
+
+  .tt-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tt-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--chip);
+    padding: 0 14px;
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+  }
+
+  .tt-option:has(:checked) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .tt-choices:not(:disabled) .tt-option:not(:has(:checked)):hover {
+    background: var(--paper-2);
+  }
+
+  .tt-choices[data-variant='list'] .tt-options {
+    flex-direction: column;
+  }
+
+  .tt-choices[data-variant='list'] .tt-option {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    text-align: left;
+  }
+
+  .tt-choices[data-variant='list'] .tt-option:has(:checked) {
+    background: var(--paper-2);
+    box-shadow: inset 0 0 0 1px var(--ink);
+    color: var(--ink);
+  }
+
+  .tt-choices[data-variant='list'] .tt-option .tt-dot {
+    width: 12px;
+    height: 12px;
+    box-shadow: 0 0 0 1px var(--outline);
+  }
+
+  .tt-option-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tt-option-text .tt-soft {
+    font-family: var(--font-body);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* Faders */
+
+  .tt-fader {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: 12px;
+  }
+
+  .tt-fader label {
+    color: var(--ink-soft);
+  }
+
+  .tt-fader input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: var(--control);
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .tt-fader input::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--ink);
+  }
+
+  .tt-fader input::-webkit-slider-thumb {
+    width: 14px;
+    height: 26px;
+    margin-top: -11px;
+    appearance: none;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: linear-gradient(var(--paper) 45%, var(--accent) 45% 55%, var(--paper) 55%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .tt-fader input::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--ink);
+  }
+
+  .tt-fader input::-moz-range-thumb {
+    width: 12px;
+    height: 24px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: linear-gradient(var(--paper) 45%, var(--accent) 45% 55%, var(--paper) 55%);
+  }
+
+  /* Library */
+
+  .tt-search {
+    width: 100%;
+    min-height: var(--control);
+    padding: 0 16px;
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+    background: #fbf7ec;
+  }
+
+  .tt-search::placeholder {
+    color: var(--ink-soft);
+  }
+
+  /* Below 16 px, iOS zooms the page into a focused field. */
+  @media (pointer: coarse) {
+    .tt-search {
+      font-size: 16px;
+    }
+  }
+
+  .tt-records li {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .tt-record {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 6px;
+    border-radius: 8px;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .tt-record:hover {
+    background: var(--paper-2);
+  }
+
+  /* Inside the scrolling list an outer ring would be clipped. */
+  .tt .tt-record:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* A sleeve with the edge of its disc showing. */
+  .tt-swatch {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    margin-right: 6px;
+    border-radius: 3px;
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.2),
+      6px 0 0 -3px var(--ink);
+  }
+
+  .tt-badge {
+    flex: none;
+    padding: 2px 7px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  /*
+   * On a phone, upright or on its side, the genres take one row that scrolls, and the records
+   * get the room. Only where a finger does the scrolling: a mouse wheel does not go sideways.
+   */
+  @media (pointer: coarse) and (max-width: 639px), (pointer: coarse) and (max-height: 500px) {
+    .tt-choices[data-scroll='true'] .tt-options {
+      flex-wrap: nowrap;
+      /* To the sheet's edges, with room for the focus ring, which a scrolling box would clip. */
+      margin: -4px -20px;
+      padding: 4px 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tt-choices[data-scroll='true'] .tt-option {
+      flex: none;
+    }
+  }
+
+  /* Help */
+
+  .tt-sheet-body h3.tt-label,
+  .tt-keys caption {
+    margin-bottom: -8px;
+    color: var(--ink-soft);
+    text-align: left;
+  }
+
+  .tt-keys {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .tt-keys caption {
+    margin-bottom: 8px;
+  }
+
+  .tt-keys tr {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .tt-keys :is(th, td) {
+    padding: 5px 0;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .tt-keys th {
+    width: 92px;
+    white-space: nowrap;
+  }
+
+  .tt-keys kbd {
+    display: inline-block;
+    min-width: 24px;
+    padding: 1px 6px;
+    border: 1px solid var(--outline);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    font-family: var(--font-num);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* Keys need a keyboard: a phone or a tablet on its own is told about fingers only. */
+  @media not (any-pointer: fine) {
+    .tt-keys {
+      display: none;
+    }
+  }
+
+  /* No motion, asked for in the app or by the system. */
+  .tt[data-reduced-motion='true'],
+  .tt[data-reduced-motion='true'] * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tt,
+    .tt * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@keyframes tt-slide {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes tt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@keyframes tt-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}

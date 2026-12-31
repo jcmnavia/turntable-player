@@ -1,0 +1,412 @@
+{
+  "albums": [
+    {
+      "artist": "Miles Davis",
+      "title": "Kind of Blue",
+      "year": 1959,
+      "albumId": "1weenld61qoidwYuZ1GESA",
+      "albumName": "Kind Of Blue",
+      "releaseGroup": "8e8a594f-2175-38c7-a871-abb68ec363e7",
+      "tracks": [
+        {
+          "uri": "spotify:track:7q3kkfAVpmcZ8g6JUThi3o",
+          "title": "So What (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+          "durationMs": 547983
+        },
+        {
+          "uri": "spotify:track:3NvYPUNu6nwQgN31UnoDbn",
+          "title": "Freddie Freeloader (feat. John Coltrane, Cannonball Adderley, Wynton Kelly & Paul Chambers)",
+          "durationMs": 588410
+        },
+        {
+          "uri": "spotify:track:6bP4GyrKNbcKPMDqWJqpxI",
+          "title": "Blue in Green (feat. John Coltrane & Bill Evans)",
+          "durationMs": 335938
+        },
+        {
+          "uri": "spotify:track:0TUa7gBg7LJH6B8dkNVioU",
+          "title": "All Blues (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+          "durationMs": 692896
+        },
+        {
+          "uri": "spotify:track:3R3fcrKaeBr3U6s9R2belr",
+          "title": "Flamenco Sketches (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+          "durationMs": 561104
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "The Dave Brubeck Quartet",
+      "title": "Time Out",
+      "year": 1959,
+      "albumId": "6P3jzdPK5VMbzuJ2HcRt9y",
+      "albumName": "Time Out",
+      "releaseGroup": "035a7881-3e2c-39d2-b110-fe26a4de94e5",
+      "tracks": [
+        {
+          "uri": "spotify:track:36MLLjFug6TJYNODUVR7av",
+          "title": "Blue Rondo à la Turk",
+          "durationMs": 403640
+        },
+        {
+          "uri": "spotify:track:0ivpUENLpheuPoa6VuY1ax",
+          "title": "Strange Meadow Lark",
+          "durationMs": 442226
+        },
+        {
+          "uri": "spotify:track:09hcbtRcZV5CeeygqQiM5f",
+          "title": "Take Five",
+          "durationMs": 324133
+        },
+        {
+          "uri": "spotify:track:0w6EBWuqPEd2gBjofr5mmc",
+          "title": "Three to Get Ready",
+          "durationMs": 323866
+        },
+        {
+          "uri": "spotify:track:4vNhTztObTig8utYwGsETO",
+          "title": "Kathy's Waltz",
+          "durationMs": 287840
+        },
+        {
+          "uri": "spotify:track:0UqiOVLfXWKrNVR7easfyq",
+          "title": "Everybody's Jumpin'",
+          "durationMs": 262733
+        },
+        {
+          "uri": "spotify:track:7IyAHUojmZ63X8vC9CmcZj",
+          "title": "Pick up Sticks",
+          "durationMs": 256466
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Herbie Hancock",
+      "title": "Head Hunters",
+      "year": 1973,
+      "albumId": "5fmIolILp5NAtNYiRPjhzA",
+      "albumName": "Head Hunters",
+      "releaseGroup": "322f18bb-5491-38e9-9044-c0a468651eec",
+      "tracks": [
+        {
+          "uri": "spotify:track:4Ce66JznW8QbeyTdSzdGwR",
+          "title": "Chameleon",
+          "durationMs": 944616
+        },
+        {
+          "uri": "spotify:track:2zQl59dZMzwhrmeSBEgiXY",
+          "title": "Watermelon Man",
+          "durationMs": 390432
+        },
+        {
+          "uri": "spotify:track:4WyVRn3L2uXnSUkY762gqN",
+          "title": "Sly",
+          "durationMs": 621121
+        },
+        {
+          "uri": "spotify:track:6c0ziyel6ZMTQ37vKRooGZ",
+          "title": "Vein Melter",
+          "durationMs": 549376
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Chet Baker",
+      "title": "Chet Baker Sings",
+      "year": 1954,
+      "albumId": "21gf3HBlRMM9wzcZepFdS8",
+      "albumName": "Chet Sings!",
+      "releaseGroup": "a0aabd83-2341-335d-a0d6-e0ea609b0b3f",
+      "tracks": [
+        {
+          "uri": "spotify:track:6usDurmonf4rerNDoInMGe",
+          "title": "But Not For Me",
+          "durationMs": 189413
+        },
+        {
+          "uri": "spotify:track:0pTIgjcrrCdr02faiOFKzK",
+          "title": "Time After Time",
+          "durationMs": 171693
+        },
+        {
+          "uri": "spotify:track:4km45kiPGKmaooOCgg0z5e",
+          "title": "My Funny Valentine",
+          "durationMs": 146080
+        },
+        {
+          "uri": "spotify:track:3O8NCqurQxhgxzzN1Hcg2w",
+          "title": "I Fall In Love Too Easily",
+          "durationMs": 206386
+        },
+        {
+          "uri": "spotify:track:360wbl19LcqYxgPWAfqCZ5",
+          "title": "There Will Never Be Another You",
+          "durationMs": 183560
+        },
+        {
+          "uri": "spotify:track:075uOCYcQtIb1fnFq4m2Ty",
+          "title": "I Get Along Without You Very Well",
+          "durationMs": 184586
+        },
+        {
+          "uri": "spotify:track:2RQwgiy40Vi93IwlprUMXq",
+          "title": "The Thrill is Gone",
+          "durationMs": 176413
+        },
+        {
+          "uri": "spotify:track:4EMlzIrX6RAluOmDhEPjNH",
+          "title": "Look For The Silver Lining",
+          "durationMs": 164386
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Pink Floyd",
+      "title": "The Dark Side of the Moon",
+      "year": 1973,
+      "albumId": "4LH4d3cOWNNsVw41Gqt2kv",
+      "albumName": "The Dark Side of the Moon",
+      "releaseGroup": "f5093c06-23e3-404f-aeaa-40f72885ee3a",
+      "tracks": [
+        {
+          "uri": "spotify:track:574y1r7o2tRA009FW0LE7v",
+          "title": "Speak to Me",
+          "durationMs": 64333
+        },
+        {
+          "uri": "spotify:track:2ctvdKmETyOzPb2GiJJT53",
+          "title": "Breathe (In the Air)",
+          "durationMs": 169560
+        },
+        {
+          "uri": "spotify:track:73OIUNKRi2y24Cu9cOLrzM",
+          "title": "On the Run",
+          "durationMs": 216106
+        },
+        {
+          "uri": "spotify:track:3TO7bbrUKrOSPGRTB5MeCz",
+          "title": "Time",
+          "durationMs": 422853
+        },
+        {
+          "uri": "spotify:track:2TjdnqlpwOjhijHCwHCP2d",
+          "title": "The Great Gig in the Sky",
+          "durationMs": 284413
+        },
+        {
+          "uri": "spotify:track:0vFOzaXqZHahrZp6enQwQb",
+          "title": "Money",
+          "durationMs": 380080
+        },
+        {
+          "uri": "spotify:track:1TKTiKp3zbNgrBH2IwSwIx",
+          "title": "Us and Them",
+          "durationMs": 472626
+        },
+        {
+          "uri": "spotify:track:6FBPOJLxUZEair6x4kLDhf",
+          "title": "Any Colour You Like",
+          "durationMs": 205773
+        },
+        {
+          "uri": "spotify:track:05uGBKRCuePsf43Hfm0JwX",
+          "title": "Brain Damage",
+          "durationMs": 230493
+        },
+        {
+          "uri": "spotify:track:1tDWVeCR9oWGX8d5J9rswk",
+          "title": "Eclipse",
+          "durationMs": 126720
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Fleetwood Mac",
+      "title": "Rumours",
+      "year": 1977,
+      "albumId": "1bt6q2SruMsBtcerNVtpZB",
+      "albumName": "Rumours",
+      "releaseGroup": "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6",
+      "tracks": [
+        {
+          "uri": "spotify:track:0hlniElQOr5tvSKBaSpAQi",
+          "title": "Second Hand News",
+          "durationMs": 176306
+        },
+        {
+          "uri": "spotify:track:5TDZyWDfbQFQJabbPwImVY",
+          "title": "Dreams",
+          "durationMs": 257800
+        },
+        {
+          "uri": "spotify:track:2TJqhMuTx2eMun7MMQVIFy",
+          "title": "Never Going Back Again",
+          "durationMs": 134400
+        },
+        {
+          "uri": "spotify:track:4bEb3KE4mSKlTFjtWJQBqO",
+          "title": "Don't Stop",
+          "durationMs": 193346
+        },
+        {
+          "uri": "spotify:track:07GvNcU1WdyZJq3XxP0kZa",
+          "title": "Go Your Own Way",
+          "durationMs": 223613
+        },
+        {
+          "uri": "spotify:track:2JoUtztTqCN4ZhmbRDGPIL",
+          "title": "Songbird",
+          "durationMs": 200813
+        },
+        {
+          "uri": "spotify:track:7Dm3dV3WPNdTgxoNY7YFnc",
+          "title": "The Chain",
+          "durationMs": 269813
+        },
+        {
+          "uri": "spotify:track:28H3wOEKsaEa8NBEYCLl4j",
+          "title": "You Make Loving Fun",
+          "durationMs": 213693
+        },
+        {
+          "uri": "spotify:track:6mGTiazKYI1BHT2uc9wTUL",
+          "title": "I Don't Want to Know",
+          "durationMs": 196853
+        },
+        {
+          "uri": "spotify:track:3D8bcwMmgPR5ZnpL52rY1q",
+          "title": "Oh Daddy",
+          "durationMs": 236240
+        },
+        {
+          "uri": "spotify:track:2w3ScXudq4aD3K5HFO5xvx",
+          "title": "Gold Dust Woman",
+          "durationMs": 295626
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Led Zeppelin",
+      "title": "Led Zeppelin IV",
+      "year": 1971,
+      "albumId": "5EyIDBAqhnlkAHqvPRwdbX",
+      "albumName": "Led Zeppelin IV (Remaster)",
+      "releaseGroup": "2e61da88-39e9-3473-81d2-c964cb394952",
+      "tracks": [
+        {
+          "uri": "spotify:track:0D58ERdLBDRgT86BPnH8ps",
+          "title": "Black Dog",
+          "durationMs": 295386
+        },
+        {
+          "uri": "spotify:track:7dWfTdoKjUip1fAW7cdcIX",
+          "title": "Rock and Roll",
+          "durationMs": 220560
+        },
+        {
+          "uri": "spotify:track:6KCjY5kHvgWaWcAV6BBzxO",
+          "title": "The Battle of Evermore",
+          "durationMs": 351677
+        },
+        {
+          "uri": "spotify:track:0RO9W1xJoUEpq5MEelddFb",
+          "title": "Stairway to Heaven",
+          "durationMs": 482830
+        },
+        {
+          "uri": "spotify:track:3frf3zTgzt3YIx9ylpUoqU",
+          "title": "Misty Mountain Hop",
+          "durationMs": 278907
+        },
+        {
+          "uri": "spotify:track:2kVhHxpxXhWr5OuuBtMLME",
+          "title": "Four Sticks",
+          "durationMs": 285227
+        },
+        {
+          "uri": "spotify:track:1YVc2NJBwOtAebQiSUbt5T",
+          "title": "Going to California",
+          "durationMs": 212160
+        },
+        {
+          "uri": "spotify:track:7psfcbjfnXwYIezHstNa1a",
+          "title": "When the Levee Breaks",
+          "durationMs": 428851
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "David Bowie",
+      "title": "The Rise and Fall of Ziggy Stardust and the Spiders from Mars",
+      "year": 1972,
+      "albumId": "48D1hRORqJq52qsnUYZX56",
+      "albumName": "The Rise and Fall of Ziggy Stardust and the Spiders from Mars (2012 Remaster)",
+      "releaseGroup": "6c9ae3dd-32ad-472c-96be-69d0a3536261",
+      "tracks": [
+        {
+          "uri": "spotify:track:1JIzFhI9Lt5FyslawmHCBi",
+          "title": "Five Years",
+          "durationMs": 283752
+        },
+        {
+          "uri": "spotify:track:1bo6xzrCrK7ocEirC5rrZk",
+          "title": "Soul Love",
+          "durationMs": 214198
+        },
+        {
+          "uri": "spotify:track:6mib3N4E8PZHAGQ3xy7bho",
+          "title": "Moonage Daydream",
+          "durationMs": 279693
+        },
+        {
+          "uri": "spotify:track:0pQskrTITgmCMyr85tb9qq",
+          "title": "Starman",
+          "durationMs": 254293
+        },
+        {
+          "uri": "spotify:track:0xRUwscEziliaWCsmq7n2w",
+          "title": "It Ain't Easy",
+          "durationMs": 177774
+        },
+        {
+          "uri": "spotify:track:2ZWKuGuQ087pzwK4vO4E31",
+          "title": "Lady Stardust",
+          "durationMs": 201426
+        },
+        {
+          "uri": "spotify:track:5WfSHn8qVk1W3GJJQpETC1",
+          "title": "Star",
+          "durationMs": 167550
+        },
+        {
+          "uri": "spotify:track:1dWoKufYqWrjfxYhFnHyMP",
+          "title": "Hang on to Yourself",
+          "durationMs": 159958
+        },
+        {
+          "uri": "spotify:track:5IyL3XOaRPpTgxVjRIAxXU",
+          "title": "Ziggy Stardust",
+          "durationMs": 193880
+        },
+        {
+          "uri": "spotify:track:3YZa4IzxK2UtEKTvdTgsi8",
+          "title": "Suffragette City",
+          "durationMs": 208413
+        },
+        {
+          "uri": "spotify:track:1k5iH4KDKi56MFvlnrALNV",
+          "title": "Rock 'n' Roll Suicide",
+          "durationMs": 178265
+        }
+      ],
+      "missing": []
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "albums": [
+    {
+      "artist": "Daft Punk",
+      "title": "Discovery",
+      "year": 2001,
+      "albumId": "2noRn2Aes5aoNVsU6iWThc",
+      "albumName": "Discovery",
+      "releaseGroup": "48117b90-a16e-34ca-a514-19c702df1158",
+      "tracks": [
+        {"uri": "spotify:track:0DiWol3AO6WpXZgp0goxAV", "title": "One More Time", "durationMs": 320357},
+        {"uri": "spotify:track:3H3cOQ6LBLSvmcaV7QkZEu", "title": "Aerodynamic", "durationMs": 212546},
+        {"uri": "spotify:track:2VEZx7NWsZ1D0eJ4uv5Fym", "title": "Digital Love", "durationMs": 301373},
+        {"uri": "spotify:track:5W3cjX2J3tjhG8zb6u0qHn", "title": "Harder, Better, Faster, Stronger", "durationMs": 226413},
+        {"uri": "spotify:track:6vuPZX9fWESg5js2JFTQRJ", "title": "Crescendolls", "durationMs": 211640},
+        {"uri": "spotify:track:63JXZZRbmzooashakb0zbu", "title": "Nightvision", "durationMs": 104466},
+        {"uri": "spotify:track:186hvCTyrni4KT9nwIQ7zS", "title": "Superheroes", "durationMs": 237800},
+        {"uri": "spotify:track:098ttCNmncrO4YvqWUNMvn", "title": "High Life", "durationMs": 201800},
+        {"uri": "spotify:track:1NeLwFETswx8Fzxl2AFl91", "title": "Something About Us", "durationMs": 232666},
+        {"uri": "spotify:track:7cMFjxhbXBpOlais7KMF3j", "title": "Voyager", "durationMs": 227866},
+        {"uri": "spotify:track:2LD2gT7gwAurzdQDQtILds", "title": "Veridis Quo", "durationMs": 345186},
+        {"uri": "spotify:track:4npMbTuxrUA3Wd7edACZ2L", "title": "Short Circuit", "durationMs": 206866},
+        {"uri": "spotify:track:7v9Q0dAb9t7h8gJOkcJHay", "title": "Face to Face", "durationMs": 240173},
+        {"uri": "spotify:track:3zMvotMEQK3xvH01vA9wAP", "title": "Too Long", "durationMs": 600293}
+      ],
+      "missing": []
+    }
+  ]
+}
