@@ -1,6 +1,6 @@
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {useApp} from '../state/store';
 import type {AppState} from '../state/types';
 import {LOOKS} from '../world/types';
@@ -133,6 +133,47 @@ describe('keyboard shortcuts', () => {
     expect(called(actions)).toEqual([['setPanel', 'help']]);
     await userEvent.keyboard('c');
     expect(actions.cue).toHaveBeenCalledOnce();
+  });
+
+  /** Makes a button answer `:focus-visible` with `visible()`; other selectors stay jsdom's. */
+  function focusVisible(button: Element, visible: () => boolean) {
+    const matches = button.matches.bind(button);
+    vi.spyOn(button, 'matches').mockImplementation((selector) =>
+      selector === ':focus-visible' ? visible() : matches(selector),
+    );
+  }
+
+  it('leave Space to a button the keyboard is on', () => {
+    const {actions} = room();
+    const button = screen.getByRole('button', {name: 'Help'});
+    focusVisible(button, () => true);
+    button.focus();
+    expect(press(' ', {}, button)).toBe(true);
+    expect(called(actions)).toEqual([]);
+    expect(button).toHaveFocus();
+  });
+
+  it('take Space from a button that was only clicked or tapped', () => {
+    const {actions} = room();
+    const button = screen.getByRole('button', {name: 'Help'});
+    focusVisible(button, () => false);
+    button.focus();
+    expect(press(' ', {}, button)).toBe(false);
+    expect(called(actions)).toEqual([['startStop']]);
+    expect(button).not.toHaveFocus();
+  });
+
+  it('judge a button as the focus found it, not after the key has raised the ring', () => {
+    const {actions} = room();
+    const button = screen.getByRole('button', {name: 'Help'});
+    let visible = false;
+    focusVisible(button, () => visible);
+    button.focus();
+    // Chrome matches `:focus-visible` on a clicked button from the next key on, that key included.
+    visible = true;
+    expect(press(' ', {}, button)).toBe(false);
+    expect(called(actions)).toEqual([['startStop']]);
+    expect(button).not.toHaveFocus();
   });
 
   it('leave the arrows to the list of records', async () => {
