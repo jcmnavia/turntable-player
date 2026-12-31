@@ -178,6 +178,38 @@ describe('pointer on a part', () => {
     expect(click).not.toHaveBeenCalled();
   });
 
+  it('tells of a press on empty space', () => {
+    const {pointer, fire} = setup({click});
+    const onPress = vi.fn();
+    pointer.onPress = onPress;
+    fire('pointerdown', 5, 5);
+    expect(onPress).toHaveBeenCalledOnce();
+    fire('pointerup', 5, 5);
+    expect(onPress).toHaveBeenCalledOnce();
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it('tells of a press on a part, which still gets its click', () => {
+    const {pointer, fire} = setup({click});
+    const onPress = vi.fn();
+    pointer.onPress = onPress;
+    fire('pointerdown', 100, 100);
+    expect(onPress).toHaveBeenCalledOnce();
+    fire('pointerup', 100, 100);
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it('tells of no press of another button', () => {
+    const {pointer, canvas, fire} = setup({click});
+    const onPress = vi.fn();
+    pointer.onPress = onPress;
+    const event = new MouseEvent('pointerdown', {clientX: 100, clientY: 100, button: 2});
+    canvas.dispatchEvent(Object.assign(event, {pointerType: 'mouse'}));
+    expect(onPress).not.toHaveBeenCalled();
+    fire('pointerdown', 100, 100);
+    expect(onPress).toHaveBeenCalledOnce();
+  });
+
   it('takes a press of the main button only: a menu would swallow the release of another', () => {
     const {pointer, fire, canvas} = setup({click, dragStart, drag});
     const background = vi.fn();

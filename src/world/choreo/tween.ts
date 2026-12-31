@@ -35,6 +35,11 @@ export function poseOf(object: Object3D): Pose {
 export class Tweens {
   /** Multiplies every duration: 0 jumps straight to the end (reduced motion, tests). */
   speed = 1;
+  /**
+   * Runs time that much faster for the motions under way and for those that start later.
+   * `until` is not hurried: it waits for the world.
+   */
+  rush = 1;
 
   constructor(private readonly frames: FrameSource) {}
 
@@ -48,7 +53,7 @@ export class Tweens {
     return new Promise((resolve) => {
       let elapsed = 0;
       const stop = this.frames((dt) => {
-        elapsed += dt;
+        elapsed += dt * this.rush;
         const t = Math.min(1, elapsed / duration);
         update(easing(t));
         if (t >= 1) {

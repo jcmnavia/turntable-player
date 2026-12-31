@@ -85,6 +85,53 @@ describe('Tweens', () => {
     expect(loop.listeners).toBe(0);
   });
 
+  it('runs time faster for a motion started while rushed', async () => {
+    const loop = clock();
+    const tweens = new Tweens(loop.frames);
+    tweens.rush = 6;
+    let last = 0;
+    let done = false;
+    void tweens.run(1, (t) => (last = t), ease.linear).then(() => (done = true));
+    loop.tick(1 / 12);
+    expect(last).toBeCloseTo(0.5, 6);
+    loop.tick(1 / 12);
+    await Promise.resolve();
+    expect(last).toBe(1);
+    expect(done).toBe(true);
+    expect(loop.listeners).toBe(0);
+  });
+
+  it('hurries the rest of a motion that is under way', async () => {
+    const loop = clock();
+    const tweens = new Tweens(loop.frames);
+    let done = false;
+    void tweens.wait(1).then(() => (done = true));
+    loop.tick(0.5);
+    tweens.rush = 6;
+    loop.tick(0.05);
+    await Promise.resolve();
+    expect(done).toBe(false);
+    // Half a second was left: a twelfth of it now.
+    loop.tick(0.04);
+    await Promise.resolve();
+    expect(done).toBe(true);
+  });
+
+  it('hurries its motions but not what waits for the world', async () => {
+    const loop = clock();
+    const tweens = new Tweens(loop.frames);
+    tweens.rush = 6;
+    const done: string[] = [];
+    void tweens.until(() => false, 2).then(() => done.push('until'));
+    void tweens.wait(2).then(() => done.push('wait'));
+    loop.tick(1.9);
+    await Promise.resolve();
+    expect(done).toEqual(['wait']);
+    loop.tick(0.2);
+    await Promise.resolve();
+    expect(done).toEqual(['wait', 'until']);
+  });
+
   it('settles past the target and comes back', () => {
     expect(ease.settle(0)).toBeCloseTo(0, 6);
     expect(ease.settle(1)).toBeCloseTo(1, 6);

@@ -62,6 +62,8 @@ const CLICK_SLOP = 6;
 export class Interaction {
   /** Name of the part under the pointer, for the interface. */
   onHover: (name: string | null) => void = () => {};
+  /** Every press of the main button on the picture, whatever it lands on. */
+  onPress: () => void = () => {};
   /** Drag on empty space. */
   onBackgroundDrag: (dx: number, dy: number) => void = () => {};
   onZoom: (factor: number) => void = () => {};
@@ -251,6 +253,7 @@ export class Interaction {
   private readonly down = (event: PointerEvent): void => {
     // The main button only: the menu another one opens would swallow its release.
     if (event.button !== 0) return;
+    this.onPress();
     this.place(event);
     this.last = {x: event.clientX, y: event.clientY};
     this.pinch.set(event.pointerId, {x: event.clientX, y: event.clientY});
