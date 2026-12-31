@@ -43,7 +43,7 @@ export const BAND_GAP = 0.0012;
 
 /** Fixed measurements of the deck, in deck coordinates. Models and maths both read these. */
 export const DECK = {
-  plinth: {width: 0.45, depth: 0.4, height: 0.058, cornerRadius: 0.014},
+  plinth: {width: 0.45, depth: 0.4, height: 0.058, cornerRadius: 0.022},
   /** Centre of the platter. */
   spindle: {x: -0.045, z: 0},
   platter: {radius: 0.166, height: 0.022, matThickness: 0.003},

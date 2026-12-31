@@ -5,10 +5,10 @@ import {
   ExtrudeGeometry,
   Float32BufferAttribute,
   LatheGeometry,
+  Shape,
   TubeGeometry,
   Vector2,
   Vector3,
-  type Shape,
 } from 'three/webgpu';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -160,4 +160,42 @@ export function polarRing(inner: number, outer: number, around = 128, across = 6
   geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   return geometry;
+}
+
+/**
+ * A slab with rounded vertical corners and a small rounded edge top and bottom, as a moulded
+ * or lacquered body has. Its top face is at y = 0 and it hangs down by `height`.
+ */
+export function slab(
+  width: number,
+  depth: number,
+  height: number,
+  corner: number,
+  edge = 0.003,
+): BufferGeometry {
+  const w = width / 2 - edge;
+  const d = depth / 2 - edge;
+  const r = Math.max(corner - edge, 0.0005);
+  const half = Math.PI / 2;
+  const outline = new Shape();
+  outline.moveTo(-w + r, -d);
+  outline.lineTo(w - r, -d);
+  outline.absarc(w - r, -d + r, r, -half, 0, false);
+  outline.lineTo(w, d - r);
+  outline.absarc(w - r, d - r, r, 0, half, false);
+  outline.lineTo(-w + r, d);
+  outline.absarc(-w + r, d - r, r, half, Math.PI, false);
+  outline.lineTo(-w, -d + r);
+  outline.absarc(-w + r, -d + r, r, Math.PI, Math.PI + half, false);
+  const geometry = new ExtrudeGeometry(outline, {
+    depth: height - 2 * edge,
+    bevelEnabled: true,
+    bevelSize: edge,
+    bevelThickness: edge,
+    bevelSegments: 4,
+    curveSegments: 14,
+  });
+  geometry.rotateX(-half);
+  geometry.translate(0, -(height - edge), 0);
+  return toCreasedNormals(geometry, CREASE);
 }

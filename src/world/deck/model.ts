@@ -9,7 +9,7 @@ import {
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {DECK, PITCH_RANGE, SPEEDS, STYLI, STYLUS_ORDER, surfaceY} from '../../sim/constants';
 import type {Speed, StylusId} from '../../sim/types';
-import {cone, cylinder, disc, lathe, ring, roundedBox, tube} from '../geo';
+import {cone, cylinder, disc, lathe, ring, roundedBox, slab, tube} from '../geo';
 import type {BuildContext} from '../types';
 import {legend} from './legend';
 
@@ -113,10 +113,9 @@ function target(geometry: BufferGeometry, ctx: BuildContext): Mesh {
 function buildBody(ctx: BuildContext, body: Group): void {
   const h = plinth.height;
   const shell = ctx.part(
-    roundedBox(plinth.width, h, plinth.depth, plinth.cornerRadius, 5),
+    slab(plinth.width, plinth.depth, h, plinth.cornerRadius, 0.0035),
     'plinth',
   );
-  shell.position.y = -h / 2;
   shell.name = 'plinth';
   body.add(shell);
 
@@ -569,8 +568,8 @@ function buildControls(
     body.add(lamp);
     return lamp;
   };
-  const text = (label: string, x: number, z: number, height = 0.0034): void => {
-    const mesh = legend(ctx, label, height, '#b9b6ae');
+  const text = (label: string, x: number, z: number, height = 0.0036): void => {
+    const mesh = legend(ctx, label, height, '#d6d2c8');
     mesh.position.set(x, top + 0.0002, z);
     body.add(mesh);
   };
@@ -582,7 +581,7 @@ function buildControls(
   power.name = 'key:power';
   body.add(power);
   const powerLed = led('#ff5a1f', -0.195, STRIP_Z - 0.0118);
-  text('POWER', -0.195, STRIP_Z + 0.0118, 0.0028);
+  text('POWER', -0.195, STRIP_Z + 0.0118, 0.0032);
 
   // Start / Stop: the big key.
   const start = new Group();
@@ -591,7 +590,7 @@ function buildControls(
   start.name = 'key:start';
   body.add(start);
   const startLed = led('#ff5a1f', -0.146, STRIP_Z - 0.0118);
-  text('START · STOP', -0.146, STRIP_Z + 0.0118, 0.0028);
+  text('START · STOP', -0.146, STRIP_Z + 0.0118, 0.0032);
 
   // Speeds.
   const speed = {} as Record<Speed, Object3D>;
@@ -605,7 +604,7 @@ function buildControls(
     body.add(key);
     speed[value] = key;
     speedLeds[value] = led('#ff5a1f', x, STRIP_Z - 0.0118, 0.0013);
-    text(String(value), x, STRIP_Z + 0.0118, 0.003);
+    text(String(value), x, STRIP_Z + 0.0118, 0.0036);
   });
 
   // Pitch fader along the strip.

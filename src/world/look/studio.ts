@@ -10,28 +10,36 @@ import {
   PMREMGenerator,
   PointLight,
   RenderPipeline,
+  UnsignedByteType,
   type Material,
   type Object3D,
 } from 'three/webgpu';
 import {
+  builtinAOContext,
   color,
   float,
   floor,
   fract,
   mix,
+  mrt,
   mx_noise_float,
+  normalView,
+  packNormalToRGB,
   pass,
   positionLocal,
   positionWorld,
+  sample,
   screenUV,
   sin,
   smoothstep,
   texture,
+  unpackRGBToNormal,
   uv,
   vec2,
   vec3,
 } from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
+import {ssao} from 'three/addons/tsl/display/SSAONode.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import type {Quality} from '../../state/types';
 import {LAYOUT, type MaterialOptions, type MaterialSlot} from '../types';
@@ -49,6 +57,10 @@ interface Spec {
   anisotropy?: number;
   anisotropyRotation?: number;
   opacity?: number;
+  transmission?: number;
+  thickness?: number;
+  ior?: number;
+  envMapIntensity?: number;
 }
 
 const QUARTER = Math.PI / 2;
@@ -81,12 +93,11 @@ const SPECS: Record<MaterialSlot, Spec> = {
   },
   ink: {color: '#2a2a2f', roughness: 0.8},
   vinyl: {
-    color: '#0b0b0d',
-    roughness: 0.3,
-    clearcoat: 0.2,
-    clearcoatRoughness: 0.2,
-    anisotropy: 0.85,
+    color: '#060607',
+    roughness: 0.22,
+    anisotropy: 0.94,
     anisotropyRotation: QUARTER,
+    envMapIntensity: 0.18,
   },
   shellac: {color: '#17120e', roughness: 0.42, anisotropy: 0.5, anisotropyRotation: QUARTER},
   paper: {color: '#efe9dc', roughness: 0.92},
@@ -124,6 +135,13 @@ function base(slot: MaterialSlot, options: MaterialOptions): MeshPhysicalNodeMat
     anisotropyRotation: spec.anisotropyRotation ?? 0,
   });
   if (spec.sheenColor) material.sheenColor = new Color(spec.sheenColor);
+  if (spec.envMapIntensity !== undefined) material.envMapIntensity = spec.envMapIntensity;
+  if (spec.transmission) {
+    material.transmission = spec.transmission;
+    material.thickness = spec.thickness ?? 0.002;
+    material.ior = spec.ior ?? 1.5;
+    material.side = DoubleSide;
+  }
   if (options.map) material.map = options.map;
   if (options.doubleSided) material.side = DoubleSide;
   if (options.cutout) {
@@ -222,13 +240,10 @@ function detail(
       if (options.grooves) {
         // V of a record's playing surface runs from the label edge to the disc edge.
         const cut = texture(options.grooves, vec2(0.5, uv().y)).r;
-        const shimmer = sin(uv().y.mul(2600)).mul(0.5).add(0.5);
-        const smooth = slot === 'vinyl' ? 0.14 : 0.3;
-        const grooved = slot === 'vinyl' ? 0.38 : 0.5;
-        material.roughnessNode = mix(float(smooth), float(grooved), cut).add(
-          shimmer.mul(cut).mul(0.06),
-        );
-        material.colorNode = tint.mul(mix(float(2.2), float(1), cut));
+        const smooth = slot === 'vinyl' ? 0.07 : 0.2;
+        const grooved = slot === 'vinyl' ? 0.24 : 0.4;
+        material.roughnessNode = mix(float(smooth), float(grooved), cut);
+        material.colorNode = tint.mul(mix(float(1.4), float(1), cut));
       }
       break;
     }
@@ -359,8 +374,21 @@ function installStudio({renderer, scene, camera}: LookHost): LookRuntime {
   const centre = screenUV.sub(0.5).length();
   const vignette = mix(float(0.74), float(1), smoothstep(0.86, 0.34, centre));
 
+  // Ambient occlusion: a cheap pass of normals and depth feeds the scene's ambient light, so
+  // small parts sit on their surfaces instead of floating.
+  const prePass = pass(scene, camera, {type: UnsignedByteType});
+  prePass.transparent = false;
+  prePass.setMRT(mrt({output: packNormalToRGB(normalView)}));
+  const prePassNormal = sample((at) => unpackRGBToNormal(prePass.getTextureNode().sample(at)));
+  const occlusion = ssao(prePass.getTextureNode('depth'), prePassNormal, camera);
+  occlusion.radius.value = 0.035;
+  occlusion.intensity.value = 1.6;
+  const shade = builtinAOContext(occlusion.getTextureNode().sample(screenUV).r);
+
   let quality: Quality = 'high';
   const compose = (): void => {
+    scenePass.contextNode = quality === 'high' ? shade : null;
+    scenePass.needsUpdate = true;
     const lit = quality === 'low' ? sceneColor : sceneColor.add(glare);
     pipeline.outputNode = lit.mul(vignette);
     pipeline.needsUpdate = true;
