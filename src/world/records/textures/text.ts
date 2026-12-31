@@ -98,6 +98,11 @@ export function drawFitted(
 
 const oneSpaced = (text: string) => text.trim().replace(/\s+/g, ' ');
 
+/** Whether `lines` hold all of `text`: nothing was cut in setting them. */
+export function isWhole(lines: string[], text: string): boolean {
+  return lines.join(' ') === oneSpaced(text);
+}
+
 /** Greedy word wrap at the current font. What does not fit ends in an ellipsis. */
 export function wrapLines(ctx: Ctx2D, text: string, maxWidth: number, maxLines: number): string[] {
   const lines: string[] = [];
@@ -129,7 +134,7 @@ export function fitLines(
   for (let size = Math.floor(maxSize); size > minSize; size--) {
     ctx.font = font(size);
     const lines = wrapLines(ctx, text, maxWidth, maxLines);
-    if (lines.join(' ') === oneSpaced(text)) return {size, lines};
+    if (isWhole(lines, text)) return {size, lines};
   }
   ctx.font = font(minSize);
   return {size: minSize, lines: wrapLines(ctx, text, maxWidth, maxLines)};

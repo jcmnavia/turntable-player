@@ -8,6 +8,7 @@ import {
   fitText,
   formatDuration,
   hash,
+  isWhole,
   prng,
   shade,
   spacedLetters,
@@ -182,5 +183,15 @@ describe('spacedLetters', () => {
     const spaced = spacedLetters(fakeCtx().ctx, 'abcdefghij', 21, 40, 10, 0.2, sans);
     expect(spaced.letters.map((letter) => letter.char).join('')).toBe('ab…');
     expect(spaced.width).toBeLessThanOrEqual(21);
+  });
+});
+
+describe('isWhole', () => {
+  it('says the lines are the whole text, however it was spaced', () => {
+    expect(isWhole(['one two', 'three'], '  one  two three ')).toBe(true);
+  });
+
+  it('says so of no lines that had to be cut', () => {
+    expect(isWhole(['one two', 'thr…'], 'one two three')).toBe(false);
   });
 });

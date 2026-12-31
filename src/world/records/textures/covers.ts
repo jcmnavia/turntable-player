@@ -12,6 +12,7 @@ import {
   fitLines,
   formatDuration,
   hash,
+  isWhole,
   plain,
   prng,
   shade,
@@ -156,11 +157,12 @@ export function drawFrontCover(ctx: Ctx2D, size: number, art: RecordArt): void {
   ctx.restore();
 }
 
-function drawTracks(ctx: Ctx2D, size: number, record: CatalogRecord): void {
+/** The track lists, `drop` pixels lower than under a title of one line. */
+function drawTracks(ctx: Ctx2D, size: number, record: CatalogRecord, drop: number): void {
   const margin = size * 0.075;
   const gutter = size * 0.06;
   const column = (size - margin * 2 - gutter) / 2;
-  const rowsTop = margin + size * 0.23;
+  const rowsTop = margin + size * 0.23 + drop;
   const room = size - margin - size * 0.12 - rowsTop;
   const longest = Math.max(1, ...record.sides.map((side) => side.tracks.length));
   const type = Math.max(1, Math.floor(Math.min(size * 0.027, room / (longest * 1.6))));
@@ -171,7 +173,7 @@ function drawTracks(ctx: Ctx2D, size: number, record: CatalogRecord): void {
     const x = margin + s * (column + gutter);
     ctx.textAlign = 'left';
     ctx.font = condensed(size * 0.034);
-    ctx.fillText(`SIDE ${letter}`, x, margin + size * 0.195);
+    ctx.fillText(`SIDE ${letter}`, x, margin + size * 0.195 + drop);
 
     ctx.font = plain(type);
     side.tracks.forEach((track, i) => {
@@ -227,12 +229,20 @@ export function drawBackCover(ctx: Ctx2D, size: number, art: RecordArt): void {
   const artist = record.artist.toUpperCase();
   const top = margin + size * 0.035;
   drawFitted(ctx, artist, margin, top, width, size * 0.044, size * 0.028, condensed);
-  drawFitted(ctx, record.title, margin, top + size * 0.07, width, size * 0.064, size * 0.036, bold);
+  // One line, shrunk if it must be, and two only when one would have to be cut.
+  const setTitle = (lines: number) =>
+    fitLines(ctx, record.title, width, lines, size * 0.064, Math.round(size * 0.036), bold);
+  let title = setTitle(1);
+  if (!isWhole(title.lines, record.title)) title = setTitle(2);
+  const leading = title.size * 1.1;
+  title.lines.forEach((line, i) => ctx.fillText(line, margin, top + size * 0.07 + i * leading));
+  // Everything under the title makes way for its second line.
+  const drop = (title.lines.length - 1) * leading;
   ctx.fillStyle = dominant;
-  ctx.fillRect(margin, margin + size * 0.135, width, size * 0.004);
+  ctx.fillRect(margin, margin + size * 0.135 + drop, width, size * 0.004);
 
   ctx.fillStyle = INK;
-  drawTracks(ctx, size, record);
+  drawTracks(ctx, size, record, drop);
 
   const barcode = size * 0.18;
   const house = record.source.kind === 'house' ? record.source : null;

@@ -199,6 +199,73 @@ describe('drawBackCover', () => {
     expect(title.font).toContain('bold');
   });
 
+  const RULE_HEIGHT = SIZE * 0.004;
+  const ruleOf = (fake: ReturnType<typeof fakeCtx>) =>
+    at(
+      fake.named('fillRect').find((call) => call.args[3] === RULE_HEIGHT)!,
+      1,
+    );
+
+  it.each([
+    ['Blue', 32],
+    // Too long for one line at the largest size, so shrunk: still one line.
+    [sampleLp.title, 20],
+  ])('sets "%s" on one line at %s px, with the rule and the rows under it', (title, px) => {
+    const fake = draw({...sampleLp, title});
+    const written = fake.named('fillText');
+    const heading = find(written, title);
+    expect(fontPx(heading.font)).toBe(px);
+    expect(at(heading, 1)).toBeCloseTo(SIZE * 0.075);
+    expect(at(heading, 2)).toBeCloseTo(SIZE * (0.075 + 0.035 + 0.07));
+    expect(ruleOf(fake)).toBeCloseTo(SIZE * (0.075 + 0.135));
+    expect(at(find(written, 'SIDE A'), 2)).toBeCloseTo(SIZE * (0.075 + 0.195));
+    expect(at(find(written, 'A1'), 2)).toBeCloseTo(SIZE * (0.075 + 0.23) + 13);
+  });
+
+  const ZIGGY = 'The Rise and Fall of Ziggy Stardust and the Spiders from Mars';
+  const ziggy = {title: ZIGGY, artist: 'David Bowie'};
+  const titleLines = (fake: ReturnType<typeof fakeCtx>) =>
+    fake.named('fillText').filter((call) => call.font.startsWith('bold'));
+
+  it('wraps a title one line would cut onto two, whole', () => {
+    const lines = titleLines(draw({...sampleLp, ...ziggy}));
+    expect(lines).toHaveLength(2);
+    expect(lines.map(textOf).join(' ')).toBe(ZIGGY);
+    expect(lines.map(textOf).join('')).not.toContain('…');
+    const [first, second] = lines;
+    expect(at(first!, 2)).toBeCloseTo(SIZE * (0.075 + 0.035 + 0.07));
+    expect(at(second!, 2) - at(first!, 2)).toBeCloseTo(fontPx(first!.font) * 1.1);
+    for (const line of lines) {
+      expect(at(line, 1)).toBeCloseTo(SIZE * 0.075);
+      expect(textOf(line).length * fontPx(line.font) * 0.55).toBeLessThanOrEqual(SIZE * 0.85);
+    }
+  });
+
+  it('moves the rule, the headings and the first rows down by the second line', () => {
+    const short = draw({...sampleLp, title: 'Blue'});
+    const long = draw({...sampleLp, ...ziggy});
+    const [first, second] = titleLines(long);
+    const drop = at(second!, 2) - at(first!, 2);
+    expect(drop).toBeGreaterThan(0);
+    expect(ruleOf(long) - ruleOf(short)).toBeCloseTo(drop);
+    for (const text of ['SIDE A', 'SIDE B', 'A1', 'B1']) {
+      const moved = at(find(long.named('fillText'), text), 2);
+      expect(moved - at(find(short.named('fillText'), text), 2)).toBeCloseTo(drop);
+    }
+  });
+
+  it('shares what room is left among the rows, which end where they did', () => {
+    /** The foot of the thirtieth row, from the first two. */
+    const rows = (title: string) => {
+      const written = draw({...longSide, title}).named('fillText');
+      const first = find(written, 'A1');
+      const step = at(find(written, 'A2'), 2) - at(first, 2);
+      return {step, foot: at(first, 2) - fontPx(first.font) + 30 * step};
+    };
+    expect(rows(ZIGGY).step).toBeLessThan(rows('Blue').step);
+    expect(rows(ZIGGY).foot).toBeCloseTo(rows('Blue').foot);
+  });
+
   it('lists every track of both sides with its number and running time', () => {
     const {named} = draw();
     const written = named('fillText');

@@ -9,6 +9,7 @@ import {
   contrastOn,
   ellipsise,
   fitLines,
+  isWhole,
   plain,
   shade,
   spacedLetters,
@@ -20,6 +21,10 @@ const HOLE = '#14110f';
 /** The widest the artist may reach round the top of the disc: 75° either side of 12 o'clock. */
 const ARC = (150 * Math.PI) / 180;
 const LINES = 6;
+/** The space from one line of an LP's title to the next, in type sizes. */
+const LEADING = 1.1;
+/** Half the height of a capital in type sizes: how far it reaches from a middle baseline. */
+const HALF_CAP = 0.36;
 
 const sideLetter = (side: number) => (side === 0 ? 'A' : 'B');
 
@@ -37,6 +42,24 @@ function ring(ctx: Ctx2D, centre: number, radius: number, width: number, color: 
 /** Lines of type centred on `x`, the block centred on `y`. */
 function block(ctx: Ctx2D, lines: string[], x: number, y: number, leading: number): void {
   lines.forEach((line, i) => ctx.fillText(line, x, y + (i - (lines.length - 1) / 2) * leading));
+}
+
+/**
+ * Whether a block of title, its last line `foot` above the centre of the disc, has the corners of
+ * every line no further than `radius` from that centre.
+ */
+function within(
+  ctx: Ctx2D,
+  title: {size: number; lines: string[]},
+  foot: number,
+  radius: number,
+): boolean {
+  const {size, lines} = title;
+  ctx.font = bold(size);
+  return lines.every((each, i) => {
+    const up = foot + (lines.length - 1 - i) * size * LEADING + size * HALF_CAP;
+    return Math.hypot(ctx.measureText(each).width / 2, up) <= radius;
+  });
 }
 
 /** One line of type centred on (`x`, `y`), cut with an ellipsis if wider than `maxWidth`. */
@@ -69,36 +92,46 @@ function drawLpLabel(ctx: Ctx2D, size: number, art: RecordArt): void {
   ring(ctx, c, r * 0.92, size * 0.015, accent);
   ctx.fillStyle = ink;
 
+  /** The circle the artist stands on, and the artist's largest size. */
+  const round = r * 0.78;
+  const lettering = size * 0.058;
   const artist = spacedLetters(
     ctx,
     record.artist.toUpperCase(),
-    r * 0.78 * ARC,
-    size * 0.058,
+    round * ARC,
+    lettering,
     Math.round(size * 0.032),
     0.24,
     condensed,
   );
   for (const {char, x} of artist.letters) {
-    const angle = (x - artist.width / 2) / (r * 0.78);
+    const angle = (x - artist.width / 2) / round;
     ctx.save();
-    ctx.translate(c + r * 0.78 * Math.sin(angle), c - r * 0.78 * Math.cos(angle));
+    ctx.translate(c + round * Math.sin(angle), c - round * Math.cos(angle));
     ctx.rotate(angle);
     ctx.fillText(char, 0, 0);
     ctx.restore();
   }
 
-  const title = fitLines(
-    ctx,
-    record.title,
-    size * 0.6,
-    2,
-    size * 0.074,
-    Math.round(size * 0.042),
-    bold,
-  );
-  const leading = title.size * 1.1;
-  // The last line stays just above the hole, however many there are.
-  block(ctx, title.lines, c, c - r * 0.21 - ((title.lines.length - 1) * leading) / 2, leading);
+  const setTitle = (lines: number, largest: number, smallest: number) =>
+    fitLines(ctx, record.title, size * 0.6, lines, largest, smallest, bold);
+  const largest = size * 0.074;
+  // How far above the centre the last line stays: just clear of the hole.
+  const foot = r * 0.21;
+  let title = setTitle(2, largest, Math.round(size * 0.042));
+  // A third line, in smaller type if need be, for a title that two would cut.
+  if (!isWhole(title.lines, record.title)) {
+    const smallest = Math.round(size * 0.034);
+    // Inside the artist's letters, with a little air: they come down both sides of the disc.
+    const radius = round - lettering * HALF_CAP - size * 0.01;
+    title = setTitle(3, largest, smallest);
+    while (title.size > smallest && !within(ctx, title, foot, radius)) {
+      title = setTitle(3, title.size - 1, smallest);
+    }
+  }
+  const leading = title.size * LEADING;
+  // The last line stays put, however many there are.
+  block(ctx, title.lines, c, c - foot - ((title.lines.length - 1) * leading) / 2, leading);
 
   line(ctx, 'SIDE', c - r * 0.55, c - r * 0.05, condensed(size * 0.032), r * 0.4);
   line(ctx, sideLetter(art.side), c - r * 0.55, c + r * 0.11, bold(size * 0.11), r * 0.4);

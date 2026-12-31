@@ -96,6 +96,60 @@ describe('drawLabel on an LP', () => {
     }
   });
 
+  /** The title's lines: the bold type longer than the side letter. */
+  const titleLines = (title: string) =>
+    draw(artOf({...sampleLp, title}))
+      .named('fillText')
+      .filter((call) => call.font.startsWith('bold') && textOf(call).length > 1);
+  const LAST_LINE = C - C * 0.21;
+
+  it.each([
+    ['Kind of Blue', 37, ['Kind of Blue']],
+    // Two lines, and only at a size well under the largest.
+    [sampleLp.title, 27, ['Night Ferry to the', 'Northern Lighthouses']],
+  ])('sets "%s" at %s px, the last line just above the hole', (title, px, expected) => {
+    const lines = titleLines(title);
+    expect(lines.map(textOf)).toEqual(expected);
+    lines.forEach((line, i) => {
+      expect(fontPx(line.font)).toBe(px);
+      expect(line.args[1]).toBe(C);
+      expect(line.args[2] as number).toBeCloseTo(LAST_LINE - (lines.length - 1 - i) * px * 1.1);
+    });
+  });
+
+  it.each([
+    ['The Rise and Fall of Ziggy Stardust and the Spiders from Mars'],
+    // Whole only under the smallest size two lines may have.
+    ['The Rise and Fall of Ziggy Stardust and the Spiders from Mars, with the Outtakes'],
+  ])('sets "%s" whole in three lines, above the hole and under the artist', (title) => {
+    const lines = titleLines(title);
+    expect(lines).toHaveLength(3);
+    expect(lines.map(textOf).join(' ')).toBe(title);
+    expect(lines.map(textOf).join('')).not.toContain('…');
+    for (const line of lines) {
+      expect(fontPx(line.font)).toBeGreaterThanOrEqual(Math.round(SIZE * 0.034));
+      expect(textOf(line).length * fontPx(line.font) * 0.55).toBeLessThanOrEqual(SIZE * 0.6);
+    }
+    expect(lines[0]!.args[2] as number).toBeGreaterThanOrEqual(C - C * 0.62);
+    expect(lines.at(-1)!.args[2] as number).toBeCloseTo(LAST_LINE);
+  });
+
+  it('sets three lines smaller where they would run into the artist at the sides', () => {
+    const title = 'Transcendental Metamorphosis Considerations';
+    const lines = titleLines(title);
+    expect(lines.map(textOf)).toEqual(title.split(' '));
+    // The artist's letters reach half a capital inside the circle they stand on.
+    const artist = C * 0.78 - SIZE * 0.058 * 0.36;
+    for (const line of lines) {
+      const px = fontPx(line.font);
+      const half = (textOf(line).length * px * 0.55) / 2;
+      const up = C - (line.args[2] as number) + px * 0.36;
+      expect(Math.hypot(half, up)).toBeLessThan(artist);
+      // No smaller than it has to be.
+      expect(px).toBeGreaterThan(Math.round(SIZE * 0.042));
+    }
+  });
+
   it.each([
     [0, 'A'],
     [1, 'B'],
