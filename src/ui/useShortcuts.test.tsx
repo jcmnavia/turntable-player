@@ -135,45 +135,95 @@ describe('keyboard shortcuts', () => {
     expect(actions.cue).toHaveBeenCalledOnce();
   });
 
-  /** Makes a button answer `:focus-visible` with `visible()`; other selectors stay jsdom's. */
-  function focusVisible(button: Element, visible: () => boolean) {
-    const matches = button.matches.bind(button);
-    vi.spyOn(button, 'matches').mockImplementation((selector) =>
-      selector === ':focus-visible' ? visible() : matches(selector),
-    );
-  }
+  /** A click or a tap on a control: the pointer goes down on it and the focus follows. */
+  const click = (control: HTMLElement) => {
+    fireEvent.pointerDown(control);
+    act(() => control.focus());
+  };
+  /** The Tab key brings the focus to a control. */
+  const tabTo = (control: HTMLElement) => {
+    press('Tab', {}, document.activeElement ?? document.body);
+    act(() => control.focus());
+  };
 
   it('leave Space to a button the keyboard is on', () => {
     const {actions} = room();
     const button = screen.getByRole('button', {name: 'Help'});
-    focusVisible(button, () => true);
-    button.focus();
+    tabTo(button);
     expect(press(' ', {}, button)).toBe(true);
     expect(called(actions)).toEqual([]);
     expect(button).toHaveFocus();
   });
 
-  it('take Space from a button that was only clicked or tapped', () => {
+  it('take Space from a button that a click or a tap left the focus on', () => {
     const {actions} = room();
     const button = screen.getByRole('button', {name: 'Help'});
-    focusVisible(button, () => false);
-    button.focus();
+    click(button);
     expect(press(' ', {}, button)).toBe(false);
+    expect(actions.startStop).toHaveBeenCalledOnce();
     expect(called(actions)).toEqual([['startStop']]);
+    // Off the button, so that the key's release cannot press it either.
     expect(button).not.toHaveFocus();
   });
 
-  it('judge a button as the focus found it, not after the key has raised the ring', () => {
+  it('still take it after another key, when the browser has drawn the ring round it', () => {
     const {actions} = room();
     const button = screen.getByRole('button', {name: 'Help'});
-    let visible = false;
-    focusVisible(button, () => visible);
-    button.focus();
-    // Chrome matches `:focus-visible` on a clicked button from the next key on, that key included.
-    visible = true;
+    click(button);
+    press('c', {}, button);
     expect(press(' ', {}, button)).toBe(false);
+    expect(actions.startStop).toHaveBeenCalledOnce();
+  });
+
+  it('still take it when the window lost the focus and got it back', () => {
+    const {actions} = room();
+    const button = screen.getByRole('button', {name: 'Help'});
+    click(button);
+    press('c', {}, button);
+    // Another tab comes to the front, and this one again: the focus is reported once more.
+    const hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    fireEvent.focusOut(button);
+    hasFocus.mockReturnValue(true);
+    fireEvent.focusIn(button);
+    expect(press(' ', {}, button)).toBe(false);
+    expect(actions.startStop).toHaveBeenCalledOnce();
+    hasFocus.mockRestore();
+  });
+
+  it('leave Space to a button reached with Tab after a click somewhere else', () => {
+    const {actions} = room();
+    fireEvent.pointerDown(document.body);
+    const button = screen.getByRole('button', {name: 'Help'});
+    tabTo(button);
+    expect(press(' ', {}, button)).toBe(true);
+    expect(called(actions)).toEqual([]);
+  });
+
+  it('take Space from a clicked choice too, and leave it its arrows', () => {
+    const {actions} = room({panel: 'controls'});
+    const speed = screen.getByRole('radio', {name: '45'});
+    click(speed);
+    expect(press('ArrowRight', {}, speed)).toBe(true);
+    expect(called(actions)).toEqual([]);
+    expect(press(' ', {}, speed)).toBe(false);
     expect(called(actions)).toEqual([['startStop']]);
-    expect(button).not.toHaveFocus();
+  });
+
+  it('leave Space to a choice the keyboard is on', () => {
+    const {actions} = room({panel: 'controls'});
+    const speed = screen.getByRole('radio', {name: '45'});
+    tabTo(speed);
+    expect(press(' ', {}, speed)).toBe(true);
+    expect(called(actions)).toEqual([]);
+  });
+
+  it('leave Space in a text field that was clicked', () => {
+    const {actions} = room({panel: 'library', catalog: SAMPLE_CATALOG});
+    const search = screen.getByRole('searchbox');
+    click(search);
+    expect(press(' ', {}, search)).toBe(true);
+    expect(called(actions)).toEqual([]);
+    expect(search).toHaveFocus();
   });
 
   it('leave the arrows to the list of records', async () => {

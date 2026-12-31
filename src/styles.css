@@ -1012,8 +1012,11 @@ body {
     font-size: 11px;
   }
 
-  /* On a small screen the genres take one row that scrolls, and the records get the room. */
-  @media (max-width: 639px), (max-height: 700px) {
+  /*
+   * On a phone, upright or on its side, the genres take one row that scrolls, and the records
+   * get the room. Not on a short window on a desk: a mouse wheel does not scroll sideways.
+   */
+  @media (max-width: 639px), (max-height: 500px) {
     .tt-choices[data-scroll='true'] .tt-options {
       flex-wrap: nowrap;
       /* To the sheet's edges, with room for the focus ring, which a scrolling box would clip. */
