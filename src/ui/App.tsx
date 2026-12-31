@@ -2,7 +2,10 @@ import {useApp} from '../state/store';
 import {ContextActions} from './ContextActions';
 import {EntryScreen} from './EntryScreen';
 import {HintLine} from './HintLine';
+import {NowPlayingCard} from './NowPlayingCard';
+import {SpotifyDock} from './SpotifyDock';
 import {StationSwitcher} from './StationSwitcher';
+import {Toasts} from './Toasts';
 import {TopBar} from './TopBar';
 import {Unsupported} from './Unsupported';
 
@@ -22,7 +25,12 @@ export function App() {
             <ContextActions />
             <HintLine />
           </div>
+          <div className="tt-left">
+            <NowPlayingCard />
+            <SpotifyDock />
+          </div>
           <StationSwitcher />
+          <Toasts />
         </>
       )}
     </div>

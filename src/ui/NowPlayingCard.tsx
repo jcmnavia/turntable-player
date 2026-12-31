@@ -1,0 +1,39 @@
+import {useApp} from '../state/store';
+
+export function NowPlayingCard() {
+  const now = useApp((s) => s.nowPlaying);
+  // A Spotify record is shown by Spotify's own card instead.
+  if (!now || now.record.source.kind !== 'house') return null;
+
+  const {record, side, track, fraction} = now;
+  const {credit, licence, sourceUrl} = now.record.source;
+  const title = track === null ? null : record.sides[side]?.tracks[track]?.title;
+  const percent = Math.round(fraction * 100);
+
+  return (
+    <section className="tt-paper tt-now" aria-label="Now playing">
+      <p className="tt-label">Now playing</p>
+      <h2 className="tt-now-title">{record.title}</h2>
+      <p>
+        {record.artist} · <span className="tt-num">{record.year}</span>
+      </p>
+      <p className="tt-now-track">{title}</p>
+      <div
+        className="tt-progress"
+        role="progressbar"
+        aria-label="Track progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+      >
+        <span style={{width: `${percent}%`}} />
+      </div>
+      <p className="tt-credit">
+        {credit} · {licence} ·{' '}
+        <a href={sourceUrl} target="_blank" rel="noreferrer">
+          Source
+        </a>
+      </p>
+    </section>
+  );
+}
