@@ -59,7 +59,7 @@ const spindle = {
 
 /** The jacket held up to the camera at the `jacket` station. */
 const HAND = (back: boolean): Pose =>
-  pose(cratesX + 0.1, 0.44, 0.66, -0.05, back ? Math.PI - 0.12 : 0.12, 0);
+  pose(cratesX + 0.1, 0.5, 0.5, -0.04, back ? Math.PI - 0.14 : 0.14, 0);
 /** Tipped back beside the deck, opening towards the platter, while the record comes out. */
 const STAGING: Pose = pose(LAYOUT.deck.x - 0.45, 0.33, 0.25, -0.95, 0, 0);
 /** Standing on the wall ledge while its record plays. */

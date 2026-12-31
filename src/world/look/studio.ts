@@ -362,9 +362,9 @@ function installStudio({renderer, scene, camera}: LookHost): LookRuntime {
   };
   const tints: Record<Practical, {color: string; gain: number; reach: number}> = {
     lamp: {color: '#ffb56b', gain: 1.5, reach: 3.2},
-    strobe: {color: '#ff4a2a', gain: 0.05, reach: 0.25},
-    target: {color: '#fff1d6', gain: 0.12, reach: 0.3},
-    meters: {color: '#ffb347', gain: 0.1, reach: 0.5},
+    strobe: {color: '#ff4a2a', gain: 0.006, reach: 0.12},
+    target: {color: '#fff1d6', gain: 0.03, reach: 0.2},
+    meters: {color: '#ffb347', gain: 0.03, reach: 0.4},
   };
 
   const pipeline = new RenderPipeline(renderer);

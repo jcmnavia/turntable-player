@@ -4,7 +4,7 @@ import {specks} from '../../sim/dust';
 import type {RecordFormat} from '../../sim/types';
 import type {BuildContext} from '../types';
 
-const COUNT = 320;
+const COUNT = 520;
 
 /** Dust on the upper face of a record: specks that thin out as the record is brushed. */
 export class DustSpecks {
@@ -14,8 +14,8 @@ export class DustSpecks {
 
   constructor(ctx: BuildContext, recordId: string, side: number, format: RecordFormat) {
     const spec = FORMATS[format];
-    const geometry = new CircleGeometry(0.00055, 5).rotateX(-Math.PI / 2);
-    const tagged = ctx.part(geometry, 'paper', {color: '#cfcabf'});
+    const geometry = new CircleGeometry(0.00034, 5).rotateX(-Math.PI / 2);
+    const tagged = ctx.part(geometry, 'paper', {color: '#8e8a82'});
     this.mesh = new InstancedMesh(geometry, tagged.material, COUNT);
     this.mesh.userData.part = tagged.userData.part;
     this.mesh.castShadow = false;
