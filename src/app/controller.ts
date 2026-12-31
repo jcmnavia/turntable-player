@@ -878,7 +878,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     stage.ctx.setLevel(stage.room.lampBulb, lamp ? 1 : 0.02);
     // Daylight in the window, or a moonlit pane after dark.
     if (stage.windowPane)
-      stage.ctx.setLevel(stage.windowPane, get().look === 'night' ? 0.07 : 0.35);
+      stage.ctx.setLevel(stage.windowPane, get().look === 'night' ? 0.018 : 0.35);
     world.setPractical('lamp', lamp ? 1 : 0);
     world.setPractical('strobe', deck.glow);
     world.setPractical('target', deck.glow * deck.targetLight.x);

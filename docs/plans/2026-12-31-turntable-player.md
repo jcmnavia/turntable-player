@@ -10,7 +10,7 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 - **Next for the lead:** the rest of T9 (the room scene, camera stations, pointer interaction), T12 (jackets, crates, hand choreography), T14, T15, then T17.
 - **Known gap:** the Spotify connector refuses albums of some labels (Abbey Road, Nevermind, A Love Supreme, Waltz for Debby, Currents, After Hours so far). They need replacing in `src/data/curated.ts` or their track ids supplied another way.
 - **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; set `PORT` for another). `pnpm test` runs the unit tests, `pnpm e2e` the browser tests, `pnpm check` types and lint.
-- **Pictures:** `docs/pictures/` (screenshots taken while proving it).
+- **Pictures:** not in the repository (screenshots stay out of git). `pnpm e2e` proves the flows; for pictures, drive the app in headless Chrome as the tests do and screenshot.
 
 ### What the user decided
 

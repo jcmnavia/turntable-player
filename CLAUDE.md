@@ -9,11 +9,18 @@ A full-screen 3D record player in the browser. Spec and plan live in `docs/specs
 - `pnpm test`: unit and component tests (Vitest). One file: `pnpm test src/sim/groove.test.ts`.
 - `pnpm e2e`: browser tests (Playwright, uses the installed Google Chrome).
 - `pnpm check`: types, lint and formatting. `pnpm format` fixes formatting.
-- `pnpm catalog`: rebuilds `src/data/catalog.json` from `src/data/curated.ts`, `spotify.json` and `house.json`.
+- `pnpm catalog`: rebuilds `src/data/catalog.json` from `src/data/curated.ts`, the files in `src/data/spotify/` and `house.json`.
 - `pnpm catalog` needs `ffmpeg` and network access: it downloads each cover to a cache under the system temp folder to read its colours.
 - Model viewer: `http://localhost:5321/viewer.html?part=<name>&look=studio` shows one model alone. Add an entry by exporting `parts` from a `*.viewer.ts` file next to the model. `?part=` with no name lists them.
 
 There is no sign-in and no server. Sound needs a click first (browser rule), so every check starts by pressing "Drop the needle".
+
+## Seeing it work
+
+- `pnpm e2e` drives the real app in headless Chrome on the GPU, muted. Spotify's player is replaced by `src/audio/testing/fakeSpotifyApi.ts`; the 78s play for real, and the tests read the signal level.
+- In development builds `window.__tt` exposes the deck state, the store, the world and the sound engine. `__tt.world.rig.reducedMotion = true` stops the camera's drift, and `__tt.tweens.speed = 0.3` shortens the hand animations.
+- A browser tab in the background draws about one frame a second. The deck still keeps real time, but look at it in a visible tab or in headless Chrome.
+- To check a Spotify record against the real player without sound, launch Chrome with `--mute-audio` (see `playwright.config.ts` for the flags that keep the GPU on).
 
 ## How the code is laid out
 
