@@ -3,15 +3,7 @@ import type {RecordArt} from '../../types';
 /** Anything with the 2D drawing calls: a canvas context, or a recording fake in tests. */
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-/**
- * The centre label of a record, drawn to fill a square of `size` pixels (the label is the
- * circle inscribed in it). Artist, title, side letter, speed, the side's track list, in the
- * record's palette. Our own design: no real label's name, logo or layout.
- */
-export function drawLabel(_ctx: Ctx2D, _size: number, _art: RecordArt): void {
-  throw new Error('not implemented');
-}
-
+export {drawLabel} from './label';
 export {grooveProfile} from './grooves';
 
 /** A generated front cover for a jacket, `size` pixels square, used until real art loads. */
