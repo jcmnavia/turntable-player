@@ -20,7 +20,7 @@ import {drawDivider} from './textures';
 /** Which genres stand in which crate, front to back. */
 const CRATE_GENRES: Genre[][] = [
   ['jazz', 'rock', 'indie', 'pop'],
-  ['electronic', 'soul', 'oldies', 'shellac'],
+  ['electronic', 'soul', 'oldies', 'soundtrack', 'shellac'],
 ];
 
 const CRATE = {width: 0.345, depth: 0.37, height: 0.19, wall: 0.009};

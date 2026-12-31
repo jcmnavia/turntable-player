@@ -42,12 +42,16 @@ export function cleanTitle(title: string): string {
   return title
     .replace(/\s*[([](?:feat\.?|featuring|with)\s[^)\]]*[)\]]/gi, '')
     .replace(EDITION_NOTE, '')
+    .replace(FROM_THE_FILM, '')
     .trim();
 }
 
 /** A trailing " - ..." that names an edition, not the song: a remaster, a take, a live date. */
 const EDITION_NOTE =
   /\s+-\s+(?:(?:\d{4}\s+)?(?:digital\s+)?remaster|live\b|instrumental\b|(?:long|single|album|mono|stereo)\b|take\s+\d).*$/i;
+
+/** A trailing ` - from "Dune: Part Three"`: the film a single was taken from, in quotes. */
+const FROM_THE_FILM = /\s+-\s+from\s+["“][^"”]+["”]$/i;
 
 export function recordId({artist, title}: CuratedAlbum): string {
   return slug(`${artist} ${title}`);
@@ -71,6 +75,7 @@ export function spotifyRecord(
     year: curated.year,
     genre: curated.genre,
     format: 'lp12',
+    ...(curated.pressing && {pressing: curated.pressing}),
     source: {kind: 'spotify', albumId: album.albumId},
     sides: [{tracks: tracks.slice(0, onSideA)}, {tracks: tracks.slice(onSideA)}],
     cover: {url: coverUrl(album.releaseGroup, 500), palette},

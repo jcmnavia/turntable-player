@@ -5,8 +5,9 @@ Spec: [`docs/specs/2026-12-31-hands-on-feedback.md`](../specs/2026-12-31-hands-o
 ## Where we are
 
 - **Folder and branch:** `/Users/juan/Documents/repos/jcmn.dev/turntable-player`, branch `feat/turntable-player`, on top of round one (`2655275`). `main` holds one empty root commit. There is no remote yet.
-- **Done:** the spec, this plan and T0 (the shared shapes, the hand-over's poses and its view, which holds the shot on five screens in `camera.test.ts`).
-- **Next:** A1, B1, B2 and C1 at the same time, then V1, the desk dry run and the review.
+- **Done:** the spec, this plan, T0 (the shared shapes, the hand-over's poses and its view, which holds the shot on five screens in `camera.test.ts`) and A1 (the four records are in the catalogue, 50 records now; the Soundtracks section stands in the right crate; 787 unit and 40 browser tests pass).
+- **In flight:** B1 (built, branch `feat/turntable-player-b1`), C1 (built, `feat/turntable-player-c1`) and B2 (three commits on `feat/turntable-player-b2`, browser tests and pictures still to run), each in its own worktree under `.claude/worktrees/wf_f09c2ebb-5f7-*`, being reviewed against their briefs.
+- **Next:** bring the three in one at a time, then V1, the desk dry run and the review.
 - **Waiting for the user:** the four decisions in the spec (speed through the user's own files, crates one at a time, zoom to what you point at, an outer sleeve). Tasks O1 to O4 below are not started and not split until they answer.
 - **Carried over from round one:** review pass 5 and the judge, which run on the whole branch at the end of this round; the repository and the PRs, which wait for the user.
 - **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; `PORT=5322 pnpm dev` for a second worktree). `pnpm test`, `pnpm e2e`, `pnpm check`. Patterns alone: `http://localhost:5321/viewer.html?part=pressings&look=studio`.
@@ -50,14 +51,14 @@ Shared shapes are written in T0 and are the source of truth: a task never change
 
 ### A1. The four records and the Soundtracks section (lead, while the builders work)
 
-- [ ] `src/data/spotify/modern-pressings.json`: Dune, Dune: Part Two, Dune: Part Three, Cleopatra, with album id, release group and every track (ids and lengths from Spotify, gathered on 2026-12-31).
-- [ ] `src/data/curated.ts`: the four albums with their pressings (the table in the spec).
-- [ ] `scripts/lib/records.ts`: `spotifyRecord` copies the pressing; a track title loses a trailing ` - from "<film>"`. Tests in `records.test.ts`.
-- [ ] `scripts/lib/validate.ts`: the faults listed in the spec's "Every case" for a pressing, one line each. Tests in `validate.test.ts`.
-- [ ] `scripts/lib/order.test.ts`: soundtracks come after the oldies and before the 78s.
-- [ ] `src/world/records/crates.ts`: `soundtrack` in the right crate, between `oldies` and `shellac`. Test in `crates.test.ts`: its divider and records stand there, and with 30 items the sleeves still stand at least 10 mm apart.
-- [ ] `src/ui/LibraryPanel.tsx`: a record with a pressing reads "Artist · Year · Neon orange vinyl". Test in `LibraryPanel.test.tsx`; one sample record in `src/ui/sampleCatalog.ts` gets a pressing.
-- [ ] `pnpm catalog`; the diff of `src/data/catalog.json` is the four records and the date.
+- [x] `src/data/spotify/modern-pressings.json`: Dune, Dune: Part Two, Dune: Part Three, Cleopatra, with album id, release group and every track (ids and lengths from Spotify, gathered on 2026-12-31).
+- [x] `src/data/curated.ts`: the four albums with their pressings (the table in the spec).
+- [x] `scripts/lib/records.ts`: `spotifyRecord` copies the pressing; a track title loses a trailing ` - from "<film>"`. Tests in `records.test.ts`.
+- [x] `scripts/lib/validate.ts`: the faults listed in the spec's "Every case" for a pressing, one line each. Tests in `validate.test.ts`.
+- [x] `scripts/lib/order.test.ts`: soundtracks come after the oldies and before the 78s.
+- [x] `src/world/records/crates.ts`: `soundtrack` in the right crate, between `oldies` and `shellac`. Test in `crates.test.ts`: its divider and records stand there, and with 30 items the sleeves still stand at least 10 mm apart.
+- [x] `src/ui/LibraryPanel.tsx`: a record with a pressing reads "Artist · Year · Neon orange vinyl". Test in `LibraryPanel.test.tsx`; one sample record in `src/ui/sampleCatalog.ts` gets a pressing.
+- [x] `pnpm catalog`; the diff of `src/data/catalog.json` is the four records and the date.
 - Files: those named. Waits for: T0.
 
 ### B1. The inner sleeve (builder)

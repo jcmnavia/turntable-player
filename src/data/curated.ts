@@ -2,7 +2,11 @@ import type {CuratedAlbum} from './types';
 
 /**
  * The albums in the crates. Edit this list, then run `pnpm catalog`.
- * Six per crate keeps every crate easy to flip through.
+ * About six a genre keeps every crate easy to flip through.
+ *
+ * An album is black vinyl unless it has a `pressing`: its colour, a pattern with a second colour
+ * (`marble`, `splash`, `splatter`) or `plain`, and how `clear` it is from 0 to 1.
+ * `viewer.html?part=pressings` shows the patterns alone.
  *
  * Twelve first choices are not here because the Spotify connector used to gather track ids
  * refuses their label's catalogue: A Love Supreme, Waltz for Debby, Abbey Road, Nevermind,
@@ -39,6 +43,13 @@ export const CURATED: readonly CuratedAlbum[] = [
   {artist: 'MGMT', title: 'Oracular Spectacular', year: 2007, genre: 'indie'},
   {artist: 'Arcade Fire', title: 'Funeral', year: 2004, genre: 'indie'},
   {artist: 'The xx', title: 'xx', year: 2009, genre: 'indie'},
+  {
+    artist: 'The Lumineers',
+    title: 'Cleopatra',
+    year: 2016,
+    genre: 'indie',
+    pressing: {name: 'Neon orange vinyl', color: '#ff5412', pattern: 'plain', clear: 0.25},
+  },
 
   // Pop
   {artist: 'Michael Jackson', title: 'Thriller', year: 1982, genre: 'pop'},
@@ -80,5 +91,44 @@ export const CURATED: readonly CuratedAlbum[] = [
     title: 'Buena Vista Social Club',
     year: 1997,
     genre: 'oldies',
+  },
+
+  // Soundtracks
+  {
+    artist: 'Hans Zimmer',
+    title: 'Dune',
+    year: 2021,
+    genre: 'soundtrack',
+    pressing: {
+      name: 'Clear vinyl with a blue splash',
+      color: '#e9f1f2',
+      pattern: 'splash',
+      second: '#2f8fd8',
+      clear: 0.85,
+    },
+  },
+  {
+    artist: 'Hans Zimmer',
+    title: 'Dune: Part Two',
+    year: 2024,
+    genre: 'soundtrack',
+    pressing: {
+      name: 'Gold and green marbled vinyl',
+      color: '#a9862c',
+      pattern: 'marble',
+      second: '#4f7a1f',
+    },
+  },
+  {
+    artist: 'Hans Zimmer',
+    title: 'Dune: Part Three',
+    year: 2026,
+    genre: 'soundtrack',
+    pressing: {
+      name: 'Brown marbled vinyl',
+      color: '#7a3b14',
+      pattern: 'marble',
+      second: '#1c0d07',
+    },
   },
 ];

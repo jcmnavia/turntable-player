@@ -31,6 +31,14 @@ describe('library panel', () => {
     expect(first.querySelector('.tt-swatch')).toHaveStyle({backgroundColor: '#1f4e6b'});
   });
 
+  it('says what a coloured record is pressed in, and nothing of a black one', () => {
+    open();
+    expect(record(/Small Weather/)).toHaveTextContent(
+      'The Paper Orchard · 2007 · Moss green vinyl',
+    );
+    expect(record(/Quiet Hours/)).toHaveTextContent(/Ada Verne Quartet · 1959$/);
+  });
+
   it.each([
     ['QUIET', ['Quiet Hours']],
     ['static harbour', ['Night Ferry']],

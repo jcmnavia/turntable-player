@@ -92,6 +92,35 @@ describe('the crates', () => {
       ...RECORDS.slice(6).map((r) => r.id),
     ]);
   });
+
+  it('keep the soundtracks in the right crate, behind the oldies and before the 78s', () => {
+    const right = [
+      ...Array.from({length: 6}, (_, i) => record(`electronic-${i}`, 'electronic')),
+      ...Array.from({length: 6}, (_, i) => record(`soul-${i}`, 'soul')),
+      ...Array.from({length: 6}, (_, i) => record(`oldies-${i}`, 'oldies')),
+      ...Array.from({length: 3}, (_, i) => record(`soundtrack-${i}`, 'soundtrack')),
+      ...Array.from({length: 4}, (_, i) => record(`shellac-${i}`, 'shellac')),
+    ];
+    const slots = buildCrates(ctx, right).slots.filter((slot) => slot.crate === 1);
+    const names = slots.map((slot) => slot.recordId ?? 'divider');
+    expect(names.slice(20, 29)).toEqual([
+      'oldies-5',
+      'divider',
+      'soundtrack-0',
+      'soundtrack-1',
+      'soundtrack-2',
+      'divider',
+      'shellac-0',
+      'shellac-1',
+      'shellac-2',
+    ]);
+    // Thirty things in one crate: a finger still has a centimetre of each sleeve's edge.
+    expect(slots).toHaveLength(30);
+    for (let i = 1; i < slots.length; i++) {
+      const apart = slots[i - 1]!.pivot.position.z - slots[i]!.pivot.position.z;
+      expect(apart).toBeGreaterThanOrEqual(0.01);
+    }
+  });
 });
 
 describe('the room round a crate', () => {

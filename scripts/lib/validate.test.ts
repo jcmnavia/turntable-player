@@ -107,4 +107,63 @@ describe('validate', () => {
       'a-78: "Side A" lasts 20 s or less',
     ]);
   });
+  describe('a pressing', () => {
+    const NEON = {
+      name: 'Neon orange vinyl',
+      color: '#ff5412',
+      pattern: 'plain',
+      clear: 0.25,
+    } as const;
+    const MARBLE = {
+      name: 'Brown marbled vinyl',
+      color: '#7a3b14',
+      pattern: 'marble',
+      second: '#1c0d07',
+    } as const;
+
+    it('is fine in one colour, and in two', () => {
+      expect(problems((spotify) => (spotify.pressing = {...NEON}))).toEqual([]);
+      expect(problems((spotify) => (spotify.pressing = {...MARBLE}))).toEqual([]);
+    });
+
+    it('is not for a 78', () => {
+      expect(problems((_, house) => (house.pressing = {...NEON}))).toEqual([
+        'a-78: a 78 is shellac and has no pressing',
+      ]);
+    });
+
+    it('has a name', () => {
+      expect(problems((spotify) => (spotify.pressing = {...NEON, name: ' '}))).toEqual([
+        'an-album: its pressing has no name',
+      ]);
+    });
+
+    it('has its colours as #rrggbb', () => {
+      expect(problems((spotify) => (spotify.pressing = {...NEON, color: 'orange'}))).toEqual([
+        'an-album: the colour of its pressing is not #rrggbb',
+      ]);
+      expect(problems((spotify) => (spotify.pressing = {...MARBLE, second: '#12'}))).toEqual([
+        'an-album: the second colour of its pressing is not #rrggbb',
+      ]);
+    });
+
+    it('has a second colour exactly when its pattern needs one', () => {
+      expect(problems((spotify) => (spotify.pressing = {...MARBLE, second: undefined}))).toEqual([
+        'an-album: its pressing is a marble without a second colour',
+      ]);
+      expect(problems((spotify) => (spotify.pressing = {...NEON, second: '#000000'}))).toEqual([
+        'an-album: its pressing is plain and has a second colour',
+      ]);
+    });
+
+    it('is clear by a number from 0 to 1', () => {
+      for (const clear of [-0.1, 1.2, Number.NaN]) {
+        expect(problems((spotify) => (spotify.pressing = {...NEON, clear}))).toEqual([
+          'an-album: how clear its pressing is has to be from 0 to 1',
+        ]);
+      }
+      expect(problems((spotify) => (spotify.pressing = {...NEON, clear: 1}))).toEqual([]);
+      expect(problems((spotify) => (spotify.pressing = {...NEON, clear: undefined}))).toEqual([]);
+    });
+  });
 });

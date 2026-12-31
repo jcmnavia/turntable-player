@@ -1377,6 +1377,97 @@
       }
     },
     {
+      "id": "the-lumineers-cleopatra",
+      "title": "Cleopatra",
+      "artist": "The Lumineers",
+      "year": 2016,
+      "genre": "indie",
+      "format": "lp12",
+      "pressing": {
+        "name": "Neon orange vinyl",
+        "color": "#ff5412",
+        "pattern": "plain",
+        "clear": 0.25
+      },
+      "source": {
+        "kind": "spotify",
+        "albumId": "26HAAGfOhnc0CqqcHoaQGD"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Sleep On The Floor",
+              "duration": 211.9,
+              "spotifyUri": "spotify:track:4RvW5ggYKC7bCDX4UUSSDc"
+            },
+            {
+              "title": "Ophelia",
+              "duration": 160.1,
+              "spotifyUri": "spotify:track:14AyWf6y7KlWWLfAjdKMKI"
+            },
+            {
+              "title": "Cleopatra",
+              "duration": 201.4,
+              "spotifyUri": "spotify:track:2AXY5WABx7NjWw1zb4qCdc"
+            },
+            {
+              "title": "Gun Song",
+              "duration": 216.5,
+              "spotifyUri": "spotify:track:2lBV6cEln5fEoLGme1Q290"
+            },
+            {
+              "title": "Angela",
+              "duration": 201.8,
+              "spotifyUri": "spotify:track:0dV2XGlA08rObQZdL4mPOK"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "In The Light",
+              "duration": 231.9,
+              "spotifyUri": "spotify:track:1bCPwwrlFQgZBHIczNtuUR"
+            },
+            {
+              "title": "Gale Song",
+              "duration": 193.7,
+              "spotifyUri": "spotify:track:60fnI4ECShsbdMx5y8QuFw"
+            },
+            {
+              "title": "Long Way From Home",
+              "duration": 152.3,
+              "spotifyUri": "spotify:track:3ySCUGgxRXaP39gbO9Zu3Z"
+            },
+            {
+              "title": "Sick In The Head",
+              "duration": 151.5,
+              "spotifyUri": "spotify:track:18F7DSlvCVROsU2Ue8M2qw"
+            },
+            {
+              "title": "My Eyes",
+              "duration": 216.6,
+              "spotifyUri": "spotify:track:48Z0fiq90vORl6e4iy3aGc"
+            },
+            {
+              "title": "Patience",
+              "duration": 97.1,
+              "spotifyUri": "spotify:track:6FRo3Zj550jo20vJzhH5UC"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/3afcf111-fc5d-4b7c-9712-55d225f4b2eb/front-500",
+        "palette": [
+          "#676767",
+          "#969696",
+          "#c7c7c7"
+        ]
+      }
+    },
+    {
       "id": "michael-jackson-thriller",
       "title": "Thriller",
       "artist": "Michael Jackson",
@@ -3463,6 +3554,430 @@
           "#1e2123",
           "#e7d6a8",
           "#b8b488"
+        ]
+      }
+    },
+    {
+      "id": "hans-zimmer-dune",
+      "title": "Dune",
+      "artist": "Hans Zimmer",
+      "year": 2021,
+      "genre": "soundtrack",
+      "format": "lp12",
+      "pressing": {
+        "name": "Clear vinyl with a blue splash",
+        "color": "#e9f1f2",
+        "pattern": "splash",
+        "second": "#2f8fd8",
+        "clear": 0.85
+      },
+      "source": {
+        "kind": "spotify",
+        "albumId": "56k8ay5oE5apR61WIeE4wQ"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Dream of Arrakis",
+              "duration": 188.7,
+              "spotifyUri": "spotify:track:5maXVyAZAkkB3Cf0vca9CY"
+            },
+            {
+              "title": "Herald of the Change",
+              "duration": 301,
+              "spotifyUri": "spotify:track:4eYtg015W15Ik5dUGzFXje"
+            },
+            {
+              "title": "Bene Gesserit",
+              "duration": 234.5,
+              "spotifyUri": "spotify:track:5Jwajocn1leNg7A3310iFB"
+            },
+            {
+              "title": "Gom Jabbar",
+              "duration": 120.5,
+              "spotifyUri": "spotify:track:1dZud3NHGAeaEkTmE8lZR7"
+            },
+            {
+              "title": "The One",
+              "duration": 150.6,
+              "spotifyUri": "spotify:track:41AKwgxO3OB8YxddUjYwVo"
+            },
+            {
+              "title": "Leaving Caladan",
+              "duration": 115.1,
+              "spotifyUri": "spotify:track:5glKprpzpGW5Pf4wB9gNPq"
+            },
+            {
+              "title": "Arrakeen",
+              "duration": 136.1,
+              "spotifyUri": "spotify:track:2yFXeoB6uAMXfdgcdB8dsz"
+            },
+            {
+              "title": "Ripples in the Sand",
+              "duration": 314.8,
+              "spotifyUri": "spotify:track:1gqCO3x2MO4KbQfN9pGUlH"
+            },
+            {
+              "title": "Visions of Chani",
+              "duration": 267.3,
+              "spotifyUri": "spotify:track:3rQPjH9jzcQ8vXRfJELpar"
+            },
+            {
+              "title": "Night on Arrakis",
+              "duration": 303.2,
+              "spotifyUri": "spotify:track:0ggw2MNONhaQ8VAfEq7n2R"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Armada",
+              "duration": 309.4,
+              "spotifyUri": "spotify:track:6Li3SBVnG9rEmMzABKs1EJ"
+            },
+            {
+              "title": "Burning Palms",
+              "duration": 244.1,
+              "spotifyUri": "spotify:track:15IH9Ey7XJZYpZ0ByLQE5r"
+            },
+            {
+              "title": "Stranded",
+              "duration": 58.9,
+              "spotifyUri": "spotify:track:6WaMnIomt4iOthNrVaqoIR"
+            },
+            {
+              "title": "Blood for Blood",
+              "duration": 149.4,
+              "spotifyUri": "spotify:track:6iTA9btMhqr9LUsuZCihej"
+            },
+            {
+              "title": "The Fall",
+              "duration": 152.3,
+              "spotifyUri": "spotify:track:7xzzryJS6oFawhopX4w7dG"
+            },
+            {
+              "title": "Holy War",
+              "duration": 260.5,
+              "spotifyUri": "spotify:track:7eVDCIw2l8u3Fy13xJyfaD"
+            },
+            {
+              "title": "Sanctuary",
+              "duration": 110,
+              "spotifyUri": "spotify:track:5rHHYoBRI19vk6DjUtynHh"
+            },
+            {
+              "title": "Premonition",
+              "duration": 210.1,
+              "spotifyUri": "spotify:track:1XzPMXMPQRPqpPs3s8UBta"
+            },
+            {
+              "title": "Ornithopter",
+              "duration": 115,
+              "spotifyUri": "spotify:track:3uQQJzzCeKvtnjhmc7Q3ff"
+            },
+            {
+              "title": "Sandstorm",
+              "duration": 155.1,
+              "spotifyUri": "spotify:track:3hDmBdZAPBXVgPuVw6CvEn"
+            },
+            {
+              "title": "Stillsuits",
+              "duration": 331,
+              "spotifyUri": "spotify:track:0vwjnLRPofwvHFIhBIPfrM"
+            },
+            {
+              "title": "My Road Leads into the Desert",
+              "duration": 232.2,
+              "spotifyUri": "spotify:track:6pZAfbCHf1n85a3MSPuDDY"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/6790ad81-5b9c-4362-87c0-6c8e8d3d4100/front-500",
+        "palette": [
+          "#161618",
+          "#f88705",
+          "#3d3c41"
+        ]
+      }
+    },
+    {
+      "id": "hans-zimmer-dune-part-two",
+      "title": "Dune: Part Two",
+      "artist": "Hans Zimmer",
+      "year": 2024,
+      "genre": "soundtrack",
+      "format": "lp12",
+      "pressing": {
+        "name": "Gold and green marbled vinyl",
+        "color": "#a9862c",
+        "pattern": "marble",
+        "second": "#4f7a1f"
+      },
+      "source": {
+        "kind": "spotify",
+        "albumId": "1PeYjDmxcRNvxLd5mGHuCC"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Beginnings Are Such Delicate Times",
+              "duration": 536.3,
+              "spotifyUri": "spotify:track:299rXvRKRr5E32DvIbk1sn"
+            },
+            {
+              "title": "Eclipse",
+              "duration": 314,
+              "spotifyUri": "spotify:track:7997Fg3oHuE4FLeikWGk1k"
+            },
+            {
+              "title": "The Sietch",
+              "duration": 154.3,
+              "spotifyUri": "spotify:track:3NaheYA1t6Lv29kEIfddQD"
+            },
+            {
+              "title": "Water of Life",
+              "duration": 187,
+              "spotifyUri": "spotify:track:2bpnYEKTWf5jyvRqUKZ9qJ"
+            },
+            {
+              "title": "A Time of Quiet Between the Storms",
+              "duration": 261.8,
+              "spotifyUri": "spotify:track:7lG5m4JN0exualOkghSNXq"
+            },
+            {
+              "title": "Harvester Attack",
+              "duration": 220.3,
+              "spotifyUri": "spotify:track:11B6dTrdv0oHCJNkvNLYRp"
+            },
+            {
+              "title": "Worm Ride",
+              "duration": 139.8,
+              "spotifyUri": "spotify:track:6cs7PMoobGoGVz8xZlAnXb"
+            },
+            {
+              "title": "Ornithopter Attack",
+              "duration": 130.7,
+              "spotifyUri": "spotify:track:7q9DWirqkFFZDzNagf7esc"
+            },
+            {
+              "title": "Each Man Is a Little War",
+              "duration": 81.3,
+              "spotifyUri": "spotify:track:4ClLx8EUuahEmWLf3EfRAa"
+            },
+            {
+              "title": "Harkonnen Arena",
+              "duration": 322.1,
+              "spotifyUri": "spotify:track:1XGqJG2n2lUq5MrlVNOay3"
+            },
+            {
+              "title": "Spice",
+              "duration": 37.2,
+              "spotifyUri": "spotify:track:5xxSfFbHgKxwDoisd1nb3n"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Seduction",
+              "duration": 122.1,
+              "spotifyUri": "spotify:track:67NYOoqh6W5pHyqxUr55RF"
+            },
+            {
+              "title": "Never Lose Me",
+              "duration": 76.4,
+              "spotifyUri": "spotify:track:31Fo1rMpiux0IJ0xnL29za"
+            },
+            {
+              "title": "Travel South",
+              "duration": 70.4,
+              "spotifyUri": "spotify:track:3sCkXSB72WtV7GMSLCC7ui"
+            },
+            {
+              "title": "Paul Drinks",
+              "duration": 107.8,
+              "spotifyUri": "spotify:track:6Xv5KpaCPYxgLRijInviVC"
+            },
+            {
+              "title": "Resurrection",
+              "duration": 136.5,
+              "spotifyUri": "spotify:track:6cryu85hnENcwiSe5ZlWrl"
+            },
+            {
+              "title": "Arrival",
+              "duration": 100.9,
+              "spotifyUri": "spotify:track:2w2kbuV4jYHtT922M0q2Pj"
+            },
+            {
+              "title": "Southern Messiah",
+              "duration": 322.4,
+              "spotifyUri": "spotify:track:633k0QGasCqCIjdiSG2bez"
+            },
+            {
+              "title": "The Emperor",
+              "duration": 98.5,
+              "spotifyUri": "spotify:track:0ONRp6XVFBqHLxcXIzckWG"
+            },
+            {
+              "title": "Worm Army",
+              "duration": 213.5,
+              "spotifyUri": "spotify:track:7yKtn0IODXXis1CSctLG4z"
+            },
+            {
+              "title": "Gurney Battle",
+              "duration": 145.7,
+              "spotifyUri": "spotify:track:1EowAXVjoBVmHJs7zaBjwb"
+            },
+            {
+              "title": "You Fought Well",
+              "duration": 102.2,
+              "spotifyUri": "spotify:track:5e2yZ8H1DXa67ojEqUnQAz"
+            },
+            {
+              "title": "Kiss the Ring",
+              "duration": 192.2,
+              "spotifyUri": "spotify:track:61Ps2sXXwiYCcyAynt81JI"
+            },
+            {
+              "title": "Only I Will Remain",
+              "duration": 404.4,
+              "spotifyUri": "spotify:track:6yLQmfQLDGtUYHG34W0FcH"
+            },
+            {
+              "title": "Lisan al Gaib",
+              "duration": 396.9,
+              "spotifyUri": "spotify:track:2YF90rAMJp3QCCZN6zBXOA"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/8d636319-e0bf-425b-aa12-1c3a13e4488a/front-500",
+        "palette": [
+          "#470302",
+          "#f88704",
+          "#981b00"
+        ]
+      }
+    },
+    {
+      "id": "hans-zimmer-dune-part-three",
+      "title": "Dune: Part Three",
+      "artist": "Hans Zimmer",
+      "year": 2026,
+      "genre": "soundtrack",
+      "format": "lp12",
+      "pressing": {
+        "name": "Brown marbled vinyl",
+        "color": "#7a3b14",
+        "pattern": "marble",
+        "second": "#1c0d07"
+      },
+      "source": {
+        "kind": "spotify",
+        "albumId": "7jNmgdUlhSbJd9GywXBWiq"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Muad’Dib",
+              "duration": 102,
+              "spotifyUri": "spotify:track:15fEhcv1BOHGLsJNhdAdXp"
+            },
+            {
+              "title": "The Ocean",
+              "duration": 331.1,
+              "spotifyUri": "spotify:track:2YyKL1Nd3ENm2nfhSGvyp6"
+            },
+            {
+              "title": "The Conspirators",
+              "duration": 218.3,
+              "spotifyUri": "spotify:track:2AZwqwTRzQKvskeMwiA9V8"
+            },
+            {
+              "title": "The Emperor",
+              "duration": 488.1,
+              "spotifyUri": "spotify:track:4AUGX8ytNinrJBioPOay9t"
+            },
+            {
+              "title": "A Safe Path Between the Stars",
+              "duration": 134.7,
+              "spotifyUri": "spotify:track:3kjC56fk7rwuAsUA5fyiKb"
+            },
+            {
+              "title": "Broken Family",
+              "duration": 289,
+              "spotifyUri": "spotify:track:0YILld6Ahg9rFpLg3F6Lvk"
+            },
+            {
+              "title": "They Hate Muad’Dib Down There",
+              "duration": 437.2,
+              "spotifyUri": "spotify:track:49lOWuz7Srf1Pmc2RXMDJx"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "A Face Dancer",
+              "duration": 215.5,
+              "spotifyUri": "spotify:track:4tlAwkNNPJie4x7MwJ1WRL"
+            },
+            {
+              "title": "How to Free the Fremen",
+              "duration": 229.4,
+              "spotifyUri": "spotify:track:6moMAi4LZIDHQ0FuSrxn3A"
+            },
+            {
+              "title": "The Worm Catcher",
+              "duration": 94.9,
+              "spotifyUri": "spotify:track:1TpViQcTZujgL1ZaDFnwAE"
+            },
+            {
+              "title": "Birth of Machines",
+              "duration": 226.4,
+              "spotifyUri": "spotify:track:3IlyW7NGlnizxTVhGVNCi9"
+            },
+            {
+              "title": "Worm Battle",
+              "duration": 189.3,
+              "spotifyUri": "spotify:track:5cI220QnLPKyssZzINMfAN"
+            },
+            {
+              "title": "For Our Children",
+              "duration": 431.9,
+              "spotifyUri": "spotify:track:7kRVOgggdjD94yQSxOWJiJ"
+            },
+            {
+              "title": "The Last Temptation (I Am the Enemy)",
+              "duration": 381.7,
+              "spotifyUri": "spotify:track:1ft31SyKP5569POOayPkDH"
+            },
+            {
+              "title": "All Will Find Him",
+              "duration": 169.1,
+              "spotifyUri": "spotify:track:1K20RqreaQLtRyjNodysK5"
+            },
+            {
+              "title": "Desert Chant",
+              "duration": 154,
+              "spotifyUri": "spotify:track:4JeHJOO9oKEIXfGVHn5FeQ"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/93c1db84-e713-462d-aa39-ed493c568483/front-500",
+        "palette": [
+          "#fdfce6",
+          "#060101",
+          "#824d18"
         ]
       }
     },

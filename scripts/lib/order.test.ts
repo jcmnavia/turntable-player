@@ -29,6 +29,17 @@ describe('order', () => {
     ]);
   });
 
+  it('stands the soundtracks after the oldies and before the 78s', () => {
+    const [oldie] = CURATED.filter((album) => album.genre === 'oldies').map((album) =>
+      record(recordId(album), 'oldies', album.year),
+    );
+    const [soundtrack] = CURATED.filter((album) => album.genre === 'soundtrack').map((album) =>
+      record(recordId(album), 'soundtrack', album.year),
+    );
+    const shellac = record('a-78', 'shellac', 1900);
+    expect(order([shellac, soundtrack, oldie])).toEqual([oldie, soundtrack, shellac]);
+  });
+
   it('sorts the 78s by year, then by id', () => {
     const late = record('a', 'shellac', 1925);
     const second = record('c', 'shellac', 1923);

@@ -1,4 +1,4 @@
-import type {CatalogRecord, Genre, RecordSource} from '../data/types';
+import type {CatalogRecord, Genre, Pressing, RecordSource} from '../data/types';
 
 /** A few records for the component tests and the development harness. */
 
@@ -9,6 +9,7 @@ function spotify(
   year: number,
   genre: Genre,
   palette: CatalogRecord['cover']['palette'],
+  pressing?: Pressing,
 ): CatalogRecord {
   const source: RecordSource = {kind: 'spotify', albumId: `album-${id}`};
   const side = {tracks: [{title: 'First track', duration: 200}]};
@@ -19,6 +20,7 @@ function spotify(
     year,
     genre,
     format: 'lp12',
+    ...(pressing && {pressing}),
     source,
     sides: [side, side],
     cover: {palette},
@@ -67,11 +69,15 @@ export const SAMPLE_CATALOG: CatalogRecord[] = [
     '#f3ecdd',
     '#1b1820',
   ]),
-  spotify('paper-kites', 'The Paper Orchard', 'Small Weather', 2007, 'indie', [
-    '#5d7a4a',
-    '#f3ecdd',
-    '#1b1820',
-  ]),
+  spotify(
+    'paper-kites',
+    'The Paper Orchard',
+    'Small Weather',
+    2007,
+    'indie',
+    ['#5d7a4a', '#f3ecdd', '#1b1820'],
+    {name: 'Moss green vinyl', color: '#5d7a4a', pattern: 'plain', clear: 0.3},
+  ),
   spotify('beyonce-lemonade', 'Beyoncé', 'Lemonade', 2016, 'pop', [
     '#d9a520',
     '#1b1820',

@@ -50,6 +50,20 @@ describe('spotifyRecord', () => {
     });
   });
 
+  it('says what the album is pressed in, when the list says so', () => {
+    const pressing = {
+      name: 'Neon orange vinyl',
+      color: '#ff5412',
+      pattern: 'plain',
+      clear: 0.25,
+    } as const;
+    const record = spotifyRecord({...CURATED_ALBUM, pressing}, album(100_000, 100_000), colours);
+    expect(record.pressing).toStrictEqual(pressing);
+    expect(Object.keys(record)).toEqual(
+      expect.arrayContaining(['id', 'format', 'pressing', 'source']),
+    );
+  });
+
   it('puts the only track of an album on side A and leaves side B empty', () => {
     const {sides} = spotifyRecord(CURATED_ALBUM, album(180_000), colours);
     expect(sides).toStrictEqual([{tracks: [track(1, 180)]}, {tracks: []}]);
@@ -160,5 +174,11 @@ describe('cleanTitle', () => {
     );
     expect(cleanTitle('Song 2 - 2012 Remaster')).toBe('Song 2');
     expect(cleanTitle('Wish You Were Here - Pt. 1')).toBe('Wish You Were Here - Pt. 1');
+  });
+
+  it("drops the name of the film a soundtrack's single was taken from", () => {
+    expect(cleanTitle('Desert Chant - from "Dune: Part Three"')).toBe('Desert Chant');
+    expect(cleanTitle('Desert Chant - From “Dune: Part Three”')).toBe('Desert Chant');
+    expect(cleanTitle('A Letter - from Home')).toBe('A Letter - from Home');
   });
 });

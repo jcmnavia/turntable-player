@@ -57,7 +57,7 @@ export function LibraryPanel() {
         <p className="tt-soft">No records match.</p>
       ) : (
         <ul className="tt-records" onKeyDown={moveBetweenRecords}>
-          {records.map(({id, title, artist, year, format, cover}) => (
+          {records.map(({id, title, artist, year, format, cover, pressing}) => (
             <li key={id}>
               <button
                 type="button"
@@ -76,6 +76,7 @@ export function LibraryPanel() {
                   <span className="tt-record-title font-semibold">{title}</span>
                   <span className="tt-soft">
                     {artist} · <span className="tt-num">{year}</span>
+                    {pressing && ` · ${pressing.name}`}
                   </span>
                 </span>
                 {format === 'shellac10' && <span className="tt-badge tt-num">78</span>}
