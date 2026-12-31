@@ -10,7 +10,7 @@ import type {CatalogRecord} from '../../data/types';
 import {FORMATS} from '../../sim/constants';
 import {layoutSide} from '../../sim/groove';
 import type {SideLayout} from '../../sim/types';
-import {disc, roundedBox} from '../geo';
+import {disc, extrude, roundedBox} from '../geo';
 import type {BuildContext, RecordArt} from '../types';
 import {canvasTexture} from './canvas';
 import {buildDisc, grooveTexture, type DiscModel} from './disc';
@@ -38,6 +38,8 @@ const PRINT_GAP = 0.0005;
 const INNER_WINDOW = 0.043;
 /** How far each sheet of that sleeve stands from the jacket's middle, just clear of the record. */
 const INNER_GAP = FORMATS.lp12.thickness / 2 + 0.0004;
+/** How thick a sheet is. It is a solid: a look that inks outlines needs an edge to ink. */
+const INNER_SHEET = 0.0003;
 
 export interface JacketModel {
   record: CatalogRecord;
@@ -59,8 +61,8 @@ function art(record: CatalogRecord, side: number): RecordArt {
   return {record, side, speed: FORMATS[record.format].speed};
 }
 
-/** A square with a round window, with UVs running 0..1 across it. */
-function windowed(size: number, hole: number): BufferGeometry {
+/** A square with a round window in its middle, in the XY plane. */
+function windowedShape(size: number, hole: number): Shape {
   const half = size / 2;
   const outline = new Shape();
   outline.moveTo(-half, -half);
@@ -71,7 +73,13 @@ function windowed(size: number, hole: number): BufferGeometry {
   const cut = new Shape();
   cut.absarc(0, 0, hole, 0, Math.PI * 2, true);
   outline.holes.push(cut);
-  const geometry = new ShapeGeometry(outline, 40);
+  return outline;
+}
+
+/** A square with a round window, with UVs running 0..1 across it. */
+function windowed(size: number, hole: number): BufferGeometry {
+  const half = size / 2;
+  const geometry = new ShapeGeometry(windowedShape(size, hole), 40);
   const position = geometry.getAttribute('position');
   const uv = geometry.getAttribute('uv');
   for (let i = 0; i < position.count; i++) {
@@ -132,7 +140,8 @@ export function buildJacket(ctx: BuildContext, record: CatalogRecord): JacketMod
   if (isLp) {
     inner = new Group();
     inner.name = 'inner';
-    const sheet = windowed(size - 0.012, INNER_WINDOW);
+    // Grown outwards from the gap, so both sheets stay clear of the record.
+    const sheet = extrude(windowedShape(size - 0.012, INNER_WINDOW), INNER_SHEET);
     const sheetFront = ctx.part(sheet, 'paper');
     sheetFront.name = 'sheet:front';
     sheetFront.position.z = INNER_GAP;
