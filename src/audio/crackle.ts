@@ -1,5 +1,7 @@
 /** Surface noise: the sound of the groove itself under the stylus. */
 
+import {STOPPED_RATE} from './platterDsp';
+
 const LOOP_SECONDS = 4;
 const LOOP_SEED = 78;
 const HISS_COEFFICIENT = 0.15;
@@ -78,7 +80,7 @@ export function createCrackle(context: AudioContext): Crackle {
     set({level, contact, rate}) {
       const speed = Math.abs(rate);
       source.playbackRate.value = Math.max(0.05, speed);
-      const gain = contact && speed > 0.02 ? level : 0;
+      const gain = contact && speed > STOPPED_RATE ? level : 0;
       output.gain.setTargetAtTime(gain, context.currentTime, 0.01);
     },
     dispose() {

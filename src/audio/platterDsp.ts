@@ -18,6 +18,9 @@ export interface Voice {
 
 export const FADE_SECONDS = 0.005;
 
+/** At this speed or slower, either way, the platter counts as standing still. */
+export const STOPPED_RATE = 0.02;
+
 export function createVoice(channels: Float32Array[], sampleRate: number): Voice {
   return {channels, sampleRate, position: 0, engaged: false, gain: 0};
 }
