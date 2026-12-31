@@ -10,6 +10,7 @@ A full-screen 3D record player in the browser. Spec and plan live in `docs/specs
 - `pnpm e2e`: browser tests (Playwright, uses the installed Google Chrome).
 - `pnpm check`: types, lint and formatting. `pnpm format` fixes formatting.
 - `pnpm catalog`: rebuilds `src/data/catalog.json` from `src/data/curated.ts`, `spotify.json` and `house.json`.
+- `pnpm catalog` needs `ffmpeg` and network access: it downloads each cover to a cache under the system temp folder to read its colours.
 - Model viewer: `http://localhost:5321/viewer.html?part=<name>&look=studio` shows one model alone. Add an entry by exporting `parts` from a `*.viewer.ts` file next to the model. `?part=` with no name lists them.
 
 There is no sign-in and no server. Sound needs a click first (browser rule), so every check starts by pressing "Drop the needle".

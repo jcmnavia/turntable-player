@@ -1,0 +1,1400 @@
+{
+  "generated": "2026-12-31",
+  "records": [
+    {
+      "id": "miles-davis-kind-of-blue",
+      "title": "Kind of Blue",
+      "artist": "Miles Davis",
+      "year": 1959,
+      "genre": "jazz",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "1weenld61qoidwYuZ1GESA"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "So What (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+              "duration": 548,
+              "spotifyUri": "spotify:track:7q3kkfAVpmcZ8g6JUThi3o"
+            },
+            {
+              "title": "Freddie Freeloader (feat. John Coltrane, Cannonball Adderley, Wynton Kelly & Paul Chambers)",
+              "duration": 588.4,
+              "spotifyUri": "spotify:track:3NvYPUNu6nwQgN31UnoDbn"
+            },
+            {
+              "title": "Blue in Green (feat. John Coltrane & Bill Evans)",
+              "duration": 335.9,
+              "spotifyUri": "spotify:track:6bP4GyrKNbcKPMDqWJqpxI"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "All Blues (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+              "duration": 692.9,
+              "spotifyUri": "spotify:track:0TUa7gBg7LJH6B8dkNVioU"
+            },
+            {
+              "title": "Flamenco Sketches (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+              "duration": 561.1,
+              "spotifyUri": "spotify:track:3R3fcrKaeBr3U6s9R2belr"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/8e8a594f-2175-38c7-a871-abb68ec363e7/front-500",
+        "palette": [
+          "#171716",
+          "#474845",
+          "#757774"
+        ]
+      }
+    },
+    {
+      "id": "the-dave-brubeck-quartet-time-out",
+      "title": "Time Out",
+      "artist": "The Dave Brubeck Quartet",
+      "year": 1959,
+      "genre": "jazz",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "6P3jzdPK5VMbzuJ2HcRt9y"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Blue Rondo à la Turk",
+              "duration": 403.6,
+              "spotifyUri": "spotify:track:36MLLjFug6TJYNODUVR7av"
+            },
+            {
+              "title": "Strange Meadow Lark",
+              "duration": 442.2,
+              "spotifyUri": "spotify:track:0ivpUENLpheuPoa6VuY1ax"
+            },
+            {
+              "title": "Take Five",
+              "duration": 324.1,
+              "spotifyUri": "spotify:track:09hcbtRcZV5CeeygqQiM5f"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Three to Get Ready",
+              "duration": 323.9,
+              "spotifyUri": "spotify:track:0w6EBWuqPEd2gBjofr5mmc"
+            },
+            {
+              "title": "Kathy's Waltz",
+              "duration": 287.8,
+              "spotifyUri": "spotify:track:4vNhTztObTig8utYwGsETO"
+            },
+            {
+              "title": "Everybody's Jumpin'",
+              "duration": 262.7,
+              "spotifyUri": "spotify:track:0UqiOVLfXWKrNVR7easfyq"
+            },
+            {
+              "title": "Pick up Sticks",
+              "duration": 256.5,
+              "spotifyUri": "spotify:track:7IyAHUojmZ63X8vC9CmcZj"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/035a7881-3e2c-39d2-b110-fe26a4de94e5/front-500",
+        "palette": [
+          "#e9e9e7",
+          "#979796",
+          "#594988"
+        ]
+      }
+    },
+    {
+      "id": "herbie-hancock-head-hunters",
+      "title": "Head Hunters",
+      "artist": "Herbie Hancock",
+      "year": 1973,
+      "genre": "jazz",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "5fmIolILp5NAtNYiRPjhzA"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Chameleon",
+              "duration": 944.6,
+              "spotifyUri": "spotify:track:4Ce66JznW8QbeyTdSzdGwR"
+            },
+            {
+              "title": "Watermelon Man",
+              "duration": 390.4,
+              "spotifyUri": "spotify:track:2zQl59dZMzwhrmeSBEgiXY"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Sly",
+              "duration": 621.1,
+              "spotifyUri": "spotify:track:4WyVRn3L2uXnSUkY762gqN"
+            },
+            {
+              "title": "Vein Melter",
+              "duration": 549.4,
+              "spotifyUri": "spotify:track:6c0ziyel6ZMTQ37vKRooGZ"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/322f18bb-5491-38e9-9044-c0a468651eec/front-500",
+        "palette": [
+          "#273792",
+          "#19245f",
+          "#c74a05"
+        ]
+      }
+    },
+    {
+      "id": "chet-baker-chet-baker-sings",
+      "title": "Chet Baker Sings",
+      "artist": "Chet Baker",
+      "year": 1954,
+      "genre": "jazz",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "21gf3HBlRMM9wzcZepFdS8"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "But Not For Me",
+              "duration": 189.4,
+              "spotifyUri": "spotify:track:6usDurmonf4rerNDoInMGe"
+            },
+            {
+              "title": "Time After Time",
+              "duration": 171.7,
+              "spotifyUri": "spotify:track:0pTIgjcrrCdr02faiOFKzK"
+            },
+            {
+              "title": "My Funny Valentine",
+              "duration": 146.1,
+              "spotifyUri": "spotify:track:4km45kiPGKmaooOCgg0z5e"
+            },
+            {
+              "title": "I Fall In Love Too Easily",
+              "duration": 206.4,
+              "spotifyUri": "spotify:track:3O8NCqurQxhgxzzN1Hcg2w"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "There Will Never Be Another You",
+              "duration": 183.6,
+              "spotifyUri": "spotify:track:360wbl19LcqYxgPWAfqCZ5"
+            },
+            {
+              "title": "I Get Along Without You Very Well",
+              "duration": 184.6,
+              "spotifyUri": "spotify:track:075uOCYcQtIb1fnFq4m2Ty"
+            },
+            {
+              "title": "The Thrill is Gone",
+              "duration": 176.4,
+              "spotifyUri": "spotify:track:2RQwgiy40Vi93IwlprUMXq"
+            },
+            {
+              "title": "Look For The Silver Lining",
+              "duration": 164.4,
+              "spotifyUri": "spotify:track:4EMlzIrX6RAluOmDhEPjNH"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/a0aabd83-2341-335d-a0d6-e0ea609b0b3f/front-500",
+        "palette": [
+          "#b8e697",
+          "#040a08",
+          "#5b7753"
+        ]
+      }
+    },
+    {
+      "id": "pink-floyd-the-dark-side-of-the-moon",
+      "title": "The Dark Side of the Moon",
+      "artist": "Pink Floyd",
+      "year": 1973,
+      "genre": "rock",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "4LH4d3cOWNNsVw41Gqt2kv"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Speak to Me",
+              "duration": 64.3,
+              "spotifyUri": "spotify:track:574y1r7o2tRA009FW0LE7v"
+            },
+            {
+              "title": "Breathe (In the Air)",
+              "duration": 169.6,
+              "spotifyUri": "spotify:track:2ctvdKmETyOzPb2GiJJT53"
+            },
+            {
+              "title": "On the Run",
+              "duration": 216.1,
+              "spotifyUri": "spotify:track:73OIUNKRi2y24Cu9cOLrzM"
+            },
+            {
+              "title": "Time",
+              "duration": 422.9,
+              "spotifyUri": "spotify:track:3TO7bbrUKrOSPGRTB5MeCz"
+            },
+            {
+              "title": "The Great Gig in the Sky",
+              "duration": 284.4,
+              "spotifyUri": "spotify:track:2TjdnqlpwOjhijHCwHCP2d"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Money",
+              "duration": 380.1,
+              "spotifyUri": "spotify:track:0vFOzaXqZHahrZp6enQwQb"
+            },
+            {
+              "title": "Us and Them",
+              "duration": 472.6,
+              "spotifyUri": "spotify:track:1TKTiKp3zbNgrBH2IwSwIx"
+            },
+            {
+              "title": "Any Colour You Like",
+              "duration": 205.8,
+              "spotifyUri": "spotify:track:6FBPOJLxUZEair6x4kLDhf"
+            },
+            {
+              "title": "Brain Damage",
+              "duration": 230.5,
+              "spotifyUri": "spotify:track:05uGBKRCuePsf43Hfm0JwX"
+            },
+            {
+              "title": "Eclipse",
+              "duration": 126.7,
+              "spotifyUri": "spotify:track:1tDWVeCR9oWGX8d5J9rswk"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/f5093c06-23e3-404f-aeaa-40f72885ee3a/front-500",
+        "palette": [
+          "#000000",
+          "#000000",
+          "#f1ece2"
+        ]
+      }
+    },
+    {
+      "id": "fleetwood-mac-rumours",
+      "title": "Rumours",
+      "artist": "Fleetwood Mac",
+      "year": 1977,
+      "genre": "rock",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "1bt6q2SruMsBtcerNVtpZB"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Second Hand News",
+              "duration": 176.3,
+              "spotifyUri": "spotify:track:0hlniElQOr5tvSKBaSpAQi"
+            },
+            {
+              "title": "Dreams",
+              "duration": 257.8,
+              "spotifyUri": "spotify:track:5TDZyWDfbQFQJabbPwImVY"
+            },
+            {
+              "title": "Never Going Back Again",
+              "duration": 134.4,
+              "spotifyUri": "spotify:track:2TJqhMuTx2eMun7MMQVIFy"
+            },
+            {
+              "title": "Don't Stop",
+              "duration": 193.3,
+              "spotifyUri": "spotify:track:4bEb3KE4mSKlTFjtWJQBqO"
+            },
+            {
+              "title": "Go Your Own Way",
+              "duration": 223.6,
+              "spotifyUri": "spotify:track:07GvNcU1WdyZJq3XxP0kZa"
+            },
+            {
+              "title": "Songbird",
+              "duration": 200.8,
+              "spotifyUri": "spotify:track:2JoUtztTqCN4ZhmbRDGPIL"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "The Chain",
+              "duration": 269.8,
+              "spotifyUri": "spotify:track:7Dm3dV3WPNdTgxoNY7YFnc"
+            },
+            {
+              "title": "You Make Loving Fun",
+              "duration": 213.7,
+              "spotifyUri": "spotify:track:28H3wOEKsaEa8NBEYCLl4j"
+            },
+            {
+              "title": "I Don't Want to Know",
+              "duration": 196.9,
+              "spotifyUri": "spotify:track:6mGTiazKYI1BHT2uc9wTUL"
+            },
+            {
+              "title": "Oh Daddy",
+              "duration": 236.2,
+              "spotifyUri": "spotify:track:3D8bcwMmgPR5ZnpL52rY1q"
+            },
+            {
+              "title": "Gold Dust Woman",
+              "duration": 295.6,
+              "spotifyUri": "spotify:track:2w3ScXudq4aD3K5HFO5xvx"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6/front-500",
+        "palette": [
+          "#fffdea",
+          "#a5a498",
+          "#030405"
+        ]
+      }
+    },
+    {
+      "id": "led-zeppelin-led-zeppelin-iv",
+      "title": "Led Zeppelin IV",
+      "artist": "Led Zeppelin",
+      "year": 1971,
+      "genre": "rock",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "5EyIDBAqhnlkAHqvPRwdbX"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Black Dog",
+              "duration": 295.4,
+              "spotifyUri": "spotify:track:0D58ERdLBDRgT86BPnH8ps"
+            },
+            {
+              "title": "Rock and Roll",
+              "duration": 220.6,
+              "spotifyUri": "spotify:track:7dWfTdoKjUip1fAW7cdcIX"
+            },
+            {
+              "title": "The Battle of Evermore",
+              "duration": 351.7,
+              "spotifyUri": "spotify:track:6KCjY5kHvgWaWcAV6BBzxO"
+            },
+            {
+              "title": "Stairway to Heaven",
+              "duration": 482.8,
+              "spotifyUri": "spotify:track:0RO9W1xJoUEpq5MEelddFb"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Misty Mountain Hop",
+              "duration": 278.9,
+              "spotifyUri": "spotify:track:3frf3zTgzt3YIx9ylpUoqU"
+            },
+            {
+              "title": "Four Sticks",
+              "duration": 285.2,
+              "spotifyUri": "spotify:track:2kVhHxpxXhWr5OuuBtMLME"
+            },
+            {
+              "title": "Going to California",
+              "duration": 212.2,
+              "spotifyUri": "spotify:track:1YVc2NJBwOtAebQiSUbt5T"
+            },
+            {
+              "title": "When the Levee Breaks",
+              "duration": 428.9,
+              "spotifyUri": "spotify:track:7psfcbjfnXwYIezHstNa1a"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/2e61da88-39e9-3473-81d2-c964cb394952/front-500",
+        "palette": [
+          "#b9b4aa",
+          "#575956",
+          "#988979"
+        ]
+      }
+    },
+    {
+      "id": "david-bowie-the-rise-and-fall-of-ziggy-stardust-and-the-spiders-from-mars",
+      "title": "The Rise and Fall of Ziggy Stardust and the Spiders from Mars",
+      "artist": "David Bowie",
+      "year": 1972,
+      "genre": "rock",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "48D1hRORqJq52qsnUYZX56"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Five Years",
+              "duration": 283.8,
+              "spotifyUri": "spotify:track:1JIzFhI9Lt5FyslawmHCBi"
+            },
+            {
+              "title": "Soul Love",
+              "duration": 214.2,
+              "spotifyUri": "spotify:track:1bo6xzrCrK7ocEirC5rrZk"
+            },
+            {
+              "title": "Moonage Daydream",
+              "duration": 279.7,
+              "spotifyUri": "spotify:track:6mib3N4E8PZHAGQ3xy7bho"
+            },
+            {
+              "title": "Starman",
+              "duration": 254.3,
+              "spotifyUri": "spotify:track:0pQskrTITgmCMyr85tb9qq"
+            },
+            {
+              "title": "It Ain't Easy",
+              "duration": 177.8,
+              "spotifyUri": "spotify:track:0xRUwscEziliaWCsmq7n2w"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Lady Stardust",
+              "duration": 201.4,
+              "spotifyUri": "spotify:track:2ZWKuGuQ087pzwK4vO4E31"
+            },
+            {
+              "title": "Star",
+              "duration": 167.6,
+              "spotifyUri": "spotify:track:5WfSHn8qVk1W3GJJQpETC1"
+            },
+            {
+              "title": "Hang on to Yourself",
+              "duration": 160,
+              "spotifyUri": "spotify:track:1dWoKufYqWrjfxYhFnHyMP"
+            },
+            {
+              "title": "Ziggy Stardust",
+              "duration": 193.9,
+              "spotifyUri": "spotify:track:5IyL3XOaRPpTgxVjRIAxXU"
+            },
+            {
+              "title": "Suffragette City",
+              "duration": 208.4,
+              "spotifyUri": "spotify:track:3YZa4IzxK2UtEKTvdTgsi8"
+            },
+            {
+              "title": "Rock 'n' Roll Suicide",
+              "duration": 178.3,
+              "spotifyUri": "spotify:track:1k5iH4KDKi56MFvlnrALNV"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/6c9ae3dd-32ad-472c-96be-69d0a3536261/front-500",
+        "palette": [
+          "#1a151a",
+          "#110e11",
+          "#564939"
+        ]
+      }
+    },
+    {
+      "id": "radiohead-ok-computer",
+      "title": "OK Computer",
+      "artist": "Radiohead",
+      "year": 1997,
+      "genre": "indie",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "6dVIqQ8qmQ5GBnJ9shOYGE"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Airbag",
+              "duration": 287.9,
+              "spotifyUri": "spotify:track:7c378mlmubSu7NGkLFa4sN"
+            },
+            {
+              "title": "Paranoid Android",
+              "duration": 387.2,
+              "spotifyUri": "spotify:track:6LgJvl0Xdtc73RJ1mmpotq"
+            },
+            {
+              "title": "Subterranean Homesick Alien",
+              "duration": 267.7,
+              "spotifyUri": "spotify:track:2CVV8PtUYYsux8XOzWkCP0"
+            },
+            {
+              "title": "Exit Music (For A Film)",
+              "duration": 267.2,
+              "spotifyUri": "spotify:track:0z1o5L7HJx562xZSATcIpY"
+            },
+            {
+              "title": "Let Down",
+              "duration": 299.6,
+              "spotifyUri": "spotify:track:2fuYa3Lx06QQJAm0MjztKr"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Karma Police",
+              "duration": 264.1,
+              "spotifyUri": "spotify:track:63OQupATfueTdZMWTxW03A"
+            },
+            {
+              "title": "Fitter Happier",
+              "duration": 117.3,
+              "spotifyUri": "spotify:track:6wnmRxEbwUK7WLyUtiRuT7"
+            },
+            {
+              "title": "Electioneering",
+              "duration": 230.6,
+              "spotifyUri": "spotify:track:0gTRROuntlrPQ64W3J2Etv"
+            },
+            {
+              "title": "Climbing Up the Walls",
+              "duration": 285.2,
+              "spotifyUri": "spotify:track:2PDQReEXBViVwkrbQ34vd7"
+            },
+            {
+              "title": "No Surprises",
+              "duration": 229.1,
+              "spotifyUri": "spotify:track:10nyNJ6zNy2YVYLrcwLccB"
+            },
+            {
+              "title": "Lucky",
+              "duration": 258.8,
+              "spotifyUri": "spotify:track:14xj58ZexBaEaHARb11Cqs"
+            },
+            {
+              "title": "The Tourist",
+              "duration": 326.5,
+              "spotifyUri": "spotify:track:1UuaWKypSkIHxFZD03zw4m"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/b1392450-e666-3926-a536-22c65f834433/front-500",
+        "palette": [
+          "#fefefe",
+          "#a8c8d6",
+          "#1b1820"
+        ]
+      }
+    },
+    {
+      "id": "the-strokes-is-this-it",
+      "title": "Is This It",
+      "artist": "The Strokes",
+      "year": 2001,
+      "genre": "indie",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "2yNaksHgeMQM9Quse463b5"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Is This It",
+              "duration": 151.3,
+              "spotifyUri": "spotify:track:2pAD0PKMUMtxlMvz33tYzB"
+            },
+            {
+              "title": "The Modern Age",
+              "duration": 208.3,
+              "spotifyUri": "spotify:track:1EsgUWQsxGBwnu3NATDjiU"
+            },
+            {
+              "title": "Soma",
+              "duration": 153.9,
+              "spotifyUri": "spotify:track:7G8hUONVhvJnkD3Ak8mNF1"
+            },
+            {
+              "title": "Barely Legal",
+              "duration": 234.7,
+              "spotifyUri": "spotify:track:4KC2Z9dL4jL61Ys35N6srg"
+            },
+            {
+              "title": "Someday",
+              "duration": 183.6,
+              "spotifyUri": "spotify:track:56NkIxSZZiMpFP5ZNSxtnT"
+            },
+            {
+              "title": "Alone, Together",
+              "duration": 188.8,
+              "spotifyUri": "spotify:track:4pXyK9GW7fuT645U0DLYYF"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Last Nite",
+              "duration": 193.5,
+              "spotifyUri": "spotify:track:7kzKAuUzOITUauHAhoMoxA"
+            },
+            {
+              "title": "Hard To Explain",
+              "duration": 224.4,
+              "spotifyUri": "spotify:track:2LMloFiV7DHpBhITOaBSam"
+            },
+            {
+              "title": "New York City Cops",
+              "duration": 210.7,
+              "spotifyUri": "spotify:track:7xuu4ByQkm8qhnwJQk994r"
+            },
+            {
+              "title": "Trying Your Luck",
+              "duration": 203,
+              "spotifyUri": "spotify:track:37cb7mzkQKksGm0noGDXeh"
+            },
+            {
+              "title": "Take It Or Leave It",
+              "duration": 196.1,
+              "spotifyUri": "spotify:track:0J2OnBNKwt0KICDyDFPUvl"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/efea26d1-a016-30f6-b8e2-bc8c02336b0a/front-500",
+        "palette": [
+          "#f6f4e9",
+          "#433a37",
+          "#c3bcb3"
+        ]
+      }
+    },
+    {
+      "id": "arctic-monkeys-am",
+      "title": "AM",
+      "artist": "Arctic Monkeys",
+      "year": 2013,
+      "genre": "indie",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "78bpIziExqiI9qztvNFlQu"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Do I Wanna Know?",
+              "duration": 272.4,
+              "spotifyUri": "spotify:track:5FVd6KXrgO9B3JPmC8OPst"
+            },
+            {
+              "title": "R U Mine?",
+              "duration": 201.7,
+              "spotifyUri": "spotify:track:2AT8iROs4FQueDv2c8q2KE"
+            },
+            {
+              "title": "One For The Road",
+              "duration": 206.1,
+              "spotifyUri": "spotify:track:6wNUBZNWFxdUGof6vkaykE"
+            },
+            {
+              "title": "Arabella",
+              "duration": 207.4,
+              "spotifyUri": "spotify:track:7nzsY8vlnKdvGOEE0rjAXZ"
+            },
+            {
+              "title": "I Want It All",
+              "duration": 185.4,
+              "spotifyUri": "spotify:track:1j9rezdE3YeC7yktZXC1em"
+            },
+            {
+              "title": "No. 1 Party Anthem",
+              "duration": 243.1,
+              "spotifyUri": "spotify:track:5TTGoX70AFrTvuEtqHK37S"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Mad Sounds",
+              "duration": 215,
+              "spotifyUri": "spotify:track:75n7mraeMycQOl2sDGYaTe"
+            },
+            {
+              "title": "Fireside",
+              "duration": 181,
+              "spotifyUri": "spotify:track:4atMrAadB7dS8xn9vfk9PQ"
+            },
+            {
+              "title": "Why'd You Only Call Me When You're High?",
+              "duration": 161.1,
+              "spotifyUri": "spotify:track:086myS9r57YsLbJpU0TgK9"
+            },
+            {
+              "title": "Snap Out Of It",
+              "duration": 193,
+              "spotifyUri": "spotify:track:0NdTUS4UiNYCNn5FgVqKQY"
+            },
+            {
+              "title": "Knee Socks",
+              "duration": 257.6,
+              "spotifyUri": "spotify:track:2LGdO5MtFdyphi2EihANZG"
+            },
+            {
+              "title": "I Wanna Be Yours",
+              "duration": 184,
+              "spotifyUri": "spotify:track:5XeFesFbtLpXzIVDNQP22n"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/a348ba2f-f8b3-4686-b928-e63d8d94d543/front-500",
+        "palette": [
+          "#15161d",
+          "#858689",
+          "#44454a"
+        ]
+      }
+    },
+    {
+      "id": "arcade-fire-funeral",
+      "title": "Funeral",
+      "artist": "Arcade Fire",
+      "year": 2004,
+      "genre": "indie",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "6ZB8qaR9JNuS0Q0bG1nbcH"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Neighborhood #1 (Tunnels)",
+              "duration": 288.3,
+              "spotifyUri": "spotify:track:0WZZJ0mDKIkLfL0710ssZt"
+            },
+            {
+              "title": "Neighborhood #2 (Laika)",
+              "duration": 212,
+              "spotifyUri": "spotify:track:61ARSKFMwoVnIwXAVnfNNh"
+            },
+            {
+              "title": "Une Annee Sans Lumiere",
+              "duration": 221,
+              "spotifyUri": "spotify:track:7D5mjGj6O2cHHCoBF8O7qV"
+            },
+            {
+              "title": "Neighborhood #3 (Power Out)",
+              "duration": 312.9,
+              "spotifyUri": "spotify:track:1kAZE1Wtwg8sd7lCyLUweb"
+            },
+            {
+              "title": "Neighborhood #4 (7 Kettles)",
+              "duration": 289.7,
+              "spotifyUri": "spotify:track:6oMBDrzwGG1BzCoZyPyGuG"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Crown of Love",
+              "duration": 282.3,
+              "spotifyUri": "spotify:track:3kusLGvgYkZldKfoDoJklR"
+            },
+            {
+              "title": "Wake Up",
+              "duration": 335.3,
+              "spotifyUri": "spotify:track:6Hmj7SrLRbreLVfVS7mV1S"
+            },
+            {
+              "title": "Haiti",
+              "duration": 247.3,
+              "spotifyUri": "spotify:track:3Gkl2fJztF2B3fnUheejAA"
+            },
+            {
+              "title": "Rebellion (Lies)",
+              "duration": 310.9,
+              "spotifyUri": "spotify:track:0xOeB16JDbBJBJKSdHbElT"
+            },
+            {
+              "title": "In the Backseat",
+              "duration": 380.2,
+              "spotifyUri": "spotify:track:0O8Ymlu03OqEX5XU5p8Rw3"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/05affa96-5959-32da-8d75-1c9eb985ca59/front-500",
+        "palette": [
+          "#c9745b",
+          "#3b1a25",
+          "#965a47"
+        ]
+      }
+    },
+    {
+      "id": "the-xx-xx",
+      "title": "xx",
+      "artist": "The xx",
+      "year": 2009,
+      "genre": "indie",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "2av2ZSHlvD7rvLSsMvtYCG"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Intro",
+              "duration": 127.9,
+              "spotifyUri": "spotify:track:2usrT8QIbIk9y0NEtQwS4j"
+            },
+            {
+              "title": "VCR",
+              "duration": 177.1,
+              "spotifyUri": "spotify:track:0Cr3j6qhDItBeFbAzdXtN2"
+            },
+            {
+              "title": "Crystalised",
+              "duration": 201.9,
+              "spotifyUri": "spotify:track:5UBBJnFxsfjFxfrtvErQoH"
+            },
+            {
+              "title": "Islands",
+              "duration": 160.7,
+              "spotifyUri": "spotify:track:0Rqwa6i410IwhTiugt6vXi"
+            },
+            {
+              "title": "Heart Skipped A Beat",
+              "duration": 242.3,
+              "spotifyUri": "spotify:track:7ygrTWuppClAgsCa8QD5go"
+            },
+            {
+              "title": "Fantasy",
+              "duration": 158.2,
+              "spotifyUri": "spotify:track:3kMWvClYqkjWK5hjgDIyYy"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Shelter",
+              "duration": 270.2,
+              "spotifyUri": "spotify:track:74quLhuRBoSU6zMagxUQZC"
+            },
+            {
+              "title": "Basic Space",
+              "duration": 188.1,
+              "spotifyUri": "spotify:track:0G1Lnbm8oXN5Wzn9e729gK"
+            },
+            {
+              "title": "Infinity",
+              "duration": 313.4,
+              "spotifyUri": "spotify:track:2qKioq4HNraWk0DXH4Rdut"
+            },
+            {
+              "title": "Night Time",
+              "duration": 216.9,
+              "spotifyUri": "spotify:track:0ibXYHIS1vPqpkm1LoIWZR"
+            },
+            {
+              "title": "Stars",
+              "duration": 262.6,
+              "spotifyUri": "spotify:track:4dSI5Fa2sDC5HTNvH88o07"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/23355caf-a543-4b5f-80fe-449101868fc1/front-500",
+        "palette": [
+          "#000000",
+          "#ffffff",
+          "#333333"
+        ]
+      }
+    },
+    {
+      "id": "michael-jackson-thriller",
+      "title": "Thriller",
+      "artist": "Michael Jackson",
+      "year": 1982,
+      "genre": "pop",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "2ANVost0y2y52ema1E9xAZ"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Wanna Be Startin' Somethin'",
+              "duration": 363.4,
+              "spotifyUri": "spotify:track:1hu2s7qkm5bo03eODpRQO3"
+            },
+            {
+              "title": "Baby Be Mine",
+              "duration": 260.4,
+              "spotifyUri": "spotify:track:6XYbMGvtl6tlPoGWaiH7EY"
+            },
+            {
+              "title": "The Girl Is Mine (with Paul McCartney)",
+              "duration": 222.2,
+              "spotifyUri": "spotify:track:4IT6vDuKprKl6jyVndlY8V"
+            },
+            {
+              "title": "Thriller",
+              "duration": 358.8,
+              "spotifyUri": "spotify:track:2LlQb7Uoj1kKyGhlkBf9aC"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Beat It",
+              "duration": 258.3,
+              "spotifyUri": "spotify:track:3BovdzfaX4jb5KFQwoPfAw"
+            },
+            {
+              "title": "Billie Jean",
+              "duration": 293.8,
+              "spotifyUri": "spotify:track:7J1uxwnxfQLu4APicE5Rnj"
+            },
+            {
+              "title": "Human Nature",
+              "duration": 245.8,
+              "spotifyUri": "spotify:track:4cgjA7B4fJBHyB9Ya2bu0t"
+            },
+            {
+              "title": "P.Y.T. (Pretty Young Thing)",
+              "duration": 238.3,
+              "spotifyUri": "spotify:track:1CgmY8fVN7kstVDZmsdM5k"
+            },
+            {
+              "title": "The Lady in My Life",
+              "duration": 298.3,
+              "spotifyUri": "spotify:track:07L1pzoVerhRSSaDGZHrKy"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/f32fab67-77dd-3937-addc-9062e28e4c37/front-500",
+        "palette": [
+          "#031617",
+          "#e5e8d5",
+          "#495454"
+        ]
+      }
+    },
+    {
+      "id": "prince-purple-rain",
+      "title": "Purple Rain",
+      "artist": "Prince",
+      "year": 1984,
+      "genre": "pop",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "2umoqwMrmjBBPeaqgYu6J9"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Let's Go Crazy",
+              "duration": 279.2,
+              "spotifyUri": "spotify:track:6FMIVQPZg9cmMY8hPxAacD"
+            },
+            {
+              "title": "Take Me with U",
+              "duration": 234.1,
+              "spotifyUri": "spotify:track:0iMYJE4NWjmlAE7e5WS5qS"
+            },
+            {
+              "title": "The Beautiful Ones",
+              "duration": 314,
+              "spotifyUri": "spotify:track:5PoY1wQ43XApWDu4ytxOKl"
+            },
+            {
+              "title": "Computer Blue",
+              "duration": 239.5,
+              "spotifyUri": "spotify:track:0KGNaaxTRtw5oYpZnQwpNS"
+            },
+            {
+              "title": "Darling Nikki",
+              "duration": 254.5,
+              "spotifyUri": "spotify:track:5zYQqZpG8zCnL6Z8LtdV5a"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "When Doves Cry",
+              "duration": 354.1,
+              "spotifyUri": "spotify:track:6sby78fghipoXHQLeeZFFH"
+            },
+            {
+              "title": "I Would Die 4 U",
+              "duration": 169.7,
+              "spotifyUri": "spotify:track:3QszJeuSyyZQmD9pY1tqpo"
+            },
+            {
+              "title": "Baby I'm a Star",
+              "duration": 264.4,
+              "spotifyUri": "spotify:track:5FeSIdgogi42tRgnnpVJED"
+            },
+            {
+              "title": "Purple Rain",
+              "duration": 521.9,
+              "spotifyUri": "spotify:track:1uvyZBs4IZYRebHIB1747m"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/b93a7c47-a6d4-33f2-9034-53fdd991f4ba/front-500",
+        "palette": [
+          "#070316",
+          "#fdfbfb",
+          "#393957"
+        ]
+      }
+    },
+    {
+      "id": "madonna-like-a-prayer",
+      "title": "Like a Prayer",
+      "artist": "Madonna",
+      "year": 1989,
+      "genre": "pop",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "48AGkmM7iO4jrELRnNZGPV"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Like a Prayer",
+              "duration": 340.9,
+              "spotifyUri": "spotify:track:2v7ywbUzCgcVohHaKUcacV"
+            },
+            {
+              "title": "Express Yourself",
+              "duration": 279.1,
+              "spotifyUri": "spotify:track:3szW87j0gVLQmpulz4P8Rf"
+            },
+            {
+              "title": "Love Song",
+              "duration": 292.8,
+              "spotifyUri": "spotify:track:1eZuZj2FOmb2u0150TaC8x"
+            },
+            {
+              "title": "Till Death Do Us Part",
+              "duration": 318.5,
+              "spotifyUri": "spotify:track:0xbjaqanyL1Us6g8kVKE3h"
+            },
+            {
+              "title": "Promise to Try",
+              "duration": 218.1,
+              "spotifyUri": "spotify:track:4zVHGx8DIm57VnWndZqxM7"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Cherish",
+              "duration": 303.5,
+              "spotifyUri": "spotify:track:5OKScc0MSa9Wl8g2zrulLn"
+            },
+            {
+              "title": "Dear Jessie",
+              "duration": 261.5,
+              "spotifyUri": "spotify:track:1ZLgeJ8aUm1nJcddza8dVG"
+            },
+            {
+              "title": "Oh Father",
+              "duration": 298.8,
+              "spotifyUri": "spotify:track:5vk7txLRuAjNatZD8OCrf4"
+            },
+            {
+              "title": "Keep It Together",
+              "duration": 303.2,
+              "spotifyUri": "spotify:track:04tSWZo4MLebMbf7RwSmyE"
+            },
+            {
+              "title": "Spanish Eyes",
+              "duration": 317.7,
+              "spotifyUri": "spotify:track:5Fg8RLBDD809CkfXShJG73"
+            },
+            {
+              "title": "Act of Contrition",
+              "duration": 139.2,
+              "spotifyUri": "spotify:track:6iUHLXwW5ru72sAA6MBybQ"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/1f75a8df-176c-3d23-8f1f-b0c8935682ec/front-500",
+        "palette": [
+          "#d79876",
+          "#8c634d",
+          "#c67448"
+        ]
+      }
+    },
+    {
+      "id": "dua-lipa-future-nostalgia",
+      "title": "Future Nostalgia",
+      "artist": "Dua Lipa",
+      "year": 2020,
+      "genre": "pop",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "7fJJK56U9fHixgO0HQkhtI"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Future Nostalgia",
+              "duration": 184.9,
+              "spotifyUri": "spotify:track:6zrJLhslleCHby0wbUnvVy"
+            },
+            {
+              "title": "Don't Start Now",
+              "duration": 183.3,
+              "spotifyUri": "spotify:track:3PfIrDoz19wz7qK7tYeu62"
+            },
+            {
+              "title": "Cool",
+              "duration": 209.6,
+              "spotifyUri": "spotify:track:2nMOodYNHBAQ3Kc1QNimZU"
+            },
+            {
+              "title": "Physical",
+              "duration": 193.8,
+              "spotifyUri": "spotify:track:3AzjcOeAmA57TIOr9zF1ZW"
+            },
+            {
+              "title": "Levitating",
+              "duration": 203.8,
+              "spotifyUri": "spotify:track:39LLxExYz6ewLAcYrzQQyP"
+            },
+            {
+              "title": "Pretty Please",
+              "duration": 194.6,
+              "spotifyUri": "spotify:track:6DXZiYUbrYgrVIhfX3U9Z2"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Hallucinate",
+              "duration": 208.5,
+              "spotifyUri": "spotify:track:1nYeVF5vIBxMxfPoL0SIWg"
+            },
+            {
+              "title": "Love Again",
+              "duration": 258,
+              "spotifyUri": "spotify:track:4rPkN1FMzQyFNP9cLUGIIB"
+            },
+            {
+              "title": "Break My Heart",
+              "duration": 221.8,
+              "spotifyUri": "spotify:track:017PF4Q3l4DBUiWoXk4OWT"
+            },
+            {
+              "title": "Good In Bed",
+              "duration": 218.8,
+              "spotifyUri": "spotify:track:6uAFJ75WDAoAPyCWJAtvks"
+            },
+            {
+              "title": "Boys Will Be Boys",
+              "duration": 166.3,
+              "spotifyUri": "spotify:track:0vQcyuMEfRBd21ojZ62N2L"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/aa366795-92d7-4d67-91fa-6741f82a4858/front-500",
+        "palette": [
+          "#010101",
+          "#000000",
+          "#87b8d9"
+        ]
+      }
+    },
+    {
+      "id": "adele-21",
+      "title": "21",
+      "artist": "Adele",
+      "year": 2011,
+      "genre": "pop",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "0Lg1uZvI312TPqxNWShFXL"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Rolling in the Deep",
+              "duration": 228.1,
+              "spotifyUri": "spotify:track:1c8gk2PeTE04A1pIDH9YMk"
+            },
+            {
+              "title": "Rumour Has It",
+              "duration": 223.3,
+              "spotifyUri": "spotify:track:2A73XBDBQgmdXO8VsXPWIs"
+            },
+            {
+              "title": "Turning Tables",
+              "duration": 250,
+              "spotifyUri": "spotify:track:4oy98QoABnGKpvapDkI525"
+            },
+            {
+              "title": "Don't You Remember",
+              "duration": 243.2,
+              "spotifyUri": "spotify:track:4RyjMERDcCJHTkFpXzgUw4"
+            },
+            {
+              "title": "Set Fire to the Rain",
+              "duration": 243,
+              "spotifyUri": "spotify:track:73CMRj62VK8nUS4ezD2wvi"
+            },
+            {
+              "title": "He Won't Go",
+              "duration": 278,
+              "spotifyUri": "spotify:track:3uVsdnIglL7aTjm8X08J0M"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Take It All",
+              "duration": 228.3,
+              "spotifyUri": "spotify:track:08YJEcxGtYXwCGqXMZDiyQ"
+            },
+            {
+              "title": "I'll Be Waiting",
+              "duration": 241.4,
+              "spotifyUri": "spotify:track:5AKAyMEL5LqCkafztPdBSI"
+            },
+            {
+              "title": "One And Only",
+              "duration": 348.2,
+              "spotifyUri": "spotify:track:43dcCpx19I0R4zLr4KH1UC"
+            },
+            {
+              "title": "Lovesong",
+              "duration": 316.2,
+              "spotifyUri": "spotify:track:7nm6DlSzzJTH1rk2e6EgJz"
+            },
+            {
+              "title": "Someone Like You",
+              "duration": 285.2,
+              "spotifyUri": "spotify:track:1zwMYTA5nlNjZxYrvBB2pV"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/e4174758-d333-4a8e-a31f-dd0edd51518e/front-500",
+        "palette": [
+          "#030303",
+          "#b7b9ba",
+          "#464647"
+        ]
+      }
+    }
+  ]
+}
