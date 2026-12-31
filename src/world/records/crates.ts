@@ -271,7 +271,18 @@ export class Riffle {
     return slot;
   }
 
-  /** The record whose cover is showing in `crate`, if any. */
+  /** The sleeve `crate` is open at, if it stands in its place: the one whose cover shows. */
+  opened(crate: number): Slot | null {
+    const focus = this.focus[crate];
+    if (focus === null || focus === undefined) return null;
+    const slot = this.model.slots.find((s) => s.crate === crate && s.index === focus);
+    return slot?.jacket && !slot.empty ? slot : null;
+  }
+
+  /**
+   * The sleeve a click in the open `crate` is about: the one it is open at or, where that
+   * one is out, the nearest that still stands.
+   */
   focused(crate: number): Slot | null {
     const focus = this.focus[crate];
     if (focus === null) return null;

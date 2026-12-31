@@ -27,8 +27,11 @@ const STRIP_Z = 0.183;
 const START_KEY = {x: -0.146, reach: 0.03};
 /** The speed keys: the first one's place across the deck, and the step to the next. */
 const SPEED_KEYS = {first: -0.093, apart: 0.0235};
-/** How deep, front to back, a key's stretch of the strip answers: the strip and a little over. */
-const KEY_REACH = 0.036;
+/**
+ * A key's stretch of the strip that answers a fingertip: front to back the strip and a little
+ * over, and no higher than the keys themselves.
+ */
+const KEY_REACH = {depth: 0.036, height: 0.003};
 /** Ends of the pitch fader's travel on the strip: -8 % at `min`, +8 % at `max`. */
 export const PITCH_TRACK = {min: 0.04, max: 0.17, z: STRIP_Z};
 /** How far the cover swings open, radians. */
@@ -582,10 +585,11 @@ function buildControls(
   };
 
   // The keys are small for a fingertip: each also answers on its own stretch of the strip,
-  // from `from` to `to` across the deck. The stretches meet and never overlap.
+  // from `from` to `to` across the deck. The stretches meet and never overlap, and they lie
+  // flat: anything that stood up would hide the next key from a view at a slant.
   const reach = (key: Group, from: number, to: number): void => {
-    const hit = target(new BoxGeometry(to - from, 0.012, KEY_REACH), ctx);
-    hit.position.set((from + to) / 2 - key.position.x, 0.006, 0);
+    const hit = target(new BoxGeometry(to - from, KEY_REACH.height, KEY_REACH.depth), ctx);
+    hit.position.set((from + to) / 2 - key.position.x, KEY_REACH.height / 2, 0);
     key.add(hit);
   };
 
@@ -654,8 +658,9 @@ function buildControls(
   text('−8', PITCH_TRACK.min, STRIP_Z + 0.0118, 0.0026);
   text('+8', PITCH_TRACK.max, STRIP_Z + 0.0118, 0.0026);
 
-  const pitchHit = target(new BoxGeometry(span + 0.03, 0.02, 0.03), ctx);
-  pitchHit.position.set(middle, 0.008, STRIP_Z);
+  // As high as the fader's cap and no higher, or it would hide what lies behind it at a slant.
+  const pitchHit = target(new BoxGeometry(span + 0.03, 0.009, 0.03), ctx);
+  pitchHit.position.set(middle, 0.0045, STRIP_Z);
   body.add(pitchHit);
 
   // Strobe: a small prism beside the rim, glowing towards the marks.

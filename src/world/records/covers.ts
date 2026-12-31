@@ -1,7 +1,34 @@
-import {SRGBColorSpace, TextureLoader, type Texture} from 'three/webgpu';
+import {ImageLoader, SRGBColorSpace, type Texture} from 'three/webgpu';
+import {canvasTexture} from './canvas';
 
 /** One hop of the archive's chain of redirects fails now and then; a moment later it answers. */
 const RETRY_AFTER = 4000;
+/** Pixels along each side of a cover on the graphics card, the same as a generated sleeve. */
+const COVER_PIXELS = 512;
+
+/**
+ * A cover as a texture of one fixed size, drawn from the middle square of the image. Through
+ * a canvas, because an image element's size is not always its number of pixels: a JPEG that
+ * states a low print resolution reports itself larger, and a texture made straight from it
+ * comes out black.
+ */
+export function coverTexture(image: HTMLImageElement): Texture {
+  const {naturalWidth: width, naturalHeight: height} = image;
+  const side = Math.min(width, height);
+  return canvasTexture(COVER_PIXELS, COVER_PIXELS, (c) =>
+    c.drawImage(
+      image,
+      (width - side) / 2,
+      (height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      COVER_PIXELS,
+      COVER_PIXELS,
+    ),
+  );
+}
 
 interface Job {
   url: string;
@@ -33,8 +60,8 @@ export class CoverLoader {
     private readonly parallel = 3,
     options: Options = {},
   ) {
-    const loader = new TextureLoader().setCrossOrigin('anonymous');
-    this.load = options.load ?? ((url) => loader.loadAsync(url));
+    const images = new ImageLoader().setCrossOrigin('anonymous');
+    this.load = options.load ?? (async (url) => coverTexture(await images.loadAsync(url)));
     const timer = options.setTimeout ?? setTimeout;
     // Through an arrow: a browser refuses its own setTimeout called as anything's method.
     this.later = (fn, ms) => timer(fn, ms);

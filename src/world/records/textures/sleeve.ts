@@ -64,7 +64,7 @@ export function drawPaperSleeve(ctx: Ctx2D, size: number, art: RecordArt): void 
   ctx.fillStyle = INK;
   [record.artist, record.title].forEach((line, i) => {
     const y = (i - 0.5) * height * 0.4;
-    drawFitted(ctx, line, 0, y, width * 0.93, size * 0.036, size * 0.018, typed);
+    drawFitted(ctx, line, 0, y, width * 0.93, size * 0.036, size * 0.015, typed);
   });
   ctx.restore();
 }

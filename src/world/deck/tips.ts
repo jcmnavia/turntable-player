@@ -1,4 +1,4 @@
-import {BoxGeometry, Group, type Mesh} from 'three/webgpu';
+import {Box3, BoxGeometry, Group, Vector3, type Mesh} from 'three/webgpu';
 import {STYLI, STYLUS_ORDER} from '../../sim/constants';
 import type {StylusId} from '../../sim/types';
 import {disc, roundedBox} from '../geo';
@@ -60,11 +60,22 @@ export function buildTipTray(ctx: BuildContext): TipTrayModel {
     text.position.set(x, height + 0.0003, 0.016);
     root.add(text);
 
-    const target = ctx.part(new BoxGeometry(0.029, 0.03, depth), 'black');
-    target.visible = false;
-    target.castShadow = false;
-    target.userData.target = true;
-    target.position.set(x, height + 0.012, 0);
+    // What answers a finger: this tip's stretch of the tray, flat, and the tip itself with
+    // a little air round it. Nothing taller: it would hide the next tip from a view at a slant.
+    const invisible = (geometry: BoxGeometry): Mesh => {
+      const part = ctx.part(geometry, 'black');
+      part.visible = false;
+      part.castShadow = false;
+      part.userData.target = true;
+      return part;
+    };
+    const target = invisible(new BoxGeometry(0.029, 0.002, depth));
+    target.position.set(x, height + 0.001, 0);
+    const shape = new Box3().setFromObject(tip);
+    const size = shape.getSize(new Vector3()).addScalar(0.002);
+    const round = invisible(new BoxGeometry(size.x, size.y, size.z));
+    round.position.copy(shape.getCenter(new Vector3())).sub(target.position);
+    target.add(round);
     root.add(target);
     targets[id] = target;
   });

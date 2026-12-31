@@ -163,6 +163,21 @@ describe('pointer on a part', () => {
     expect(pointer.touch).toBe(true);
   });
 
+  it('gives a press up when a menu opens over it, as with Ctrl and a click on a Mac', () => {
+    const {pointer, fire, canvas} = setup({click, dragStart, drag, dragEnd});
+    const background = vi.fn();
+    pointer.onBackgroundDrag = background;
+    fire('pointerdown', 100, 100);
+    canvas.dispatchEvent(new MouseEvent('contextmenu', {clientX: 100, clientY: 100}));
+    // The menu has the release. The mouse moves on with no button down.
+    fire('pointermove', 140, 100);
+    fire('pointermove', 180, 100);
+    expect(dragStart).not.toHaveBeenCalled();
+    expect(drag).not.toHaveBeenCalled();
+    expect(background).not.toHaveBeenCalled();
+    expect(click).not.toHaveBeenCalled();
+  });
+
   it('takes a press of the main button only: a menu would swallow the release of another', () => {
     const {pointer, fire, canvas} = setup({click, dragStart, drag});
     const background = vi.fn();

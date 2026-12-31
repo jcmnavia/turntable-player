@@ -102,6 +102,13 @@ describe('drawPaperSleeve', () => {
     expect(Math.max(...angles)).toBeGreaterThan(1);
   });
 
+  it('prints the longest performer in the crates whole', () => {
+    const artist = 'Paul Whiteman and His Ambassador Orchestra';
+    const {named} = draw({...sample78, artist});
+    const [line] = named('fillText').filter((call) => call.font.includes('Courier'));
+    expect(textOf(line!)).toBe(artist);
+  });
+
   it('cuts a name too long for the sticker', () => {
     const artist = 'The Extraordinarily Long Winded Travelling Brass and Reed Society of Utrecht';
     const {named} = draw({...sample78, artist});

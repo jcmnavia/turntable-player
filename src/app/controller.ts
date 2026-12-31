@@ -411,7 +411,11 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
       if (wanted && records.some((record) => record.id === wanted)) actions.pick(wanted);
     },
     goTo,
-    setPanel: (panel) => set({panel}),
+    setPanel(panel) {
+      set({panel});
+      // The deck's controls are for a deck in sight: from the crates the view goes over to it.
+      if (panel === 'controls' && get().station === 'crate' && !hand.held) goTo('deck');
+    },
 
     power: () => send({type: 'power'}),
     startStop: () => send({type: 'startStop'}),
@@ -501,7 +505,21 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
   const press = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click';
   const local = (point: Vector3): Vector3 => stage.deck.root.worldToLocal(point.clone());
   const pointer = world.pointer;
-  pointer.onHover = (name) => set({hover: name});
+  /**
+   * What the upper line of the hint line names: the part under the pointer or, when that has
+   * no name of its own, the record whose cover shows in the crate being flipped through.
+   */
+  let pointedAt: string | null = null;
+  const named = (): void => {
+    const showing = crateHands?.showing();
+    const name = pointedAt || (showing ? nameOf(showing) : null);
+    if (name !== get().hover) set({hover: name});
+  };
+  const point = (name: string | null): void => {
+    pointedAt = name;
+    named();
+  };
+  pointer.onHover = point;
 
   // The control strip is under the dust cover: shut, the cover has every click and the keys
   // none, also where a key's own stretch of the strip reaches out past the cover's front.
@@ -585,10 +603,10 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     hoverMove(hit) {
       const playing = hand.playing;
       const band = bandAt(hit.point);
-      if (!playing || band === null) return set({hover: playing ? 'Record' : 'Platter'});
+      if (!playing || band === null) return point(playing ? 'Record' : 'Platter');
       const track = playing.record.sides[playing.side].tracks[band];
       const letter = playing.side === 0 ? 'A' : 'B';
-      set({hover: track ? `${letter}${band + 1} · ${track.title}` : 'Record'});
+      point(track ? `${letter}${band + 1} · ${track.title}` : 'Record');
     },
     click(hit) {
       const band = bandAt(hit.point);
@@ -669,8 +687,6 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     station: () => get().station,
     goTo,
     pick: (recordId) => actions.pick(recordId),
-    // With a jacket in the hand the hint line is silent: the sleeve is named beside it.
-    pointed: (record) => set({hover: record && hint() === null ? nameOf(record) : ''}),
   });
 
   // The jacket in the hand, and the one on the ledge.
@@ -789,13 +805,16 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
   function hint(): Hint | null {
     if (get().phase !== 'entered') return null;
     // Music that does not come is said first, wherever the user is and whatever is in hand.
-    if (spotifyStatus === 'unavailable' || spotifyStatus === 'needsTap') {
-      return SPOTIFY_HINTS[spotifyStatus];
+    if (spotifyStatus === 'unavailable') return SPOTIFY_HINTS.unavailable;
+    // The card wants a tap only for as long as the needle is down waiting for it.
+    if (spotifyStatus === 'needsTap' && deck.needle.where === 'groove') {
+      return SPOTIFY_HINTS.needsTap;
     }
     if (hand.held || hands.busy) return null;
-    // A crate that is open says whose sleeve is showing.
-    const showing = crateHands?.showing();
-    if (showing) return {text: `${nameOf(showing)}. ${press} it to pull it out.`, tone: 'info'};
+    // A cover is showing in a crate: the line above names it (see `named`).
+    if (crateHands?.showing()) {
+      return {text: `${press} the cover to pull the record out.`, tone: 'info'};
+    }
     const playing = hand.playing;
     if (!playing) return {text: 'Flip through the crates and pick a record.', tone: 'info'};
     if (spotifyStatus === 'loading') return SPOTIFY_HINTS.loading;
@@ -863,6 +882,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
 
     // Each view keeps its subject clear of whatever the interface covers just now.
     world.rig.setObstacles(measureClearance());
+    named();
 
     const line = hint();
     if (line?.text !== hintLine?.text || line?.retry !== hintLine?.retry) {

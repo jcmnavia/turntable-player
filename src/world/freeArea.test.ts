@@ -47,6 +47,36 @@ describe('the part of the screen the interface leaves free', () => {
     expect(freeArea(390, 844, [top, actions, chips, card], DECK)).toEqual(rect(0, 68, 390, 552));
   });
 
+  it('keeps to the middle of the screen where that costs the subject little', () => {
+    // A phone on its side: views top left, buttons top right, card bottom left, actions bottom
+    // right. The corner above the card would show the deck a twelfth larger, pushed to the edge.
+    const views = rect(16, 16, 350, 60);
+    const buttons = rect(584, 16, 828, 60);
+    const card = rect(16, 294, 336, 374);
+    const actions = rect(348, 278, 828, 374);
+    const all = [views, buttons, card, actions];
+    expect(freeArea(844, 390, all, DECK)).toEqual(rect(0, 68, 844, 270));
+  });
+
+  it('takes the roomier of two parts that show the subject at much the same size', () => {
+    // The same phone, as the app measures it: the views reach four pixels lower than the
+    // buttons. Beside them the crates would be shown a hair larger, squeezed to the right.
+    const views = rect(12, 12, 344, 64);
+    const buttons = rect(584, 16, 828, 60);
+    const hint = rect(348, 322, 828, 374);
+    const crates = 0.84 / 0.6;
+    expect(freeArea(844, 390, [views, buttons, hint], crates)).toEqual(rect(0, 72, 844, 314));
+  });
+
+  it('goes to the side all the same when the middle would cost the subject too much', () => {
+    // The same phone with a panel down its right side: only the left is free.
+    const views = rect(16, 16, 350, 60);
+    const buttons = rect(584, 16, 828, 60);
+    const card = rect(16, 294, 336, 374);
+    const sheet = rect(348, 68, 828, 374);
+    expect(freeArea(844, 390, [views, buttons, card, sheet], DECK)).toEqual(rect(0, 68, 340, 286));
+  });
+
   it('ignores what lies off the screen or has no size', () => {
     const off = rect(-300, 100, -10, 400);
     const flat = rect(100, 300, 500, 300);

@@ -30,7 +30,8 @@ export const VIEWS: Record<StationId, View> = {
 /** Width and height in metres each station has to keep in frame at its target. */
 const WIDTHS: Record<StationId, number> = {
   overview: 3.5,
-  deck: 0.72,
+  // A little over the deck and its tray: the plinth's near corner reaches past them in the picture.
+  deck: 0.78,
   top: 0.72,
   stylus: 0.34,
   crate: 0.84,

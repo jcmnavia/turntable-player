@@ -1,6 +1,10 @@
 import {SRGBColorSpace, Texture} from 'three/webgpu';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {CoverLoader} from './covers';
+import {canvasTexture} from './canvas';
+import {CoverLoader, coverTexture} from './covers';
+
+// A real canvas is not to be had here: what is drawn on it is what matters.
+vi.mock('./canvas', () => ({canvasTexture: vi.fn(() => new Texture())}));
 
 interface Load {
   url: string;
@@ -50,6 +54,19 @@ function setup(parallel?: number) {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('a cover as a texture', () => {
+  it('is drawn at one fixed size from the middle square of the image, whatever size it says it is', () => {
+    // A JPEG that states a low print resolution: 500 pixels a side, reported as 1500 by 1000.
+    const image = {naturalWidth: 1500, naturalHeight: 1000} as HTMLImageElement;
+    const drawImage = vi.fn();
+    const texture = coverTexture(image);
+    expect(canvasTexture).toHaveBeenCalledExactlyOnceWith(512, 512, expect.any(Function));
+    vi.mocked(canvasTexture).mock.calls[0]![2]({drawImage} as unknown as CanvasRenderingContext2D);
+    expect(drawImage).toHaveBeenCalledExactlyOnceWith(image, 250, 0, 1000, 1000, 0, 0, 512, 512);
+    expect(texture).toBe(vi.mocked(canvasTexture).mock.results[0]!.value);
+  });
 });
 
 describe('CoverLoader', () => {

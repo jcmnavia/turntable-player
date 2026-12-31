@@ -23,7 +23,9 @@ export interface WorldOptions {
  */
 export class World {
   readonly scene = new Scene();
-  readonly camera = new PerspectiveCamera(34, 16 / 9, 0.03, 60);
+  // Nothing comes nearer than a hand's breadth, and a near plane that far out keeps printed
+  // faces a fraction of a millimetre off their backing apart when seen from across the room.
+  readonly camera = new PerspectiveCamera(34, 16 / 9, 0.08, 60);
   readonly rig: CameraRig;
   readonly pointer: Interaction;
   readonly ctx: BuildContext;

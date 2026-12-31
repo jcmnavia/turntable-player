@@ -103,6 +103,36 @@ test('a record can be flipped and put away', async ({page}) => {
   await expect(page.getByRole('button', {name: 'Put away'})).toBeHidden();
 });
 
+test('a tip asked for while the record is being flipped is fitted once it has been', async ({
+  page,
+}) => {
+  await pickRecord(page, 'Kind of Blue');
+  await page.getByRole('button', {name: 'Play side A'}).click();
+  await hands(page);
+  await page.getByRole('button', {name: 'Deck controls'}).click();
+  await page.getByRole('button', {name: 'Flip to side B'}).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('radio', {name: /MicroLine/})
+    .click({force: true});
+  await hands(page);
+  const state = await peek(page);
+  expect(state.onPlatter).toEqual({recordId: 'miles-davis-kind-of-blue', side: 1});
+  expect(state.stylus).toBe('microline');
+});
+
+test('the deck controls bring the deck into sight from the crates', async ({page}) => {
+  const station = () =>
+    page.evaluate(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      () => (window as any).__tt.store.getState().station as string,
+    );
+  await page.getByRole('navigation', {name: 'Views'}).getByRole('button', {name: 'Crates'}).click();
+  expect(await station()).toBe('crate');
+  await page.getByRole('button', {name: 'Deck controls'}).click();
+  expect(await station()).toBe('deck');
+});
+
 test('a link to a record opens with its jacket in hand', async ({page}) => {
   await enter(page, '/?record=fleetwood-mac-rumours');
   await hands(page);

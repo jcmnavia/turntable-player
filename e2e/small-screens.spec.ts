@@ -1,5 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
-import {enter, fakeSpotify, hands, peek, pickRecord} from './app';
+import {enter, fakeSpotify, hands, peek, pickRecord, SPOTIFY_API} from './app';
 
 /** The parts of the deck that take a click or a tap, by view. */
 const DECK_PARTS = ['power', 'start', '33', '45', '78', 'pitch', 'cue', 'arm', 'brush'];
@@ -99,6 +99,30 @@ test('on an upright phone, the taller card of a 78 leaves the deck clear as well
   await view(page, 'Top');
   expect(await inTheWay(page, [...DECK_PARTS, ...TIPS]), 'Top view').toEqual([]);
 });
+
+for (const [name, width, height] of [
+  ['an upright phone', 390, 844],
+  ['a small upright phone', 320, 568],
+  ['a phone on its side', 844, 390],
+] as const) {
+  test(`on ${name}, the lasting hint that Spotify cannot be reached covers no part of the deck`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({width, height});
+    await page.unroute(SPOTIFY_API);
+    await page.route(SPOTIFY_API, (route) => route.abort());
+    await enter(page);
+    await pickRecord(page, 'Kind of Blue');
+    await page.getByRole('button', {name: 'Play side A'}).click();
+    await hands(page);
+    await expect(page.getByRole('button', {name: 'Retry'})).toBeVisible({timeout: 30_000});
+
+    await view(page, 'Deck');
+    expect(await inTheWay(page, [...DECK_PARTS, ...TIPS]), 'Deck view').toEqual([]);
+    await view(page, 'Top');
+    expect(await inTheWay(page, [...DECK_PARTS, ...TIPS]), 'Top view').toEqual([]);
+  });
+}
 
 test('on an upright phone, the tips are clear in the stylus view with the arm at rest', async ({
   page,

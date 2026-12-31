@@ -47,7 +47,6 @@ function setup() {
     station: 'crate' as StationId,
   };
   const picked: string[] = [];
-  const pointed: (string | null)[] = [];
   const wired = new Map<unknown, Handlers>();
   const hands = wireCrates({
     crates,
@@ -59,7 +58,6 @@ function setup() {
     station: () => state.station,
     goTo: (station) => void (state.station = station),
     pick: (id) => void picked.push(id),
-    pointed: (found) => void pointed.push(found?.id ?? null),
   });
   /** What the pointer code hands over when the pointer is on a sleeve or a divider. */
   const on = (slot: Slot): Hit => ({
@@ -83,7 +81,6 @@ function setup() {
     mine,
     state,
     picked,
-    pointed,
     hands,
     on,
     sliding,
@@ -99,11 +96,19 @@ afterEach(() => vi.useRealTimers());
 
 describe('a mouse over a crate', () => {
   it('opens it at the sleeve it is on, and says which record that is', () => {
-    const {crate, mine, on, showing, hands, pointed} = setup();
+    const {crate, mine, on, showing, hands} = setup();
+    expect(hands.showing()).toBeNull();
     crate.hoverMove!(on(mine[4]!));
     expect(showing()).toBe('jazz-3');
     expect(hands.showing()?.id).toBe('jazz-3');
-    expect(pointed.at(-1)).toBe('jazz-3');
+  });
+
+  it('names no record where the crate is open at a place whose sleeve is out', () => {
+    const {crate, mine, on, hands} = setup();
+    crate.hoverMove!(on(mine[4]!));
+    // Pulled out and held up: its neighbours are not what is showing.
+    mine[4]!.empty = true;
+    expect(hands.showing()).toBeNull();
   });
 
   it('opens a genre at its first record from its divider', () => {
@@ -139,6 +144,15 @@ describe('a mouse over a crate', () => {
     crate.click!(on(mine[10]!));
     expect(picked).toEqual([]);
     expect(showing()).toBe('rock-2');
+  });
+
+  it('opens the crate at a clicked sleeve also while that sleeve is still moving', () => {
+    const {crate, riffle, mine, on, showing} = setup();
+    crate.hoverMove!(on(mine[9]!));
+    for (let frame = 0; frame < 4; frame++) riffle.update(1 / 60);
+    expect(riffle.moving(mine[5]!)).toBe(true);
+    crate.click!(on(mine[5]!));
+    expect(showing()).toBe('jazz-4');
   });
 
   it('goes to the crates on a click from another view', () => {
@@ -285,12 +299,24 @@ describe('a finger on a crate', () => {
     expect(showing()).toBe('rock-2');
   });
 
-  it('counts a pen as a finger: it too is on nothing once it lifts', () => {
+  it('lets a crate a finger only slid over, away from the crates view, fall shut', () => {
+    const {crate, mine, on, state, sliding, showing} = setup();
+    state.touch = true;
+    state.station = 'overview';
+    crate.dragStart!(on(mine[4]!));
+    crate.drag!(sliding(-16));
+    crate.hoverEnd!();
+    vi.advanceTimersByTime(1400);
+    expect(showing()).toBeNull();
+  });
+
+  it('treats a pen that only hovers like a mouse: the crate shuts after it has gone', () => {
     const {crate, mine, on, state, showing} = setup();
     state.touch = true;
-    crate.click!(on(mine[4]!));
-    crate.hoverEnd!();
-    vi.advanceTimersByTime(10_000);
+    crate.hoverMove!(on(mine[4]!));
     expect(showing()).toBe('jazz-3');
+    crate.hoverEnd!();
+    vi.advanceTimersByTime(1400);
+    expect(showing()).toBeNull();
   });
 });

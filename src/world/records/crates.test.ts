@@ -134,6 +134,16 @@ describe('flipping through a crate', () => {
     expect(riffle.focused(0)).toBe(mine[8]);
   });
 
+  it('tells the sleeve it is open at from the nearest one, when that sleeve is out', () => {
+    const {riffle, mine} = setup();
+    expect(riffle.opened(0)).toBeNull();
+    riffle.focusOn(mine[4]!);
+    expect(riffle.opened(0)).toBe(mine[4]);
+    mine[4]!.empty = true;
+    expect(riffle.opened(0)).toBeNull();
+    expect(riffle.focused(0)).toBe(mine[5]);
+  });
+
   it('shuts again', () => {
     const {riffle, mine} = setup();
     riffle.focusOn(mine[4]!);

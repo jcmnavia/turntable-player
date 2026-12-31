@@ -6,9 +6,10 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 
 - **Folder and branch:** `/Users/juan/Documents/repos/jcmn.dev/turntable-player`, branch `feat/turntable-player`. `main` holds one empty root commit. There is no remote yet.
 - **Done:** every task. The app runs end to end: crates with 46 records (42 through Spotify, 4 shellac 78s of our own), jackets, the deck with all its parts, tips, brush, three looks, the interface, saved settings.
-- **Proved:** 758 unit and component tests; 34 browser tests (`pnpm e2e`): a Spotify record against the fake player (also unreachable, then Retry), the deck, the 78s with real sound analysis, the crates with a mouse and with a finger, a change of quality that neither holds the deck up nor wipes the picture, and six screen sizes on which no part of the deck may be under the interface. By hand against the real Spotify embed, signed out, muted, in headless Chrome at 60 frames a second on WebGPU. Pictures of seventeen states at seven screen sizes, all looked at.
+- **Proved:** 771 unit and component tests; 40 browser tests (`pnpm e2e`): a Spotify record against the fake player (also unreachable, then Retry), the deck, the 78s with real sound analysis, the crates with a mouse and with a finger, a change of quality that neither holds the deck up nor wipes the picture, and six screen sizes on which no part of the deck may be under the interface. By hand against the real Spotify embed, signed out, muted, in headless Chrome at 60 frames a second on WebGPU. Pictures of seventeen states at seven screen sizes, all looked at.
 - **Desk dry run, first round** (three testers on a frozen build, at desktop, tablet and phone sizes): everything they found is fixed or answered below.
-- **Review:** pass 1 done and fixed (commit `7c7be3c`). Pass 2 (everything since pass 1) found eight things, all fixed (`b067185`). Pass 3 (what pass 2 changed) found ten, most of them in the crates again, so that part was rewritten as one module with one rule (`src/app/crateHands.ts`, 19 tests) instead of being patched a third time; all ten are answered below. Next: pass 4 on what pass 3 changed, the testers' second round (running on a build frozen before pass 2), then the judge.
+- **Review:** pass 1 done and fixed (commit `7c7be3c`). Pass 2 found eight things (`b067185`), pass 3 ten (`2530ab6`), pass 4 ten, most of them once more in how the crates are named and kept open. So that part was made simpler instead of patched again: the record that shows is named in a line of its own, read from the crate and not from the pointer, and a crate stays open by what touched it, not by what kind of pointer it was. All answered below. Pass 5, the last, is still to run, then the judge.
+- **Desk dry run, second round** (three testers on a fresh build): the first round's fixes hold on every screen (all 46 records can be pulled, nothing lies over the deck, Retry, the dust cover, Space, the looks). They found five new things, all fixed and listed below.
 - **After that:** the repository and the PRs, which wait for the user.
 - **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; set `PORT` for another). `pnpm test` runs the unit tests, `pnpm e2e` the browser tests (they start the server themselves), `pnpm check` types and lint.
 - **Pictures:** not in the repository (screenshots stay out of git). The last set is in `/tmp/tt-fix/shots/` (contact sheets in `sheets/`), made by `/tmp/tt-fix/main/gallery.mjs` against the dev server.
@@ -57,6 +58,31 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 - A right click left the pointer stuck pressed on macOS (the menu swallows the release): only the main button presses. A pen was taken for a mouse: it lifts like a finger.
 - The invisible room round a crate showed a hand cursor and took clicks: it has neither now.
 - "The cover is shut", a record's name and Spotify's hint texts were each written more than once: one definition each.
+
+### What review pass 4 found
+
+- With Spotify's warning up, no record was named in the crates; on a touch screen with a jacket in the hand, neither. The name is its own line now (the upper one of the hint line), read from the crate that is open.
+- A crate opened by a pen that only hovered never shut. What keeps a crate open is having been touched, whatever the pointer.
+- Ctrl and a click on a Mac still left the pointer pressed. The press is given up when the menu opens.
+- A click on another sleeve was dropped while that sleeve was moving. Only a passing pointer skips falling sleeves.
+- "Tap play on the Spotify card" stayed up after the needle had been lifted. It shows only while the needle is down.
+- After Retry the keyboard's focus went back to the top of the page. It stays in the hint line.
+- The Retry button reached a little above the hint's slot on a phone. The pill closes round it; tested on three phone sizes with Spotify blocked.
+- Not changed: `Hint.retry` went into a contract file together with other files (pass 3's commit). When the branch is cut into PRs, contract changes get commits of their own.
+
+### What the testers' second round found
+
+| Found | Now |
+| --- | --- |
+| In the Stylus view a tap on a tip fitted the tip next to it; at some angles the 33 key gave 45 | The invisible touch targets stood taller than what is drawn and hid their neighbours from a view at a slant. They lie flat or hug the part now; a test aims at every key and tip from each view's angles. |
+| The cover of Time Out was a black square | The image states a print resolution, so the browser reports it three times its size and the texture made from it was empty. Every cover is drawn through a canvas at one size now. |
+| Front covers in the crates broke into white stripes from across the room | The printed face stood a tenth of a millimetre off its card and the depth buffer could not tell them apart. More distance between them, and a near plane further out. |
+| A tip asked for while a record was being flipped was not fitted | The arm had been sent to a track a moment before and the hands did not know yet. They wait until the deck has heard. |
+| On a phone on its side the deck and the crates sat off to one edge | The camera takes a part of the screen that holds its middle if that costs under a fifth of the size, and the roomier of two parts that show the subject alike. |
+| Each new slide of a finger over a crate started again from the sleeve under it | Fixed by review pass 2 (a press no longer hovers); a browser test slides three times and goes on each time. |
+| Deck controls opened from the crates left the deck out of sight | Opening them from the Crates view goes to the Deck view. |
+| The performer on a 78's sticker was cut | Smaller type for a long name. |
+| Kept: the 78s are fiddly to point at with a mouse (strips of 3 to 7 px); a sleeve held up at 320 px with a card showing is small; at 900 x 600 the crates are smaller with a record playing | The crates are being redone after the user's own feedback (see the next plan). |
 
 ### What the user decided
 

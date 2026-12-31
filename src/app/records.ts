@@ -178,9 +178,18 @@ export class Records {
     await this.autoplay();
   }
 
+  /** Resolves once the deck has taken up everything sent to it so far. */
+  private heard(): Promise<void> {
+    const {deck, tweens} = this.host;
+    const sent = deck.time;
+    return tweens.until(() => deck.time > sent, 1);
+  }
+
   /** Brings the arm home and waits for it. */
   async armHome(): Promise<void> {
     const {host} = this;
+    // The needle may have been sent to a track a moment ago: the deck has to hear of that first.
+    await this.heard();
     if (!host.deck.arm.onRest) {
       host.send({type: 'armReturn'});
       await host.tweens.until(() => host.deck.arm.onRest, 6);

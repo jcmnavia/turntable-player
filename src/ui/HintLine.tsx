@@ -19,7 +19,7 @@ export function HintLine() {
 
   // The region stays in the page while empty, or screen readers would miss what appears in it.
   return (
-    <div className="tt-hintline" aria-live="polite">
+    <div className="tt-hintline" aria-live="polite" tabIndex={-1}>
       {/* The part under the pointer, named above, so that a standing hint does not hide it. */}
       {hover && hover !== said && <p className="tt-glass tt-hint">{hover}</p>}
       {said && (
@@ -27,7 +27,15 @@ export function HintLine() {
           {warn && <span className="tt-dot" aria-hidden="true" />}
           {said}
           {!refusal && hint?.retry && (
-            <button type="button" className="tt-button tt-primary" onClick={retry}>
+            <button
+              type="button"
+              className="tt-button tt-primary"
+              onClick={(event) => {
+                // The button goes away with this hint: the focus stays here, in the line.
+                event.currentTarget.closest<HTMLElement>('.tt-hintline')?.focus();
+                retry();
+              }}
+            >
               Retry
             </button>
           )}

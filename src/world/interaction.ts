@@ -97,6 +97,7 @@ export class Interaction {
     canvas.addEventListener('pointerup', this.up);
     canvas.addEventListener('pointercancel', this.up);
     canvas.addEventListener('pointerleave', this.leave);
+    canvas.addEventListener('contextmenu', this.menu);
     canvas.addEventListener('wheel', this.wheel, {passive: false});
   }
 
@@ -134,6 +135,7 @@ export class Interaction {
     canvas.removeEventListener('pointerup', this.up);
     canvas.removeEventListener('pointercancel', this.up);
     canvas.removeEventListener('pointerleave', this.leave);
+    canvas.removeEventListener('contextmenu', this.menu);
     canvas.removeEventListener('wheel', this.wheel);
     this.setHover(null);
   }
@@ -287,6 +289,15 @@ export class Interaction {
       entry.handlers.click(this.hitOn(entry) ?? hit);
     }
     this.dirty = true;
+  };
+
+  /** A menu opens over the press (a right click, or Ctrl and a click) and keeps its release. */
+  private readonly menu = (): void => {
+    const pressed = this.pressed;
+    this.pressed = null;
+    this.pinch.clear();
+    this.pinchSpan = 0;
+    if (pressed?.dragging && pressed.entry?.handlers.drag) pressed.entry.handlers.dragEnd?.();
   };
 
   private readonly leave = (): void => {

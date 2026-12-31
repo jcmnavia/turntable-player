@@ -62,8 +62,9 @@ describe('the camera keeps its subject clear of the interface', () => {
     expect(subject.bottom).toBeLessThanOrEqual(552.5);
   });
 
-  it('on a wide screen, stands beside a card in the corner', () => {
-    const {onScreen, box} = at('deck', 1280, 720, [rect(16, 552, 336, 704)]);
+  it('on a wide screen, stands beside a tall card in the corner', () => {
+    // Above a card this tall the deck would be far smaller than beside it.
+    const {onScreen, box} = at('deck', 1280, 720, [rect(16, 400, 336, 704)]);
     expect(onScreen(0, 0).x).toBeCloseTo((344 + 1280) / 2, 0);
     expect(onScreen(0, 0).y).toBeCloseTo(360, 0);
     const subject = box();
@@ -91,7 +92,7 @@ describe('the camera keeps its subject clear of the interface', () => {
   });
 
   it('keeps the subject in the same place when zoomed in', () => {
-    const {rig, onScreen, camera} = at('deck', 1280, 720, [rect(16, 552, 336, 704)]);
+    const {rig, onScreen, camera} = at('deck', 1280, 720, [rect(16, 400, 336, 704)]);
     const before = camera.position.clone();
     rig.zoomBy(0.7);
     // The flight there is damped: give it time to arrive.

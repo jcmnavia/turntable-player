@@ -70,7 +70,10 @@ test('with a mouse, the sleeve under the pointer shows, is named, and is the one
     await page.mouse.move(edge.x, edge.y, {steps: 8});
     await expect.poll(async () => (await showing(page))[0]).toBe(id);
   }
-  await expect(page.getByText(/Pink Floyd · The Dark Side of the Moon\. Click it/)).toBeVisible();
+  await expect(
+    page.getByText('Pink Floyd · The Dark Side of the Moon', {exact: true}),
+  ).toBeVisible();
+  await expect(page.getByText('Click the cover to pull the record out.')).toBeVisible();
 
   // Down onto the cover that shows: it stays, and a click pulls that record and no other.
   const cover = await onSleeve(page, 'pink-floyd-the-dark-side-of-the-moon', 0.8);
@@ -141,7 +144,8 @@ test.describe('with a finger', () => {
     await page.waitForTimeout(600);
     // The first tap only opened it: nothing is in the hand, and the hint says what a tap does.
     expect((await peek(page)).inHand).toBeNull();
-    await expect(page.getByText(/Fleetwood Mac · Rumours\. Tap it to pull it out/)).toBeVisible();
+    await expect(page.getByText('Fleetwood Mac · Rumours', {exact: true})).toBeVisible();
+    await expect(page.getByText('Tap the cover to pull the record out.')).toBeVisible();
 
     // The crate stays open with the finger away.
     await page.waitForTimeout(1800);
@@ -151,5 +155,46 @@ test.describe('with a finger', () => {
     await page.touchscreen.tap(cover.x, cover.y);
     await hands(page);
     expect((await peek(page)).inHand).toBe(id);
+  });
+
+  test('each slide of a finger carries on from where the last one left the crate', async ({
+    page,
+  }) => {
+    const touch = await page.context().newCDPSession(page);
+    /** One finger down at a sleeve, 48 px up the screen in small moves, and off. */
+    const slideUp = async (from: Point): Promise<void> => {
+      const at = (y: number) => [{x: Math.round(from.x), y: Math.round(y)}];
+      await touch.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: at(from.y)});
+      for (let moved = 8; moved <= 48; moved += 8) {
+        await touch.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: at(from.y - moved),
+        });
+        await page.waitForTimeout(30);
+      }
+      await touch.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+      await page.waitForTimeout(400);
+    };
+    /** How far into its crate the record that shows stands, counting records only. */
+    const place = (): Promise<number> =>
+      page.evaluate(() => {
+        /* eslint-disable @typescript-eslint/no-explicit-any */
+        const {stage} = (window as any).__tt;
+        const shown = stage.riffle.focused(0);
+        const records = stage.crates.slots.filter((s: any) => s.crate === 0 && s.recordId);
+        /* eslint-enable @typescript-eslint/no-explicit-any */
+        return records.indexOf(shown);
+      });
+
+    const start = await onSleeve(page, 'miles-davis-kind-of-blue', 0.5);
+    await slideUp(start);
+    const first = await place();
+    expect(first).toBeGreaterThanOrEqual(2);
+    // The same slide again, from the same spot: further into the crate, not back to the start.
+    await slideUp(start);
+    const second = await place();
+    expect(second).toBeGreaterThanOrEqual(first + 2);
+    await slideUp(start);
+    expect(await place()).toBeGreaterThanOrEqual(second + 2);
   });
 });

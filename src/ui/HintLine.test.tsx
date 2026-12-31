@@ -70,6 +70,9 @@ describe('hint line', () => {
     render(<HintLine />);
     await userEvent.click(screen.getByRole('button', {name: 'Retry'}));
     expect(actions.retrySpotify).toHaveBeenCalledOnce();
+    // The button goes with the hint: the focus stays in the line, not back at the top of the page.
+    act(() => useApp.setState({hint: {text: 'Connecting to Spotify…', tone: 'info'}}));
+    expect(screen.getByText('Connecting to Spotify…').parentElement).toHaveFocus();
 
     act(() => useApp.setState({refusal: 'noPower'}));
     expect(screen.queryByRole('button', {name: 'Retry'})).not.toBeInTheDocument();

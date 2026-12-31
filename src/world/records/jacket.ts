@@ -29,6 +29,11 @@ export const JACKET_SIZE = {lp12: 0.315, shellac10: 0.262} as const;
 const JACKET_THICKNESS = {lp12: 0.0036, shellac10: 0.0034} as const;
 /** Radius of the window in a 78's sleeve, through which the label shows. */
 const WINDOW = 0.042;
+/**
+ * How far a printed face stands off the card behind it. Less, and from across the room the
+ * two fight for the same pixels and the card shows through in stripes.
+ */
+const PRINT_GAP = 0.0005;
 
 export interface JacketModel {
   record: CatalogRecord;
@@ -91,7 +96,7 @@ export function buildJacket(ctx: BuildContext, record: CatalogRecord): JacketMod
     isLp ? drawFrontCover(c, 512, art(record, 0)) : drawPaperSleeve(c, 512, art(record, 0)),
   );
   const front = ctx.part(face, isLp ? 'card' : 'kraft', {map: frontArt});
-  front.position.z = thickness / 2 + 0.00012;
+  front.position.z = thickness / 2 + PRINT_GAP;
   front.castShadow = false;
   root.add(front);
 
@@ -101,14 +106,14 @@ export function buildJacket(ctx: BuildContext, record: CatalogRecord): JacketMod
     root.add(body);
     back = ctx.part(face, 'paper');
     back.rotation.y = Math.PI;
-    back.position.z = -thickness / 2 - 0.00012;
+    back.position.z = -thickness / 2 - PRINT_GAP;
     back.castShadow = false;
     root.add(back);
   } else {
     // Paper: the same printed face on the back, and the label showing through the window.
     back = ctx.part(face, 'kraft', {map: frontArt});
     back.rotation.y = Math.PI;
-    back.position.z = -thickness / 2 - 0.00012;
+    back.position.z = -thickness / 2 - PRINT_GAP;
     root.add(back);
     const standIn = ctx.part(disc(WINDOW + 0.004, thickness * 0.5, 0.0001, 40), 'paper', {
       color: record.cover.palette[0],
