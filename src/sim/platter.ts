@@ -48,7 +48,6 @@ function nextOmega(omega: number, drive: PlatterDrive, h: number): number {
  * within 2 %.
  */
 export function stepPlatter(platter: PlatterState, drive: PlatterDrive, dt: number): void {
-  if (dt <= 0) return;
   const steps = Math.ceil(dt / MAX_STEP);
   const h = dt / steps;
   for (let i = 0; i < steps; i++) {
