@@ -42,7 +42,7 @@ import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {ssao} from 'three/addons/tsl/display/SSAONode.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import type {Quality} from '../../state/types';
-import {LAYOUT, type MaterialOptions, type MaterialSlot} from '../types';
+import {LAYOUT, type LookId, type MaterialOptions, type MaterialSlot} from '../types';
 import type {FullLook, LookHost, LookRuntime, Practical} from './types';
 
 interface Spec {
@@ -121,6 +121,65 @@ const SPECS: Record<MaterialSlot, Spec> = {
 /** Brightness of a fully lit glow surface, in emissive units (above 1 so that it blooms). */
 const GLOW_GAIN = 5;
 
+/**
+ * What sets apart two looks that share these materials: the light around them and how the
+ * picture is finished.
+ */
+export interface Mood {
+  id: LookId;
+  background: string;
+  exposure: number;
+  /** How much the room around lights and reflects in the surfaces. */
+  environment: number;
+  sky: {above: string; below: string; intensity: number};
+  sun: {color: string; intensity: number};
+  lamp: {color: string; gain: number; reach: number; shadow?: {mapSize: number; bias: number}};
+  /** Multiplies the gain of the deck's own lights. */
+  deckLights: number;
+  /** Multiplies the brightness of glow surfaces. */
+  glow: number;
+  bloom: {strength: number; radius: number; threshold: number};
+  /** Brightness left at the picture's corners, 1 for no vignette. */
+  vignette: number;
+}
+
+const STUDIO: Mood = {
+  id: 'studio',
+  background: '#17151d',
+  exposure: 1.05,
+  environment: 0.42,
+  sky: {above: '#cfe0ff', below: '#6e5140', intensity: 0.5},
+  sun: {color: '#ffe1c2', intensity: 2.7},
+  lamp: {color: '#ffb56b', gain: 1.5, reach: 3.2},
+  deckLights: 1,
+  glow: 1,
+  bloom: {strength: 0.22, radius: 0.55, threshold: 0.9},
+  vignette: 0.74,
+};
+
+/** The lights the models carry: each hangs from the anchor of the same name. */
+const DECK_LIGHTS: Record<
+  Exclude<Practical, 'lamp'>,
+  {anchor: string; color: string; gain: number; reach: number}
+> = {
+  strobe: {anchor: 'anchor:strobe', color: '#ff4a2a', gain: 0.006, reach: 0.12},
+  target: {anchor: 'anchor:target', color: '#fff1d6', gain: 0.03, reach: 0.2},
+  meters: {anchor: 'anchor:meters', color: '#ffb347', gain: 0.03, reach: 0.4},
+};
+
+/** Where the lamp's light comes from: just off the bulb, so that the shade does not swallow it. */
+export const LAMP_AT = [LAYOUT.lamp.x - 0.12, 0.44, LAYOUT.lamp.z + 0.1] as const;
+
+/** Makes the map's alpha cut a printed surface out of the one it lies on. */
+export function cutOut(material: Material): void {
+  material.transparent = true;
+  material.alphaTest = 0.25;
+  material.depthWrite = false;
+  material.polygonOffset = true;
+  material.polygonOffsetFactor = -2;
+  material.polygonOffsetUnits = -2;
+}
+
 function base(slot: MaterialSlot, options: MaterialOptions): MeshPhysicalNodeMaterial {
   const spec = SPECS[slot];
   const material = new MeshPhysicalNodeMaterial({
@@ -144,14 +203,7 @@ function base(slot: MaterialSlot, options: MaterialOptions): MeshPhysicalNodeMat
   }
   if (options.map) material.map = options.map;
   if (options.doubleSided) material.side = DoubleSide;
-  if (options.cutout) {
-    material.transparent = true;
-    material.alphaTest = 0.25;
-    material.depthWrite = false;
-    material.polygonOffset = true;
-    material.polygonOffsetFactor = -2;
-    material.polygonOffsetUnits = -2;
-  }
+  if (options.cutout) cutOut(material);
   if (spec.opacity !== undefined) {
     material.transparent = true;
     material.opacity = spec.opacity;
@@ -252,7 +304,8 @@ function detail(
   }
 }
 
-function cacheKey(slot: MaterialSlot, options: MaterialOptions): string {
+/** Meshes that ask for the same thing share one material. */
+export function cacheKey(slot: MaterialSlot, options: MaterialOptions): string {
   return [
     slot,
     options.color ?? '',
@@ -264,11 +317,16 @@ function cacheKey(slot: MaterialSlot, options: MaterialOptions): string {
 }
 
 export function createStudioLook(): FullLook {
+  return createPhysicalLook(STUDIO);
+}
+
+/** Physically based materials, one look per mood. */
+export function createPhysicalLook(mood: Mood): FullLook {
   const materials = new Map<string, Material>();
   const hovers = new WeakMap<Material, Material>();
 
   return {
-    id: 'studio',
+    id: mood.id,
 
     material(slot, options = {}) {
       const key = cacheKey(slot, options);
@@ -291,7 +349,8 @@ export function createStudioLook(): FullLook {
     },
 
     setGlowLevel(material, level) {
-      (material as MeshStandardNodeMaterial).emissiveIntensity = Math.max(0, level) * GLOW_GAIN;
+      const lit = material as MeshStandardNodeMaterial;
+      lit.emissiveIntensity = Math.max(0, level) * GLOW_GAIN * mood.glow;
     },
 
     hover(material) {
@@ -309,31 +368,14 @@ export function createStudioLook(): FullLook {
     },
 
     install(host) {
-      return installStudio(host);
+      return installRoom(host, mood);
     },
   };
 }
 
-function installStudio({renderer, scene, camera}: LookHost): LookRuntime {
-  renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-
-  scene.background = new Color('#17151d');
-
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, 0.04);
-  scene.environment = environment.texture;
-  scene.environmentIntensity = 0.42;
-  pmrem.dispose();
-
-  const sky = new HemisphereLight('#cfe0ff', '#6e5140', 0.5);
-  scene.add(sky);
-
-  // The sun through the window on the left.
-  const sun = new DirectionalLight('#ffe1c2', 2.7);
+/** The light through the window on the left, with its shadows. */
+export function sunlight(color: string, intensity: number): DirectionalLight {
+  const sun = new DirectionalLight(color, intensity);
   sun.position.set(-2.6, 2.9, 2.6);
   sun.target.position.set(-0.1, 0, 0);
   sun.castShadow = true;
@@ -347,32 +389,54 @@ function installStudio({renderer, scene, camera}: LookHost): LookRuntime {
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.012;
   sun.shadow.radius = 3;
+  return sun;
+}
+
+/** Darkens the picture towards its corners, down to `edge` of its brightness. */
+export function vignette(edge: number) {
+  const centre = screenUV.sub(0.5).length();
+  return mix(float(edge), float(1), smoothstep(0.86, 0.34, centre));
+}
+
+function installRoom({renderer, scene, camera}: LookHost, mood: Mood): LookRuntime {
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = mood.exposure;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+
+  scene.background = new Color(mood.background);
+
+  const pmrem = new PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const environment = pmrem.fromScene(room, 0.04);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = mood.environment;
+  pmrem.dispose();
+  room.dispose();
+
+  const sky = new HemisphereLight(mood.sky.above, mood.sky.below, mood.sky.intensity);
+  scene.add(sky);
+
+  const sun = sunlight(mood.sun.color, mood.sun.intensity);
   scene.add(sun, sun.target);
 
-  const lamp = new PointLight('#ffb56b', 0, 3.2, 2);
-  lamp.position.set(LAYOUT.lamp.x - 0.12, 0.44, LAYOUT.lamp.z + 0.1);
+  const lamp = new PointLight(mood.lamp.color, 0, mood.lamp.reach, 2);
+  lamp.position.set(...LAMP_AT);
+  if (mood.lamp.shadow) {
+    lamp.castShadow = true;
+    lamp.shadow.mapSize.setScalar(mood.lamp.shadow.mapSize);
+    lamp.shadow.bias = mood.lamp.shadow.bias;
+  }
   scene.add(lamp);
 
   const practicals = new Map<Practical, PointLight>();
-  const anchors: Record<Practical, string> = {
-    lamp: 'anchor:lamp',
-    strobe: 'anchor:strobe',
-    target: 'anchor:target',
-    meters: 'anchor:meters',
-  };
-  const tints: Record<Practical, {color: string; gain: number; reach: number}> = {
-    lamp: {color: '#ffb56b', gain: 1.5, reach: 3.2},
-    strobe: {color: '#ff4a2a', gain: 0.006, reach: 0.12},
-    target: {color: '#fff1d6', gain: 0.03, reach: 0.2},
-    meters: {color: '#ffb347', gain: 0.03, reach: 0.4},
-  };
 
   const pipeline = new RenderPipeline(renderer);
   const scenePass = pass(scene, camera, {samples: 4});
   const sceneColor = scenePass.getTextureNode('output');
-  const glare = bloom(sceneColor, 0.22, 0.55, 0.9);
-  const centre = screenUV.sub(0.5).length();
-  const vignette = mix(float(0.74), float(1), smoothstep(0.86, 0.34, centre));
+  const {strength, radius, threshold} = mood.bloom;
+  const glare = bloom(sceneColor, strength, radius, threshold);
+  const corners = vignette(mood.vignette);
 
   // Ambient occlusion: a cheap pass of normals and depth feeds the scene's ambient light, so
   // small parts sit on their surfaces instead of floating.
@@ -390,7 +454,7 @@ function installStudio({renderer, scene, camera}: LookHost): LookRuntime {
     scenePass.contextNode = quality === 'high' ? shade : null;
     scenePass.needsUpdate = true;
     const lit = quality === 'low' ? sceneColor : sceneColor.add(glare);
-    pipeline.outputNode = lit.mul(vignette);
+    pipeline.outputNode = lit.mul(corners);
     pipeline.needsUpdate = true;
   };
   compose();
@@ -403,6 +467,7 @@ function installStudio({renderer, scene, camera}: LookHost): LookRuntime {
     setQuality(next) {
       quality = next;
       sun.castShadow = next !== 'low';
+      lamp.castShadow = mood.lamp.shadow !== undefined && next !== 'low';
       const size = next === 'high' ? 2048 : 1024;
       if (sun.shadow.mapSize.x !== size) {
         sun.shadow.mapSize.set(size, size);
@@ -414,18 +479,19 @@ function installStudio({renderer, scene, camera}: LookHost): LookRuntime {
 
     setPractical(name, level) {
       if (name === 'lamp') {
-        lamp.intensity = level * tints.lamp.gain;
+        lamp.intensity = level * mood.lamp.gain;
         return;
       }
+      const spec = DECK_LIGHTS[name];
       let light = practicals.get(name);
       if (!light) {
-        const anchor: Object3D | undefined = scene.getObjectByName(anchors[name]);
+        const anchor: Object3D | undefined = scene.getObjectByName(spec.anchor);
         if (!anchor) return;
-        light = new PointLight(tints[name].color, 0, tints[name].reach, 2);
+        light = new PointLight(spec.color, 0, spec.reach, 2);
         anchor.add(light);
         practicals.set(name, light);
       }
-      light.intensity = level * tints[name].gain;
+      light.intensity = level * spec.gain * mood.deckLights;
     },
 
     setFocus() {},
@@ -433,9 +499,18 @@ function installStudio({renderer, scene, camera}: LookHost): LookRuntime {
     dispose() {
       scene.remove(sky, sun, sun.target, lamp);
       for (const light of practicals.values()) light.removeFromParent();
+      // Frees the shadow maps, and below them the pictures each pass keeps on the GPU.
+      sun.dispose();
+      lamp.dispose();
       environment.dispose();
       scene.environment = null;
+      scene.environmentIntensity = 1;
+      scene.background = null;
       pipeline.dispose();
+      scenePass.dispose();
+      prePass.dispose();
+      glare.dispose();
+      occlusion.dispose();
     },
   };
 }

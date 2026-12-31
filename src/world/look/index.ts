@@ -1,9 +1,11 @@
 import type {LookId} from '../types';
+import {createNightLook} from './night';
 import {createStudioLook} from './studio';
 import type {FullLook} from './types';
 
 const makers: Partial<Record<LookId, () => FullLook>> = {
   studio: createStudioLook,
+  night: createNightLook,
 };
 
 /** Looks are created once and keep their materials. An unknown or unbuilt id gives Studio. */
