@@ -1,0 +1,87 @@
+import {act, render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {StrictMode} from 'react';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+import {useApp} from '../state/store';
+import {App} from './App';
+import {setState} from './testState';
+
+/** The room with a `setPanel` that really opens and closes, as the controller's does. */
+function renderRoom() {
+  const actions = setState({phase: 'entered'});
+  actions.setPanel.mockImplementation((panel) => useApp.setState({panel}));
+  render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+  return actions;
+}
+
+const button = (name: string) => screen.getByRole('button', {name});
+const dialog = () => screen.getByRole('dialog');
+
+const PANELS = ['Records', 'Deck controls', 'Settings', 'Help'];
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('panels', () => {
+  it.each(PANELS)('%s is a dialog named by its heading, with focus inside', async (name) => {
+    renderRoom();
+    await userEvent.click(button(name));
+    expect(dialog()).toHaveAccessibleName(name);
+    expect(screen.getByRole('heading', {name, level: 2})).toBeInTheDocument();
+    expect(dialog()).toContainElement(document.activeElement as HTMLElement);
+  });
+
+  it.each(PANELS)('%s closes on Close and gives the focus back', async (name) => {
+    renderRoom();
+    await userEvent.click(button(name));
+    await userEvent.click(button('Close'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(button(name)).toHaveFocus();
+  });
+
+  it.each(PANELS)('%s closes on Escape and gives the focus back', async (name) => {
+    const actions = renderRoom();
+    await userEvent.click(button(name));
+    await userEvent.keyboard('{Escape}');
+    expect(actions.setPanel).toHaveBeenCalledTimes(2);
+    expect(actions.setPanel).toHaveBeenLastCalledWith('none');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(button(name)).toHaveFocus();
+  });
+
+  it('returns to the button of the panel that replaced another', async () => {
+    renderRoom();
+    await userEvent.click(button('Records'));
+    await userEvent.click(button('Help'));
+    expect(dialog()).toContainElement(document.activeElement as HTMLElement);
+    await userEvent.keyboard('{Escape}');
+    expect(button('Help')).toHaveFocus();
+  });
+
+  it('leaves the focus alone when closed while it is elsewhere', async () => {
+    renderRoom();
+    await userEvent.click(button('Settings'));
+    expect(dialog()).toContainElement(document.activeElement as HTMLElement);
+    button('Room').focus();
+    act(() => useApp.setState({panel: 'none'}));
+    expect(button('Room')).toHaveFocus();
+  });
+
+  it('starts the library in its search field', async () => {
+    renderRoom();
+    await userEvent.click(button('Records'));
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+  });
+
+  it('does not raise a touch keyboard by focusing the search field', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({matches: query === '(pointer: coarse)'}));
+    renderRoom();
+    await userEvent.click(button('Records'));
+    expect(dialog()).toHaveFocus();
+  });
+});
