@@ -1,0 +1,649 @@
+{
+  "albums": [
+    {
+      "artist": "Radiohead",
+      "title": "OK Computer",
+      "year": 1997,
+      "albumId": "6dVIqQ8qmQ5GBnJ9shOYGE",
+      "albumName": "OK Computer",
+      "releaseGroup": "b1392450-e666-3926-a536-22c65f834433",
+      "tracks": [
+        {
+          "uri": "spotify:track:7c378mlmubSu7NGkLFa4sN",
+          "title": "Airbag",
+          "durationMs": 287880
+        },
+        {
+          "uri": "spotify:track:6LgJvl0Xdtc73RJ1mmpotq",
+          "title": "Paranoid Android",
+          "durationMs": 387213
+        },
+        {
+          "uri": "spotify:track:2CVV8PtUYYsux8XOzWkCP0",
+          "title": "Subterranean Homesick Alien",
+          "durationMs": 267693
+        },
+        {
+          "uri": "spotify:track:0z1o5L7HJx562xZSATcIpY",
+          "title": "Exit Music (For A Film)",
+          "durationMs": 267186
+        },
+        {
+          "uri": "spotify:track:2fuYa3Lx06QQJAm0MjztKr",
+          "title": "Let Down",
+          "durationMs": 299560
+        },
+        {
+          "uri": "spotify:track:63OQupATfueTdZMWTxW03A",
+          "title": "Karma Police",
+          "durationMs": 264066
+        },
+        {
+          "uri": "spotify:track:6wnmRxEbwUK7WLyUtiRuT7",
+          "title": "Fitter Happier",
+          "durationMs": 117333
+        },
+        {
+          "uri": "spotify:track:0gTRROuntlrPQ64W3J2Etv",
+          "title": "Electioneering",
+          "durationMs": 230626
+        },
+        {
+          "uri": "spotify:track:2PDQReEXBViVwkrbQ34vd7",
+          "title": "Climbing Up the Walls",
+          "durationMs": 285200
+        },
+        {
+          "uri": "spotify:track:10nyNJ6zNy2YVYLrcwLccB",
+          "title": "No Surprises",
+          "durationMs": 229120
+        },
+        {
+          "uri": "spotify:track:14xj58ZexBaEaHARb11Cqs",
+          "title": "Lucky",
+          "durationMs": 258813
+        },
+        {
+          "uri": "spotify:track:1UuaWKypSkIHxFZD03zw4m",
+          "title": "The Tourist",
+          "durationMs": 326533
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "The Strokes",
+      "title": "Is This It",
+      "year": 2001,
+      "albumId": "2yNaksHgeMQM9Quse463b5",
+      "albumName": "Is This It",
+      "releaseGroup": "efea26d1-a016-30f6-b8e2-bc8c02336b0a",
+      "tracks": [
+        {
+          "uri": "spotify:track:2pAD0PKMUMtxlMvz33tYzB",
+          "title": "Is This It",
+          "durationMs": 151333
+        },
+        {
+          "uri": "spotify:track:1EsgUWQsxGBwnu3NATDjiU",
+          "title": "The Modern Age",
+          "durationMs": 208306
+        },
+        {
+          "uri": "spotify:track:7G8hUONVhvJnkD3Ak8mNF1",
+          "title": "Soma",
+          "durationMs": 153933
+        },
+        {
+          "uri": "spotify:track:4KC2Z9dL4jL61Ys35N6srg",
+          "title": "Barely Legal",
+          "durationMs": 234733
+        },
+        {
+          "uri": "spotify:track:56NkIxSZZiMpFP5ZNSxtnT",
+          "title": "Someday",
+          "durationMs": 183573
+        },
+        {
+          "uri": "spotify:track:4pXyK9GW7fuT645U0DLYYF",
+          "title": "Alone, Together",
+          "durationMs": 188800
+        },
+        {
+          "uri": "spotify:track:7kzKAuUzOITUauHAhoMoxA",
+          "title": "Last Nite",
+          "durationMs": 193506
+        },
+        {
+          "uri": "spotify:track:2LMloFiV7DHpBhITOaBSam",
+          "title": "Hard To Explain",
+          "durationMs": 224426
+        },
+        {
+          "uri": "spotify:track:7xuu4ByQkm8qhnwJQk994r",
+          "title": "New York City Cops",
+          "durationMs": 210746
+        },
+        {
+          "uri": "spotify:track:37cb7mzkQKksGm0noGDXeh",
+          "title": "Trying Your Luck",
+          "durationMs": 202960
+        },
+        {
+          "uri": "spotify:track:0J2OnBNKwt0KICDyDFPUvl",
+          "title": "Take It Or Leave It",
+          "durationMs": 196133
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Arctic Monkeys",
+      "title": "AM",
+      "year": 2013,
+      "albumId": "78bpIziExqiI9qztvNFlQu",
+      "albumName": "AM",
+      "releaseGroup": "a348ba2f-f8b3-4686-b928-e63d8d94d543",
+      "tracks": [
+        {
+          "uri": "spotify:track:5FVd6KXrgO9B3JPmC8OPst",
+          "title": "Do I Wanna Know?",
+          "durationMs": 272394
+        },
+        {
+          "uri": "spotify:track:2AT8iROs4FQueDv2c8q2KE",
+          "title": "R U Mine?",
+          "durationMs": 201726
+        },
+        {
+          "uri": "spotify:track:6wNUBZNWFxdUGof6vkaykE",
+          "title": "One For The Road",
+          "durationMs": 206051
+        },
+        {
+          "uri": "spotify:track:7nzsY8vlnKdvGOEE0rjAXZ",
+          "title": "Arabella",
+          "durationMs": 207356
+        },
+        {
+          "uri": "spotify:track:1j9rezdE3YeC7yktZXC1em",
+          "title": "I Want It All",
+          "durationMs": 185406
+        },
+        {
+          "uri": "spotify:track:5TTGoX70AFrTvuEtqHK37S",
+          "title": "No. 1 Party Anthem",
+          "durationMs": 243131
+        },
+        {
+          "uri": "spotify:track:75n7mraeMycQOl2sDGYaTe",
+          "title": "Mad Sounds",
+          "durationMs": 215011
+        },
+        {
+          "uri": "spotify:track:4atMrAadB7dS8xn9vfk9PQ",
+          "title": "Fireside",
+          "durationMs": 181049
+        },
+        {
+          "uri": "spotify:track:086myS9r57YsLbJpU0TgK9",
+          "title": "Why'd You Only Call Me When You're High?",
+          "durationMs": 161123
+        },
+        {
+          "uri": "spotify:track:0NdTUS4UiNYCNn5FgVqKQY",
+          "title": "Snap Out Of It",
+          "durationMs": 193030
+        },
+        {
+          "uri": "spotify:track:2LGdO5MtFdyphi2EihANZG",
+          "title": "Knee Socks",
+          "durationMs": 257563
+        },
+        {
+          "uri": "spotify:track:5XeFesFbtLpXzIVDNQP22n",
+          "title": "I Wanna Be Yours",
+          "durationMs": 183956
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Arcade Fire",
+      "title": "Funeral",
+      "year": 2004,
+      "albumId": "6ZB8qaR9JNuS0Q0bG1nbcH",
+      "albumName": "Funeral",
+      "releaseGroup": "05affa96-5959-32da-8d75-1c9eb985ca59",
+      "tracks": [
+        {
+          "uri": "spotify:track:0WZZJ0mDKIkLfL0710ssZt",
+          "title": "Neighborhood #1 (Tunnels)",
+          "durationMs": 288333
+        },
+        {
+          "uri": "spotify:track:61ARSKFMwoVnIwXAVnfNNh",
+          "title": "Neighborhood #2 (Laika)",
+          "durationMs": 212000
+        },
+        {
+          "uri": "spotify:track:7D5mjGj6O2cHHCoBF8O7qV",
+          "title": "Une Annee Sans Lumiere",
+          "durationMs": 220960
+        },
+        {
+          "uri": "spotify:track:1kAZE1Wtwg8sd7lCyLUweb",
+          "title": "Neighborhood #3 (Power Out)",
+          "durationMs": 312906
+        },
+        {
+          "uri": "spotify:track:6oMBDrzwGG1BzCoZyPyGuG",
+          "title": "Neighborhood #4 (7 Kettles)",
+          "durationMs": 289733
+        },
+        {
+          "uri": "spotify:track:3kusLGvgYkZldKfoDoJklR",
+          "title": "Crown of Love",
+          "durationMs": 282333
+        },
+        {
+          "uri": "spotify:track:6Hmj7SrLRbreLVfVS7mV1S",
+          "title": "Wake Up",
+          "durationMs": 335333
+        },
+        {
+          "uri": "spotify:track:3Gkl2fJztF2B3fnUheejAA",
+          "title": "Haiti",
+          "durationMs": 247306
+        },
+        {
+          "uri": "spotify:track:0xOeB16JDbBJBJKSdHbElT",
+          "title": "Rebellion (Lies)",
+          "durationMs": 310893
+        },
+        {
+          "uri": "spotify:track:0O8Ymlu03OqEX5XU5p8Rw3",
+          "title": "In the Backseat",
+          "durationMs": 380213
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "The xx",
+      "title": "xx",
+      "year": 2009,
+      "albumId": "2av2ZSHlvD7rvLSsMvtYCG",
+      "albumName": "xx",
+      "releaseGroup": "23355caf-a543-4b5f-80fe-449101868fc1",
+      "tracks": [
+        {
+          "uri": "spotify:track:2usrT8QIbIk9y0NEtQwS4j",
+          "title": "Intro",
+          "durationMs": 127920
+        },
+        {
+          "uri": "spotify:track:0Cr3j6qhDItBeFbAzdXtN2",
+          "title": "VCR",
+          "durationMs": 177093
+        },
+        {
+          "uri": "spotify:track:5UBBJnFxsfjFxfrtvErQoH",
+          "title": "Crystalised",
+          "durationMs": 201946
+        },
+        {
+          "uri": "spotify:track:0Rqwa6i410IwhTiugt6vXi",
+          "title": "Islands",
+          "durationMs": 160720
+        },
+        {
+          "uri": "spotify:track:7ygrTWuppClAgsCa8QD5go",
+          "title": "Heart Skipped A Beat",
+          "durationMs": 242266
+        },
+        {
+          "uri": "spotify:track:3kMWvClYqkjWK5hjgDIyYy",
+          "title": "Fantasy",
+          "durationMs": 158240
+        },
+        {
+          "uri": "spotify:track:74quLhuRBoSU6zMagxUQZC",
+          "title": "Shelter",
+          "durationMs": 270240
+        },
+        {
+          "uri": "spotify:track:0G1Lnbm8oXN5Wzn9e729gK",
+          "title": "Basic Space",
+          "durationMs": 188120
+        },
+        {
+          "uri": "spotify:track:2qKioq4HNraWk0DXH4Rdut",
+          "title": "Infinity",
+          "durationMs": 313386
+        },
+        {
+          "uri": "spotify:track:0ibXYHIS1vPqpkm1LoIWZR",
+          "title": "Night Time",
+          "durationMs": 216853
+        },
+        {
+          "uri": "spotify:track:4dSI5Fa2sDC5HTNvH88o07",
+          "title": "Stars",
+          "durationMs": 262640
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Michael Jackson",
+      "title": "Thriller",
+      "year": 1982,
+      "albumId": "2ANVost0y2y52ema1E9xAZ",
+      "albumName": "Thriller",
+      "releaseGroup": "f32fab67-77dd-3937-addc-9062e28e4c37",
+      "tracks": [
+        {
+          "uri": "spotify:track:1hu2s7qkm5bo03eODpRQO3",
+          "title": "Wanna Be Startin' Somethin'",
+          "durationMs": 363400
+        },
+        {
+          "uri": "spotify:track:6XYbMGvtl6tlPoGWaiH7EY",
+          "title": "Baby Be Mine",
+          "durationMs": 260368
+        },
+        {
+          "uri": "spotify:track:4IT6vDuKprKl6jyVndlY8V",
+          "title": "The Girl Is Mine (with Paul McCartney)",
+          "durationMs": 222152
+        },
+        {
+          "uri": "spotify:track:2LlQb7Uoj1kKyGhlkBf9aC",
+          "title": "Thriller",
+          "durationMs": 358807
+        },
+        {
+          "uri": "spotify:track:3BovdzfaX4jb5KFQwoPfAw",
+          "title": "Beat It",
+          "durationMs": 258296
+        },
+        {
+          "uri": "spotify:track:7J1uxwnxfQLu4APicE5Rnj",
+          "title": "Billie Jean",
+          "durationMs": 293802
+        },
+        {
+          "uri": "spotify:track:4cgjA7B4fJBHyB9Ya2bu0t",
+          "title": "Human Nature",
+          "durationMs": 245837
+        },
+        {
+          "uri": "spotify:track:1CgmY8fVN7kstVDZmsdM5k",
+          "title": "P.Y.T. (Pretty Young Thing)",
+          "durationMs": 238333
+        },
+        {
+          "uri": "spotify:track:07L1pzoVerhRSSaDGZHrKy",
+          "title": "The Lady in My Life",
+          "durationMs": 298251
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Prince",
+      "title": "Purple Rain",
+      "year": 1984,
+      "albumId": "2umoqwMrmjBBPeaqgYu6J9",
+      "albumName": "Purple Rain",
+      "releaseGroup": "b93a7c47-a6d4-33f2-9034-53fdd991f4ba",
+      "tracks": [
+        {
+          "uri": "spotify:track:6FMIVQPZg9cmMY8hPxAacD",
+          "title": "Let's Go Crazy",
+          "durationMs": 279240
+        },
+        {
+          "uri": "spotify:track:0iMYJE4NWjmlAE7e5WS5qS",
+          "title": "Take Me with U",
+          "durationMs": 234133
+        },
+        {
+          "uri": "spotify:track:5PoY1wQ43XApWDu4ytxOKl",
+          "title": "The Beautiful Ones",
+          "durationMs": 313960
+        },
+        {
+          "uri": "spotify:track:0KGNaaxTRtw5oYpZnQwpNS",
+          "title": "Computer Blue",
+          "durationMs": 239506
+        },
+        {
+          "uri": "spotify:track:5zYQqZpG8zCnL6Z8LtdV5a",
+          "title": "Darling Nikki",
+          "durationMs": 254493
+        },
+        {
+          "uri": "spotify:track:6sby78fghipoXHQLeeZFFH",
+          "title": "When Doves Cry",
+          "durationMs": 354133
+        },
+        {
+          "uri": "spotify:track:3QszJeuSyyZQmD9pY1tqpo",
+          "title": "I Would Die 4 U",
+          "durationMs": 169666
+        },
+        {
+          "uri": "spotify:track:5FeSIdgogi42tRgnnpVJED",
+          "title": "Baby I'm a Star",
+          "durationMs": 264400
+        },
+        {
+          "uri": "spotify:track:1uvyZBs4IZYRebHIB1747m",
+          "title": "Purple Rain",
+          "durationMs": 521866
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Madonna",
+      "title": "Like a Prayer",
+      "year": 1989,
+      "albumId": "48AGkmM7iO4jrELRnNZGPV",
+      "albumName": "Like a Prayer",
+      "releaseGroup": "1f75a8df-176c-3d23-8f1f-b0c8935682ec",
+      "tracks": [
+        {
+          "uri": "spotify:track:2v7ywbUzCgcVohHaKUcacV",
+          "title": "Like a Prayer",
+          "durationMs": 340866
+        },
+        {
+          "uri": "spotify:track:3szW87j0gVLQmpulz4P8Rf",
+          "title": "Express Yourself",
+          "durationMs": 279133
+        },
+        {
+          "uri": "spotify:track:1eZuZj2FOmb2u0150TaC8x",
+          "title": "Love Song",
+          "durationMs": 292800
+        },
+        {
+          "uri": "spotify:track:0xbjaqanyL1Us6g8kVKE3h",
+          "title": "Till Death Do Us Part",
+          "durationMs": 318466
+        },
+        {
+          "uri": "spotify:track:4zVHGx8DIm57VnWndZqxM7",
+          "title": "Promise to Try",
+          "durationMs": 218066
+        },
+        {
+          "uri": "spotify:track:5OKScc0MSa9Wl8g2zrulLn",
+          "title": "Cherish",
+          "durationMs": 303493
+        },
+        {
+          "uri": "spotify:track:1ZLgeJ8aUm1nJcddza8dVG",
+          "title": "Dear Jessie",
+          "durationMs": 261506
+        },
+        {
+          "uri": "spotify:track:5vk7txLRuAjNatZD8OCrf4",
+          "title": "Oh Father",
+          "durationMs": 298760
+        },
+        {
+          "uri": "spotify:track:04tSWZo4MLebMbf7RwSmyE",
+          "title": "Keep It Together",
+          "durationMs": 303200
+        },
+        {
+          "uri": "spotify:track:5Fg8RLBDD809CkfXShJG73",
+          "title": "Spanish Eyes",
+          "durationMs": 317706
+        },
+        {
+          "uri": "spotify:track:6iUHLXwW5ru72sAA6MBybQ",
+          "title": "Act of Contrition",
+          "durationMs": 139200
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Dua Lipa",
+      "title": "Future Nostalgia",
+      "year": 2020,
+      "albumId": "7fJJK56U9fHixgO0HQkhtI",
+      "albumName": "Future Nostalgia",
+      "releaseGroup": "aa366795-92d7-4d67-91fa-6741f82a4858",
+      "tracks": [
+        {
+          "uri": "spotify:track:6zrJLhslleCHby0wbUnvVy",
+          "title": "Future Nostalgia",
+          "durationMs": 184881
+        },
+        {
+          "uri": "spotify:track:3PfIrDoz19wz7qK7tYeu62",
+          "title": "Don't Start Now",
+          "durationMs": 183290
+        },
+        {
+          "uri": "spotify:track:2nMOodYNHBAQ3Kc1QNimZU",
+          "title": "Cool",
+          "durationMs": 209583
+        },
+        {
+          "uri": "spotify:track:3AzjcOeAmA57TIOr9zF1ZW",
+          "title": "Physical",
+          "durationMs": 193829
+        },
+        {
+          "uri": "spotify:track:39LLxExYz6ewLAcYrzQQyP",
+          "title": "Levitating",
+          "durationMs": 203807
+        },
+        {
+          "uri": "spotify:track:6DXZiYUbrYgrVIhfX3U9Z2",
+          "title": "Pretty Please",
+          "durationMs": 194607
+        },
+        {
+          "uri": "spotify:track:1nYeVF5vIBxMxfPoL0SIWg",
+          "title": "Hallucinate",
+          "durationMs": 208505
+        },
+        {
+          "uri": "spotify:track:4rPkN1FMzQyFNP9cLUGIIB",
+          "title": "Love Again",
+          "durationMs": 258004
+        },
+        {
+          "uri": "spotify:track:017PF4Q3l4DBUiWoXk4OWT",
+          "title": "Break My Heart",
+          "durationMs": 221820
+        },
+        {
+          "uri": "spotify:track:6uAFJ75WDAoAPyCWJAtvks",
+          "title": "Good In Bed",
+          "durationMs": 218754
+        },
+        {
+          "uri": "spotify:track:0vQcyuMEfRBd21ojZ62N2L",
+          "title": "Boys Will Be Boys",
+          "durationMs": 166266
+        }
+      ],
+      "missing": []
+    },
+    {
+      "artist": "Adele",
+      "title": "21",
+      "year": 2011,
+      "albumId": "0Lg1uZvI312TPqxNWShFXL",
+      "albumName": "21",
+      "releaseGroup": "e4174758-d333-4a8e-a31f-dd0edd51518e",
+      "tracks": [
+        {
+          "uri": "spotify:track:1c8gk2PeTE04A1pIDH9YMk",
+          "title": "Rolling in the Deep",
+          "durationMs": 228093
+        },
+        {
+          "uri": "spotify:track:2A73XBDBQgmdXO8VsXPWIs",
+          "title": "Rumour Has It",
+          "durationMs": 223266
+        },
+        {
+          "uri": "spotify:track:4oy98QoABnGKpvapDkI525",
+          "title": "Turning Tables",
+          "durationMs": 250000
+        },
+        {
+          "uri": "spotify:track:4RyjMERDcCJHTkFpXzgUw4",
+          "title": "Don't You Remember",
+          "durationMs": 243200
+        },
+        {
+          "uri": "spotify:track:73CMRj62VK8nUS4ezD2wvi",
+          "title": "Set Fire to the Rain",
+          "durationMs": 242973
+        },
+        {
+          "uri": "spotify:track:3uVsdnIglL7aTjm8X08J0M",
+          "title": "He Won't Go",
+          "durationMs": 278040
+        },
+        {
+          "uri": "spotify:track:08YJEcxGtYXwCGqXMZDiyQ",
+          "title": "Take It All",
+          "durationMs": 228293
+        },
+        {
+          "uri": "spotify:track:5AKAyMEL5LqCkafztPdBSI",
+          "title": "I'll Be Waiting",
+          "durationMs": 241351
+        },
+        {
+          "uri": "spotify:track:43dcCpx19I0R4zLr4KH1UC",
+          "title": "One And Only",
+          "durationMs": 348226
+        },
+        {
+          "uri": "spotify:track:7nm6DlSzzJTH1rk2e6EgJz",
+          "title": "Lovesong",
+          "durationMs": 316240
+        },
+        {
+          "uri": "spotify:track:1zwMYTA5nlNjZxYrvBB2pV",
+          "title": "Someone Like You",
+          "durationMs": 285240
+        }
+      ],
+      "missing": []
+    }
+  ]
+}
