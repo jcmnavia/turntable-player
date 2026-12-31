@@ -35,8 +35,9 @@ export class CoverLoader {
   ) {
     const loader = new TextureLoader().setCrossOrigin('anonymous');
     this.load = options.load ?? ((url) => loader.loadAsync(url));
-    // Called through an arrow: a browser refuses its own setTimeout taken off the window.
-    this.later = options.setTimeout ?? ((fn, ms) => setTimeout(fn, ms));
+    const timer = options.setTimeout ?? setTimeout;
+    // Through an arrow: a browser refuses its own setTimeout called as anything's method.
+    this.later = (fn, ms) => timer(fn, ms);
   }
 
   /** Asks for `url`; `done` gets the texture when it arrives. Higher `priority` goes first. */

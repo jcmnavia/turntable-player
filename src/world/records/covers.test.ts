@@ -173,6 +173,66 @@ describe('CoverLoader', () => {
     expect(network.started()).toEqual(['a', 'b', 'a']);
   });
 
+  it('lets `hurry` move a waiting cover up the queue, and never down', async () => {
+    const {covers, network} = setup(1);
+    covers.request('a', 0, vi.fn());
+    covers.request('b', 1, vi.fn());
+    covers.request('c', 2, vi.fn());
+
+    covers.hurry('b', 5);
+    covers.hurry('c', 0);
+    await network.succeed('a');
+    expect(network.started()).toEqual(['a', 'b']);
+
+    await network.succeed('b');
+    expect(network.started()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('makes a retried cover wait behind one that is wanted more', async () => {
+    const {covers, network, timers} = setup(1);
+    covers.request('a', 1, vi.fn());
+    covers.request('b', 0, vi.fn());
+    await network.fail('a');
+    covers.request('c', 5, vi.fn());
+
+    timers[0]!.fn();
+    await network.succeed('b');
+    expect(network.started()).toEqual(['a', 'b', 'c']);
+
+    await network.succeed('c');
+    expect(network.started()).toEqual(['a', 'b', 'c', 'a']);
+  });
+
+  it('delivers a retried cover to the one who asked first, not to one who asked meanwhile', async () => {
+    const {covers, network, timers} = setup();
+    const first = vi.fn();
+    const meanwhile = vi.fn();
+    const texture = new Texture();
+    covers.request('a', 0, first);
+
+    await network.fail('a');
+    covers.request('a', 0, meanwhile);
+    timers[0]!.fn();
+    await network.succeed('a', texture);
+
+    expect(first).toHaveBeenCalledExactlyOnceWith(texture);
+    expect(meanwhile).not.toHaveBeenCalled();
+  });
+
+  it('calls the timer it is given as a plain function, as a browser insists for its own', async () => {
+    const network = fakeNetwork();
+    const receivers: unknown[] = [];
+    function timer(this: unknown): void {
+      receivers.push(this);
+    }
+    const covers = new CoverLoader(1, {load: network.load, setTimeout: timer});
+    covers.request('a', 0, vi.fn());
+
+    await network.fail('a');
+
+    expect(receivers).toEqual([undefined]);
+  });
+
   it('does not take an error in `done` for a failed load', async () => {
     const {covers, network, timers} = setup();
 
