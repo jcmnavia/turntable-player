@@ -10,6 +10,7 @@ import {
   type Mesh,
   type Texture,
 } from 'three/webgpu';
+import type {Pressing} from '../../data/types';
 import {FORMATS} from '../../sim/constants';
 import type {RecordFormat} from '../../sim/types';
 import {lathe, polarRing} from '../geo';
@@ -41,16 +42,19 @@ export function grooveTexture(profile: Uint8Array): DataTexture {
 
 /**
  * A record: the body, a playing surface and a label on each face. `sides` gives each face its
- * groove texture and label art, upper face first.
+ * groove texture and label art, upper face first. An LP is black unless `pressing` says otherwise;
+ * a 78 is shellac whatever it says.
  */
 export function buildDisc(
   ctx: BuildContext,
   format: RecordFormat,
   sides: [{grooves?: Texture; label?: Texture}, {grooves?: Texture; label?: Texture}],
   labelColor: string,
+  pressing?: Pressing,
 ): DiscModel {
   const spec = FORMATS[format];
   const slot = format === 'shellac10' ? 'shellac' : 'vinyl';
+  const pressed = slot === 'vinyl' && pressing ? {pressing} : {};
   const t = spec.thickness;
   const root = new Group();
   root.name = 'disc';
@@ -69,12 +73,14 @@ export function buildDisc(
       96,
     ),
     slot,
+    pressed,
   );
   root.add(body);
 
   const makeSurface = (side: number): Mesh => {
     const surface = ctx.part(polarRing(spec.labelRadius, spec.outerRadius - edge, 192, 10), slot, {
       grooves: sides[side].grooves,
+      ...pressed,
     });
     surface.castShadow = false;
     if (side === 0) {

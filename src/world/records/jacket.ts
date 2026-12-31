@@ -167,7 +167,7 @@ export function buildJacket(ctx: BuildContext, record: CatalogRecord): JacketMod
         {grooves: ReturnType<typeof grooveTexture>; label: ReturnType<typeof canvasTexture>},
         {grooves: ReturnType<typeof grooveTexture>; label: ReturnType<typeof canvasTexture>},
       ];
-      const made = buildDisc(ctx, record.format, sides, record.cover.palette[0]);
+      const made = buildDisc(ctx, record.format, sides, record.cover.palette[0], record.pressing);
       // Upright inside the sleeve, side A towards the front cover.
       made.root.rotation.x = Math.PI / 2;
       made.root.position.z = -FORMATS[record.format].thickness / 2;

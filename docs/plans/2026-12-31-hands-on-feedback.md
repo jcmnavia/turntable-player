@@ -5,8 +5,8 @@ Spec: [`docs/specs/2026-12-31-hands-on-feedback.md`](../specs/2026-12-31-hands-o
 ## Where we are
 
 - **Folder and branch:** `/Users/juan/Documents/repos/jcmn.dev/turntable-player`, branch `feat/turntable-player`, on top of round one (`2655275`). `main` holds one empty root commit. There is no remote yet.
-- **Done:** the spec and this plan.
-- **Next:** T0, then A1, B1, B2 and C1 at the same time, then V1, the desk dry run and the review.
+- **Done:** the spec, this plan and T0 (the shared shapes, the hand-over's poses and its view, which holds the shot on five screens in `camera.test.ts`).
+- **Next:** A1, B1, B2 and C1 at the same time, then V1, the desk dry run and the review.
 - **Waiting for the user:** the four decisions in the spec (speed through the user's own files, crates one at a time, zoom to what you point at, an outer sleeve). Tasks O1 to O4 below are not started and not split until they answer.
 - **Carried over from round one:** review pass 5 and the judge, which run on the whole branch at the end of this round; the repository and the PRs, which wait for the user.
 - **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; `PORT=5322 pnpm dev` for a second worktree). `pnpm test`, `pnpm e2e`, `pnpm check`. Patterns alone: `http://localhost:5321/viewer.html?part=pressings&look=studio`.
@@ -39,13 +39,13 @@ Shared shapes are written in T0 and are the source of truth: a task never change
 
 ### T0. Contracts, plumbing and the hand-over view (lead, first, alone)
 
-- [ ] `src/data/types.ts`: `PressingPattern = 'plain' | 'marble' | 'splash' | 'splatter'`; `Pressing {name; color; pattern; second?; clear?}`; `pressing?: Pressing` on `CuratedAlbum` and `CatalogRecord`; `'soundtrack'` in `Genre` and `GENRES` ("Soundtracks"), between `oldies` and `shellac`.
-- [ ] `src/world/types.ts`: `MaterialOptions.pressing?: Pressing`.
-- [ ] `src/state/types.ts`: `'handover'` in `StationId` (not in `STATIONS`); `AppState.handingOver: boolean`; `AppActions.skip(): void`. `src/state/store.ts`: their defaults.
-- [ ] `src/world/records/disc.ts`: `buildDisc(ctx, format, sides, labelColor, pressing?)` hands the pressing to the body and both playing surfaces of an LP (never to a 78, never to a label). `src/world/records/jacket.ts`: `prepare()` passes `record.pressing`. The looks ignore it until C1.
-- [ ] `src/world/records/handover.ts`: `SHOWN` (the jacket's pose in the shot), `OUT = {sleeve: 0.24, record: 0.31, bare: 0.3}` (metres along the jacket's opening), and `shotPoints()`: the world points the shot has to hold (the jacket's corners at `SHOWN`, the rim of an LP fully out of its sleeve, the rim of the platter).
-- [ ] `src/world/camera.ts`: the `handover` view, width and height. Test (`camera.test.ts`): on 1440 x 900, 820 x 1180, 390 x 844 and 844 x 390, each with the interface's usual bars as obstacles, every one of `shotPoints()` lands inside the free part of the screen.
-- [ ] `src/app/controller.ts`: `skip` as a stub that does nothing yet (B2 fills it).
+- [x] `src/data/types.ts`: `PressingPattern = 'plain' | 'marble' | 'splash' | 'splatter'`; `Pressing {name; color; pattern; second?; clear?}`; `pressing?: Pressing` on `CuratedAlbum` and `CatalogRecord`; `'soundtrack'` in `Genre` and `GENRES` ("Soundtracks"), between `oldies` and `shellac`.
+- [x] `src/world/types.ts`: `MaterialOptions.pressing?: Pressing`.
+- [x] `src/state/types.ts`: `'handover'` in `StationId` (not in `STATIONS`); `AppState.handingOver: boolean`; `AppActions.skip(): void`. `src/state/store.ts`: their defaults.
+- [x] `src/world/records/disc.ts`: `buildDisc(ctx, format, sides, labelColor, pressing?)` hands the pressing to the body and both playing surfaces of an LP (never to a 78, never to a label). `src/world/records/jacket.ts`: `prepare()` passes `record.pressing`. The looks ignore it until C1.
+- [x] `src/world/records/handover.ts`: `SHOWN` (the jacket's pose in the shot), `OUT = {sleeve: 0.24, record: 0.31, bare: 0.3}` (metres along the jacket's opening), and `shotPoints()`: the world points the shot has to hold (the jacket's corners at `SHOWN`, the rim of an LP fully out of its sleeve, the rim of the platter).
+- [x] `src/world/camera.ts`: the `handover` view (1.06 m wide, 0.62 m high, aimed 0.245 m left of the deck's middle). Test (`camera.test.ts`): on 1440 x 900, 820 x 1180, 390 x 844 and 844 x 390, each with the interface's usual bars as obstacles, every one of `shotPoints()` lands inside the free part of the screen.
+- [x] `src/app/controller.ts`: `skip` as a stub that does nothing yet (B2 fills it).
 - Files: those named. Waits for: nothing.
 
 ### A1. The four records and the Soundtracks section (lead, while the builders work)

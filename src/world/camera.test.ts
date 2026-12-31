@@ -2,7 +2,8 @@ import {PerspectiveCamera, Vector3} from 'three/webgpu';
 import {describe, expect, it} from 'vitest';
 import type {StationId} from '../state/types';
 import {CameraRig, subjectOf, VIEWS} from './camera';
-import type {ScreenRect} from './freeArea';
+import {freeArea, type ScreenRect} from './freeArea';
+import {shotPoints} from './records/handover';
 
 /** A rig on a screen of this size, already standing at `station`. */
 function at(station: StationId, width: number, height: number, obstacles: ScreenRect[] = []) {
@@ -102,4 +103,58 @@ describe('the camera keeps its subject clear of the interface', () => {
     expect(onScreen(0, 0).x).toBeCloseTo((344 + 1280) / 2, 0);
     expect(onScreen(0, 0).y).toBeCloseTo(360, 0);
   });
+});
+
+describe('the hand-over', () => {
+  // What the interface covers on each screen while a record changes hands, as measured in the app.
+  const SCREENS: [name: string, width: number, height: number, covered: ScreenRect[]][] = [
+    [
+      'a desk',
+      1440,
+      900,
+      [rect(1200, 16, 1424, 56), rect(404, 836, 1036, 884), rect(1058, 840, 1428, 888)],
+    ],
+    [
+      'a tablet',
+      820,
+      1180,
+      [rect(560, 16, 804, 60), rect(16, 1058, 804, 1110), rect(438, 1116, 808, 1168)],
+    ],
+    [
+      'a phone',
+      390,
+      844,
+      [rect(130, 16, 374, 60), rect(16, 722, 374, 774), rect(46, 780, 378, 832)],
+    ],
+    [
+      'a phone on its side',
+      844,
+      390,
+      [rect(584, 16, 828, 60), rect(348, 322, 828, 374), rect(12, 12, 344, 64)],
+    ],
+    [
+      'a desk with a card in the corner',
+      1440,
+      900,
+      [rect(1200, 16, 1424, 56), rect(16, 732, 336, 884), rect(404, 836, 1036, 884)],
+    ],
+  ];
+
+  it.each(SCREENS)(
+    'holds the jacket, the record out of its sleeve and the platter clear of the interface on %s',
+    (_name, width, height, covered) => {
+      const {camera} = at('handover', width, height, covered);
+      const subject = subjectOf('handover', width / height);
+      const free = freeArea(width, height, covered, subject.width / subject.height);
+      for (const point of shotPoints()) {
+        const seen = point.clone().project(camera);
+        const x = ((seen.x + 1) / 2) * width;
+        const y = ((1 - seen.y) / 2) * height;
+        expect(x).toBeGreaterThanOrEqual(free.left);
+        expect(x).toBeLessThanOrEqual(free.right);
+        expect(y).toBeGreaterThanOrEqual(free.top);
+        expect(y).toBeLessThanOrEqual(free.bottom);
+      }
+    },
+  );
 });
