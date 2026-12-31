@@ -7,7 +7,13 @@ const STEPS = [
   'Brush it.',
   'Pick a stylus from the tray.',
   'Press Start and lower the cue lever.',
-  'Drag the arm, or click a track on the record.',
+  'Drag the arm, or pick a track on the record.',
+];
+
+const MOVES = [
+  'Drag the room to look around. Pinch or scroll to zoom.',
+  'Slide over a crate to flip through it, then pick the sleeve that shows.',
+  'Every control of the deck is also in the Deck controls panel, at a comfortable size.',
 ];
 
 export function HelpPanel() {
@@ -19,6 +25,12 @@ export function HelpPanel() {
           <li key={step}>{step}</li>
         ))}
       </ol>
+      <h3 className="tt-label">Moving around</h3>
+      <ul className="list-disc space-y-1 pl-5">
+        {MOVES.map((move) => (
+          <li key={move}>{move}</li>
+        ))}
+      </ul>
       <table className="tt-keys">
         <caption className="tt-label">Keyboard shortcuts</caption>
         <tbody>
