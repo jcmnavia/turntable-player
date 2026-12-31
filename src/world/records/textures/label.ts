@@ -124,9 +124,10 @@ function drawShellacLabel(ctx: Ctx2D, size: number, art: RecordArt): void {
   ring(ctx, c, r * 0.9, size * 0.004, GOLD);
   ctx.fillStyle = GOLD;
 
+  // A 78's label names its own side's tune.
   const title = fitLines(
     ctx,
-    record.title,
+    record.sides[art.side]?.tracks[0]?.title ?? record.title,
     r * 1.2,
     2,
     size * 0.09,

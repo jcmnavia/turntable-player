@@ -206,6 +206,23 @@ describe('drawLabel on a 78', () => {
     expect(call('1923').args[2] as number).toBeGreaterThan(performer.at(-1)!.args[2] as number);
   });
 
+  const titleOf = (record: CatalogRecord, side: number) =>
+    draw(artOf(record, side))
+      .named('fillText')
+      .filter((each) => each.font.startsWith('bold') && textOf(each).length > 1)
+      .map(textOf)
+      .join(' ');
+
+  it('names the tune of the side that is up', () => {
+    expect(titleOf(sample78, 0)).toBe('Riverboat Blues');
+    expect(titleOf(sample78, 1)).toBe('Canal Street Stomp');
+  });
+
+  it('falls back to the record’s title on a side with no track', () => {
+    const bare = {...sample78, sides: [sample78.sides[0]!, {tracks: []}]};
+    expect(titleOf(bare, 1)).toBe(sample78.title);
+  });
+
   it('has the speed left of the hole and the side letter right of it', () => {
     expect(call('78 RPM').args[1] as number).toBeLessThan(C);
     expect(call('A').args[1] as number).toBeGreaterThan(C);
