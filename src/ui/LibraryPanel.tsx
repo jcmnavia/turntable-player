@@ -52,7 +52,7 @@ export function LibraryPanel() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      <Choices legend="Genre" value={genre} options={FILTERS} onChoose={setGenre} />
+      <Choices legend="Genre" value={genre} options={FILTERS} onChoose={setGenre} scroll />
       {records.length === 0 ? (
         <p className="tt-soft">No records match.</p>
       ) : (

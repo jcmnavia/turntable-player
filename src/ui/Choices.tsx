@@ -17,6 +17,7 @@ export function Choices<T extends string | number>({
   onChoose,
   variant = 'row',
   numeric,
+  scroll,
   disabled,
   describedBy,
 }: {
@@ -27,6 +28,8 @@ export function Choices<T extends string | number>({
   variant?: 'row' | 'list';
   /** The labels are numbers. */
   numeric?: boolean;
+  /** One row that scrolls sideways on a small screen. */
+  scroll?: boolean;
   disabled?: boolean;
   describedBy?: string;
 }) {
@@ -37,6 +40,7 @@ export function Choices<T extends string | number>({
       className="tt-choices"
       data-variant={variant}
       data-numeric={numeric}
+      data-scroll={scroll}
       disabled={disabled}
       aria-describedby={describedBy}
     >

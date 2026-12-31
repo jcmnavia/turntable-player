@@ -2,6 +2,7 @@ import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {describe, expect, it} from 'vitest';
 import {GENRES} from '../data/types';
+import {Choices} from './Choices';
 import {LibraryPanel} from './LibraryPanel';
 import {SAMPLE_CATALOG} from './sampleCatalog';
 import {setState} from './testState';
@@ -60,6 +61,18 @@ describe('library panel', () => {
     await userEvent.clear(search());
     await userEvent.click(chip('All'));
     expect(titles()).toHaveLength(SAMPLE_CATALOG.length);
+  });
+
+  it('keeps the genres to one row that scrolls on a small screen', () => {
+    open();
+    expect(screen.getByRole('group', {name: 'Genre'})).toHaveAttribute('data-scroll', 'true');
+  });
+
+  it('leaves other choices to wrap, unless they ask to scroll', () => {
+    render(
+      <Choices legend="Size" value="s" options={[{value: 's', label: 'S'}]} onChoose={() => {}} />,
+    );
+    expect(screen.getByRole('group', {name: 'Size'})).not.toHaveAttribute('data-scroll');
   });
 
   it('picks the chosen record and closes', async () => {
