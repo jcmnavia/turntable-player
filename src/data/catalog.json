@@ -16,17 +16,17 @@
         {
           "tracks": [
             {
-              "title": "So What (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+              "title": "So What",
               "duration": 548,
               "spotifyUri": "spotify:track:7q3kkfAVpmcZ8g6JUThi3o"
             },
             {
-              "title": "Freddie Freeloader (feat. John Coltrane, Cannonball Adderley, Wynton Kelly & Paul Chambers)",
+              "title": "Freddie Freeloader",
               "duration": 588.4,
               "spotifyUri": "spotify:track:3NvYPUNu6nwQgN31UnoDbn"
             },
             {
-              "title": "Blue in Green (feat. John Coltrane & Bill Evans)",
+              "title": "Blue in Green",
               "duration": 335.9,
               "spotifyUri": "spotify:track:6bP4GyrKNbcKPMDqWJqpxI"
             }
@@ -35,12 +35,12 @@
         {
           "tracks": [
             {
-              "title": "All Blues (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+              "title": "All Blues",
               "duration": 692.9,
               "spotifyUri": "spotify:track:0TUa7gBg7LJH6B8dkNVioU"
             },
             {
-              "title": "Flamenco Sketches (feat. John Coltrane, Cannonball Adderley & Bill Evans)",
+              "title": "Flamenco Sketches",
               "duration": 561.1,
               "spotifyUri": "spotify:track:3R3fcrKaeBr3U6s9R2belr"
             }
@@ -1016,7 +1016,7 @@
               "spotifyUri": "spotify:track:6XYbMGvtl6tlPoGWaiH7EY"
             },
             {
-              "title": "The Girl Is Mine (with Paul McCartney)",
+              "title": "The Girl Is Mine",
               "duration": 222.2,
               "spotifyUri": "spotify:track:4IT6vDuKprKl6jyVndlY8V"
             },
@@ -1393,6 +1393,186 @@
           "#030303",
           "#b7b9ba",
           "#464647"
+        ]
+      }
+    },
+    {
+      "id": "original-dixieland-jass-band-dixie-jass-band-one-step",
+      "title": "Dixie Jass Band One-Step",
+      "artist": "Original Dixieland Jass Band",
+      "year": 1917,
+      "genre": "shellac",
+      "format": "shellac10",
+      "source": {
+        "kind": "house",
+        "credit": "Original Dixieland Jass Band, Victor 18255, 1917",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:OriginalDixielandJassBand_DixieJassBandOneStep1917.ogg",
+        "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Dixie Jass Band One-Step",
+              "duration": 155.6,
+              "url": "/audio/78/dixie-jass-band-one-step.m4a",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:OriginalDixielandJassBand_DixieJassBandOneStep1917.ogg",
+              "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Livery Stable Blues",
+              "duration": 188.3,
+              "url": "/audio/78/livery-stable-blues.m4a",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:ODJB_Livery_Stable_Blues_1917.ogg",
+              "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "palette": [
+          "#1f3d2b",
+          "#d8b25a",
+          "#f1ece2"
+        ]
+      }
+    },
+    {
+      "id": "paul-whiteman-whispering",
+      "title": "Whispering",
+      "artist": "Paul Whiteman and His Ambassador Orchestra",
+      "year": 1920,
+      "genre": "shellac",
+      "format": "shellac10",
+      "source": {
+        "kind": "house",
+        "credit": "Paul Whiteman and His Ambassador Orchestra, Victor 18690, 1920",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paul_Whiteman_and_His_Ambassador_Orchestra_-_Whispering.flac",
+        "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Whispering",
+              "duration": 196.5,
+              "url": "/audio/78/whispering.m4a",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paul_Whiteman_and_His_Ambassador_Orchestra_-_Whispering.flac",
+              "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "The Japanese Sandman",
+              "duration": 179.8,
+              "url": "/audio/78/the-japanese-sandman.m4a",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:%22The_Japanese_Sandman%22_(1920),_by_Paul_Whiteman_and_His_Ambassador_Orchestra.oga",
+              "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "palette": [
+          "#5a1414",
+          "#d8b25a",
+          "#f1ece2"
+        ]
+      }
+    },
+    {
+      "id": "original-dixieland-jazz-band-margie",
+      "title": "Margie",
+      "artist": "Original Dixieland Jazz Band",
+      "year": 1921,
+      "genre": "shellac",
+      "format": "shellac10",
+      "source": {
+        "kind": "house",
+        "credit": "Original Dixieland Jazz Band, Victor 18717, 1921",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Margie_-_Original_Dixieland_Jazz_Band.flac",
+        "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Margie",
+              "duration": 210,
+              "url": "/audio/78/margie.m4a",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Margie_-_Original_Dixieland_Jazz_Band.flac",
+              "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Palesteena",
+              "duration": 175.7,
+              "url": "/audio/78/palesteena.m4a",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palesteena_-_Original_Dixieland_Jazz_Band.flac",
+              "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "palette": [
+          "#3b1f47",
+          "#d8b25a",
+          "#f1ece2"
+        ]
+      }
+    },
+    {
+      "id": "bessie-smith-downhearted-blues",
+      "title": "Downhearted Blues",
+      "artist": "Bessie Smith",
+      "year": 1923,
+      "genre": "shellac",
+      "format": "shellac10",
+      "source": {
+        "kind": "house",
+        "credit": "Bessie Smith, Columbia A3844, 1923",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bessie_Smith_-_Downhearted_Blues_(1923).ogg",
+        "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "Downhearted Blues",
+              "duration": 204.1,
+              "url": "/audio/78/downhearted-blues.m4a",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bessie_Smith_-_Downhearted_Blues_(1923).ogg",
+              "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "If You Don't, I Know Who Will",
+              "duration": 213.9,
+              "url": "/audio/78/if-you-dont-i-know-who-will.m4a",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:If_you_don%27t_I_know_who_will_(Smith,_Henderson,_1923).mp3",
+              "licence": "Under the Classics Protection and Access Act (17 U.S.C. § 1401), this sound recording is in the public domain in the United States because it was published before January 1, 1926."
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "palette": [
+          "#4a2f1a",
+          "#d8b25a",
+          "#f1ece2"
         ]
       }
     }

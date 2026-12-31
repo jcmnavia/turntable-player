@@ -221,7 +221,7 @@ function installToon({renderer, scene, camera}: LookHost): LookRuntime {
 
     setPractical(name, level) {
       // The deck's own lights are bright surfaces here: they light nothing around them.
-      if (name === 'lamp') lamp.intensity = level * 0.9;
+      if (name === 'lamp') lamp.intensity = level * 0.28;
     },
 
     setFocus() {},

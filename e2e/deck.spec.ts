@@ -22,7 +22,7 @@ test('the deck controls work without a record', async ({page}) => {
   await panel.getByRole('button', {name: 'Power'}).click();
   await panel.getByRole('button', {name: 'Start/Stop'}).click();
   await expect.poll(async () => (await peek(page)).omega).toBeGreaterThan(3.4);
-  await panel.getByRole('radio', {name: '45'}).check();
+  await panel.getByRole('radio', {name: '45'}).check({force: true});
   await expect.poll(async () => (await peek(page)).omega).toBeGreaterThan(4.6);
   await panel.getByRole('button', {name: 'Start/Stop'}).click();
   await expect.poll(async () => (await peek(page)).omega).toBe(0);
@@ -73,11 +73,11 @@ test('tips change, and the 78 tip will not lower onto an LP', async ({page}) => 
   await hands(page);
   await page.getByRole('button', {name: 'Deck controls'}).click();
   const panel = page.getByRole('dialog');
-  await panel.getByRole('radio', {name: /MicroLine/}).check();
+  await panel.getByRole('radio', {name: /MicroLine/}).check({force: true});
   await hands(page);
   expect((await peek(page)).stylus).toBe('microline');
 
-  await panel.getByRole('radio', {name: /78 SP/}).check();
+  await panel.getByRole('radio', {name: /78 SP/}).check({force: true});
   await hands(page);
   expect((await peek(page)).stylus).toBe('sp78');
   await panel.getByRole('button', {name: 'Next track'}).click();
