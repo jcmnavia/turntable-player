@@ -1397,6 +1397,106 @@
       }
     },
     {
+      "id": "daft-punk-discovery",
+      "title": "Discovery",
+      "artist": "Daft Punk",
+      "year": 2001,
+      "genre": "electronic",
+      "format": "lp12",
+      "source": {
+        "kind": "spotify",
+        "albumId": "2noRn2Aes5aoNVsU6iWThc"
+      },
+      "sides": [
+        {
+          "tracks": [
+            {
+              "title": "One More Time",
+              "duration": 320.4,
+              "spotifyUri": "spotify:track:0DiWol3AO6WpXZgp0goxAV"
+            },
+            {
+              "title": "Aerodynamic",
+              "duration": 212.5,
+              "spotifyUri": "spotify:track:3H3cOQ6LBLSvmcaV7QkZEu"
+            },
+            {
+              "title": "Digital Love",
+              "duration": 301.4,
+              "spotifyUri": "spotify:track:2VEZx7NWsZ1D0eJ4uv5Fym"
+            },
+            {
+              "title": "Harder, Better, Faster, Stronger",
+              "duration": 226.4,
+              "spotifyUri": "spotify:track:5W3cjX2J3tjhG8zb6u0qHn"
+            },
+            {
+              "title": "Crescendolls",
+              "duration": 211.6,
+              "spotifyUri": "spotify:track:6vuPZX9fWESg5js2JFTQRJ"
+            },
+            {
+              "title": "Nightvision",
+              "duration": 104.5,
+              "spotifyUri": "spotify:track:63JXZZRbmzooashakb0zbu"
+            },
+            {
+              "title": "Superheroes",
+              "duration": 237.8,
+              "spotifyUri": "spotify:track:186hvCTyrni4KT9nwIQ7zS"
+            },
+            {
+              "title": "High Life",
+              "duration": 201.8,
+              "spotifyUri": "spotify:track:098ttCNmncrO4YvqWUNMvn"
+            }
+          ]
+        },
+        {
+          "tracks": [
+            {
+              "title": "Something About Us",
+              "duration": 232.7,
+              "spotifyUri": "spotify:track:1NeLwFETswx8Fzxl2AFl91"
+            },
+            {
+              "title": "Voyager",
+              "duration": 227.9,
+              "spotifyUri": "spotify:track:7cMFjxhbXBpOlais7KMF3j"
+            },
+            {
+              "title": "Veridis Quo",
+              "duration": 345.2,
+              "spotifyUri": "spotify:track:2LD2gT7gwAurzdQDQtILds"
+            },
+            {
+              "title": "Short Circuit",
+              "duration": 206.9,
+              "spotifyUri": "spotify:track:4npMbTuxrUA3Wd7edACZ2L"
+            },
+            {
+              "title": "Face to Face",
+              "duration": 240.2,
+              "spotifyUri": "spotify:track:7v9Q0dAb9t7h8gJOkcJHay"
+            },
+            {
+              "title": "Too Long",
+              "duration": 600.3,
+              "spotifyUri": "spotify:track:3zMvotMEQK3xvH01vA9wAP"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "url": "https://coverartarchive.org/release-group/48117b90-a16e-34ca-a514-19c702df1158/front-500",
+        "palette": [
+          "#000100",
+          "#000100",
+          "#46494b"
+        ]
+      }
+    },
+    {
       "id": "original-dixieland-jass-band-dixie-jass-band-one-step",
       "title": "Dixie Jass Band One-Step",
       "artist": "Original Dixieland Jass Band",
