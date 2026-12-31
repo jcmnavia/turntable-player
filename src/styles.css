@@ -1012,6 +1012,22 @@ body {
     font-size: 11px;
   }
 
+  /* On a small screen the genres take one row that scrolls, and the records get the room. */
+  @media (max-width: 639px), (max-height: 700px) {
+    .tt-choices[data-scroll='true'] .tt-options {
+      flex-wrap: nowrap;
+      /* To the sheet's edges, with room for the focus ring, which a scrolling box would clip. */
+      margin: -4px -20px;
+      padding: 4px 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tt-choices[data-scroll='true'] .tt-option {
+      flex: none;
+    }
+  }
+
   /* Help */
 
   .tt-sheet-body h3.tt-label,
@@ -1055,6 +1071,13 @@ body {
     font-family: var(--font-num);
     font-size: 12px;
     text-align: center;
+  }
+
+  /* Keys need a keyboard: a phone or a tablet on its own is told about fingers only. */
+  @media not (any-pointer: fine) {
+    .tt-keys {
+      display: none;
+    }
   }
 
   /* No motion, asked for in the app or by the system. */
