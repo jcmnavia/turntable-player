@@ -126,6 +126,14 @@ function base(slot: MaterialSlot, options: MaterialOptions): MeshPhysicalNodeMat
   if (spec.sheenColor) material.sheenColor = new Color(spec.sheenColor);
   if (options.map) material.map = options.map;
   if (options.doubleSided) material.side = DoubleSide;
+  if (options.cutout) {
+    material.transparent = true;
+    material.alphaTest = 0.25;
+    material.depthWrite = false;
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = -2;
+    material.polygonOffsetUnits = -2;
+  }
   if (spec.opacity !== undefined) {
     material.transparent = true;
     material.opacity = spec.opacity;
@@ -236,6 +244,7 @@ function cacheKey(slot: MaterialSlot, options: MaterialOptions): string {
     options.map?.uuid ?? '',
     options.grooves?.uuid ?? '',
     options.doubleSided ? 'd' : '',
+    options.cutout ? 'c' : '',
   ].join('|');
 }
 

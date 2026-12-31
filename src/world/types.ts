@@ -66,6 +66,8 @@ export interface MaterialOptions {
    */
   grooves?: Texture;
   doubleSided?: boolean;
+  /** The map's alpha cuts the surface out: printed legends, decals. */
+  cutout?: boolean;
 }
 
 /** Handed to every model builder. */
@@ -103,7 +105,7 @@ export const LAYOUT = {
     {x: -0.63, z: 0},
   ],
   /** The wall ledge that shows the jacket of the record on the platter. */
-  ledge: {x: -0.1, y: 0.44, z: -0.25},
+  ledge: {x: -0.1, y: 0.62, z: -0.25},
   speakers: [
     {x: -1.52, z: -0.02},
     {x: 1.52, z: -0.02},
