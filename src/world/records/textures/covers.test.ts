@@ -228,6 +228,12 @@ describe('drawBackCover', () => {
     expect(at(last, 2)).toBeLessThan(at(find(named('fillText'), '℗ 1974'), 2) - SIZE * 0.03);
   });
 
+  it('keeps a title of everyday length whole when the side is short', () => {
+    const texts = draw().texts();
+    expect(texts).toContain('Morning on the Quay');
+    expect(texts).toContain('The Long Crossing');
+  });
+
   it('ends a title too long for its column in an ellipsis', () => {
     const title = 'A title that goes on and on well past the edge of any column you like';
     const record = {...sampleLp, sides: [{tracks: [{title, duration: 61}]}, sampleLp.sides[1]!]};

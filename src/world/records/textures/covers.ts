@@ -163,8 +163,8 @@ function drawTracks(ctx: Ctx2D, size: number, record: CatalogRecord): void {
   const rowsTop = margin + size * 0.23;
   const room = size - margin - size * 0.12 - rowsTop;
   const longest = Math.max(1, ...record.sides.map((side) => side.tracks.length));
-  const type = Math.max(1, Math.floor(Math.min(size * 0.031, room / (longest * 1.6))));
-  const step = Math.min(type * 2.1, room / longest);
+  const type = Math.max(1, Math.floor(Math.min(size * 0.027, room / (longest * 1.6))));
+  const step = Math.min(type * 2.4, room / longest);
 
   record.sides.forEach((side, s) => {
     const letter = 'AB'[s]!;

@@ -129,7 +129,11 @@ describe('drawDivider', () => {
 
   it('writes the genre in bold condensed capitals in the middle', () => {
     const [name] = draw('Jazz').named('fillText');
-    expect(name).toMatchObject({args: ['JAZZ', 128, 32], fillStyle: '#3a2c18'});
+    expect(name).toMatchObject({fillStyle: '#3a2c18'});
+    expect(name!.args.slice(0, 2)).toEqual(['JAZZ', 128]);
+    // Capitals are about 0.71 of the size high: the baseline sits half of that below the middle.
+    expect(name!.textBaseline).toBe('alphabetic');
+    expect(at(name!, 2) - (fontPx(name!.font) * 0.71) / 2).toBeCloseTo(32);
     expect(name!.textAlign).toBe('center');
     expect(name!.font).toMatch(/^bold .*Condensed/);
   });

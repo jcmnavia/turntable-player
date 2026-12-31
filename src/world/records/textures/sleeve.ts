@@ -1,11 +1,24 @@
 import type {RecordArt} from '../../types';
 import type {Ctx2D} from './index';
 import {strokeCircle} from './shapes';
-import {CONDENSED, INK, SERIF, TYPEWRITER, drawFitted, hash, prng, shade} from './text';
+import {
+  CONDENSED,
+  INK,
+  SERIF,
+  TYPEWRITER,
+  drawFitted,
+  ellipsise,
+  fitText,
+  hash,
+  prng,
+  shade,
+} from './text';
 
 const KRAFT = '#c9a66b';
 const PRINT = '#5a4427';
 const FLECKS = 900;
+/** Height of a capital as a fraction of the font size. */
+const CAP = 0.71;
 
 /** The printed face of a 78's paper sleeve, `size` pixels square: kraft paper, period type. */
 export function drawPaperSleeve(ctx: Ctx2D, size: number, art: RecordArt): void {
@@ -69,7 +82,10 @@ export function drawDivider(ctx: Ctx2D, width: number, height: number, label: st
 
   ctx.fillStyle = '#3a2c18';
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  drawFitted(ctx, name, width / 2, height / 2, width * 0.86, height * 0.62, height * 0.2, font);
+  // Centred on the capitals: the `middle` baseline centres the em box and sits them high.
+  ctx.textBaseline = 'alphabetic';
+  const room = width * 0.86;
+  const size = fitText(ctx, name, room, height * 0.62, Math.round(height * 0.2), font);
+  ctx.fillText(ellipsise(ctx, name, room), width / 2, (height + size * CAP) / 2);
   ctx.restore();
 }
