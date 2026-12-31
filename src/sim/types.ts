@@ -175,6 +175,8 @@ export interface DeckState {
   targetLight: Spring;
   /** Power-on glow of the LEDs, 0..1. */
   glow: number;
+  /** The side has played out: stop the motor once the arm is back in its rest. */
+  stopWhenRested: boolean;
 }
 
 export type RefusalReason =

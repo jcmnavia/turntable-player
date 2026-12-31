@@ -37,6 +37,7 @@ function pose(overrides: Partial<DeckState> = {}): DeckState {
     needle: {where: 'up'},
     targetLight: {x: 0, v: 0},
     glow: 1,
+    stopWhenRested: false,
     ...overrides,
   };
 }

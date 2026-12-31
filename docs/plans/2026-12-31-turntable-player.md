@@ -5,9 +5,10 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 ## Where we are
 
 - **Folder and branch:** `/Users/juan/Documents/repos/jcmn.dev/turntable-player`, branch `feat/turntable-player`. `main` holds one empty root commit. There is no remote yet.
-- **Done:** T0, T1, T4; the first part of T9 (renderer, Studio look, model viewer: `/viewer.html?part=swatches`).
-- **In flight (builders, each in its own worktree under `.claude/worktrees/`):** T3, T5, T6 (three batches), T8, T11, T16.
-- **Next for the lead:** T10 (deck model), then T2, the rest of T9 (camera, interaction), T12.
+- **Done:** T0, T1, T2, T3, T4, T11; most of T9 (renderer, Studio look with ambient occlusion, model viewer) and of T10 (the deck model and its view: `/viewer.html?part=deck`, with `&arm=out|in|runout`, `&lift=1`, `&cover=0`, `&tip=sp78`, `&power=0`, `&spin=1`, `&record=0`).
+- **In flight (builders, each in its own worktree under `.claude/worktrees/`):** T5 (follow-up rules), T6 (one batch left), T8, T13, T16.
+- **Next for the lead:** the rest of T9 (the room scene, camera stations, pointer interaction), T12 (jackets, crates, hand choreography), T14, T15, then T17.
+- **Known gap:** the Spotify connector refuses albums of some labels (Abbey Road, Nevermind, A Love Supreme, Waltz for Debby, Currents, After Hours so far). They need replacing in `src/data/curated.ts` or their track ids supplied another way.
 - **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; set `PORT` for another). `pnpm test` runs the unit tests, `pnpm e2e` the browser tests, `pnpm check` types and lint.
 - **Pictures:** `docs/pictures/` (screenshots taken while proving it).
 
@@ -61,11 +62,11 @@ Rules for every task: TypeScript strict; named imports only (no `import * as`, l
   Pure functions, no DOM and no three.js, as declared in `src/sim/types.ts`: springs (`stepSpring`, `damp`, stable at any `dt` up to 0.1 s), platter (`stepPlatter`: reaches 33⅓ rpm within 0.6 to 0.8 s under motor drive, brakes to rest within 0.4 to 0.6 s, coasts to rest in 5 to 9 s, follows a hand), tonearm (`stylusPosition`, `radiusAtYaw`, `yawForRadius`, inverse of each other within 0.1 mm over the playable range), groove (`layoutSide`, `locate`, `radiusOf`: bands proportional to durations, never overlapping, `locate(radiusOf(b, f))` returns `b, f`), dust (`accumulate`, `brushTurns`, `crackleLevel`, all clamped to 0..1 and monotonic).
   Files: `src/sim/springs.ts`, `platter.ts`, `tonearm.ts`, `groove.ts`, `dust.ts` and a `.test.ts` beside each.
 
-- [ ] **T2. Deck state machine.** Waits for T1.
+- [x] **T2. Deck state machine.** Waits for T1.
   `createDeck()`, `command(deck, cmd)`, `stepDeck(deck, dt, feed)` as declared in `src/sim/types.ts`, returning the events of that step. Covers every row of the spec's deck table and "Every case" that does not need a browser: power, start/stop, speed and pitch (and their lock for sealed records), cue, hand-moved arm, auto-cue to a band, tracking from the source's position, gaps between bands, end of side with auto-return, needle on mat, wrong tip, record placed and removed, cover.
   Files: `src/sim/deck.ts`, `src/sim/deck.test.ts`.
 
-- [ ] **T3. House audio engine.** Waits for T0.
+- [x] **T3. House audio engine.** Waits for T0.
   `createAudioEngine()` and the `house` `MusicSource` from `src/audio/types.ts`. A worklet plays one decoded track at a signed, fractional rate with cubic interpolation and a 5 ms fade on engage and disengage; reports its position 30 times a second; emits `ended`. Graph: worklet, tip tone filter, crackle (level from dust and groove mismatch, silent when the stylus is up or the platter is still), master gain, analyser. `levels()` gives left, right and bass from 0 to 1. The DSP core is a pure function tested in Node: rate 1 reproduces the input, rate 0.5 gives half the pitch (zero-crossing count), rate -1 plays backwards, the ends clamp without clicks.
   Files: `src/audio/engine.ts`, `platterDsp.ts`, `platter.worklet.ts`, `crackle.ts`, `sources/house.ts`, tests beside them.
 
@@ -97,7 +98,7 @@ Rules for every task: TypeScript strict; named imports only (no `import * as`, l
   The turntable of the spec's deck table as code-built parts with correct pivots, and `DeckView.update(state, dt)` that poses every part from the simulation state. Proof: viewer screenshots of the deck in each pose (cover open and closed, arm at rest, over the lead-in, at the run-out, lifted and lowered, each tip, power on and off).
   Files: `src/world/deck/*.ts`.
 
-- [ ] **T11. Record and sleeve textures.** Waits for T0.
+- [x] **T11. Record and sleeve textures.** Waits for T0.
   Canvas generators from `src/world/types.ts`: record label, groove map for a side layout (bands and gaps), generated front cover, back cover with the track list, spine, paper sleeve for 78s. Deterministic for the same input. Proof: unit tests for the layout maths (text fitting, band radii to pixels); viewer page `?part=textures` shows all six for one LP and one 78.
   Files: `src/world/records/textures/*.ts` with tests.
 
