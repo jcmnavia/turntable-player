@@ -18,24 +18,33 @@ const crates = (LAYOUT.crates[0].x + LAYOUT.crates[1].x) / 2;
 /** The stations on a wide screen. Tall screens stand further back (see `fit`). */
 export const VIEWS: Record<StationId, View> = {
   overview: {position: [0.2, 0.98, 3.45], target: [0, 0.2, 0], fov: 34},
-  deck: {position: [deck.x + 0.34, 0.6, 0.98], target: [deck.x + 0.02, 0.09, 0.04], fov: 30},
-  // A little left of the deck, so the deck sits clear of the card in the bottom left corner.
-  top: {position: [deck.x - 0.05, 1.02, 0.22], target: [deck.x - 0.05, 0.08, 0.05], fov: 28},
+  // The deck with the stylus tray and the brush beside it.
+  deck: {position: [deck.x + 0.4, 0.6, 0.98], target: [deck.x + 0.08, 0.09, 0.04], fov: 30},
+  top: {position: [deck.x + 0.08, 1.02, 0.22], target: [deck.x + 0.08, 0.08, 0.05], fov: 28},
   stylus: {position: [deck.x + 0.42, 0.26, 0.44], target: [deck.x + 0.16, 0.1, 0.12], fov: 24},
   crate: {position: [crates, 0.78, 0.92], target: [crates, 0.16, 0.02], fov: 34},
   jacket: {position: [crates + 0.16, 0.56, 1.8], target: [crates + 0.1, 0.5, 0.5], fov: 30},
 };
 
-/** Width in metres each station has to keep in frame at its target. */
+/** Width and height in metres each station has to keep in frame at its target. */
 const WIDTHS: Record<StationId, number> = {
   overview: 3.5,
-  deck: 0.62,
-  top: 0.62,
-  stylus: 0.24,
+  deck: 0.72,
+  top: 0.72,
+  stylus: 0.34,
   crate: 0.84,
   jacket: 0.62,
 };
+const HEIGHTS: Record<StationId, number> = {
+  overview: 1.3,
+  deck: 0.46,
+  top: 0.5,
+  stylus: 0.16,
+  crate: 0.6,
+  jacket: 0.46,
+};
 
+const UP = new Vector3(0, 1, 0);
 const ORBIT_YAW = 0.5;
 const ORBIT_PITCH = 0.22;
 
@@ -64,6 +73,9 @@ export class CameraRig {
   private readonly orbit = {yaw: 0, pitch: 0, zoom: 1};
   private readonly goal = {position: new Vector3(), target: new Vector3()};
   private aspect = 16 / 9;
+  private readonly screen = {width: 1280, height: 720};
+  /** Pixels of the screen taken by the interface, measured from its left and bottom edges. */
+  private readonly insets = {left: 0, bottom: 0};
   private time = 0;
   /** A station can follow something that moves (the stylus). */
   private follow: (() => Vector3) | null = null;
@@ -73,9 +85,21 @@ export class CameraRig {
     this.snap();
   }
 
-  setAspect(aspect: number): void {
-    this.aspect = aspect;
+  setScreen(width: number, height: number): void {
+    this.screen.width = width;
+    this.screen.height = height;
+    this.aspect = width / height;
     this.fit();
+  }
+
+  /**
+   * Tells the camera what part of the screen the interface covers (the player card in the
+   * bottom left corner, the row of buttons along the bottom): the subject of each view is kept
+   * in what is left.
+   */
+  setInsets(left: number, bottom: number): void {
+    this.insets.left = left;
+    this.insets.bottom = bottom;
   }
 
   /** Makes a station track a moving point: its view keeps the same offset from it. */
@@ -118,13 +142,32 @@ export class CameraRig {
     }
     const offset = new Vector3(...view.position).sub(new Vector3(...view.target));
 
-    // Stand back until the station's subject fits the width of the screen.
+    // The part of the screen that is free of interface, as fractions of it.
+    const close = this.station !== 'overview' && this.station !== 'crate';
+    const left = close ? Math.min(0.45, this.insets.left / this.screen.width) : 0;
+    const bottom = Math.min(0.4, this.insets.bottom / this.screen.height);
+    const freeWidth = 1 - left;
+    const freeHeight = 1 - bottom;
+
+    // Stand back until the station's subject fits in that part, across and up.
     const half = (view.fov * Math.PI) / 360;
-    const visible = 2 * offset.length() * Math.tan(half) * this.aspect;
+    const tall = 2 * offset.length() * Math.tan(half);
+    const wide = tall * this.aspect;
     // On a tall screen the room view lets the speakers go and keeps the sideboard.
     const subject = this.station === 'overview' && this.aspect < 0.8 ? 2.6 : WIDTHS[this.station];
-    const back = Math.max(1, subject / visible);
+    const back = Math.max(
+      1,
+      subject / (wide * freeWidth),
+      HEIGHTS[this.station] / (tall * freeHeight),
+    );
     offset.multiplyScalar(back * this.orbit.zoom);
+
+    // Aim beside the subject, so that it sits in the middle of the free part of the screen.
+    const forward = offset.clone().normalize().negate();
+    const right = new Vector3().crossVectors(forward, UP).normalize();
+    const up = new Vector3().crossVectors(right, forward);
+    target.addScaledVector(right, (-left / 2) * wide * back);
+    target.addScaledVector(up, (-bottom / 2) * tall * back);
 
     // Orbit: turn the offset about the vertical, then tip it.
     const flat = Math.hypot(offset.x, offset.z);

@@ -25,7 +25,8 @@ import {
 
 /** Edge of an LP jacket, and of a 78's paper sleeve. */
 export const JACKET_SIZE = {lp12: 0.315, shellac10: 0.262} as const;
-const JACKET_THICKNESS = {lp12: 0.0036, shellac10: 0.0016} as const;
+/** A 78 is thicker than its paper sleeve looks: the sleeve bulges around it. */
+const JACKET_THICKNESS = {lp12: 0.0036, shellac10: 0.0034} as const;
 /** Radius of the window in a 78's sleeve, through which the label shows. */
 const WINDOW = 0.042;
 

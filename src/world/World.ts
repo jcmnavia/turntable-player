@@ -160,7 +160,7 @@ export class World {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.rig.setAspect(width / height);
+    this.rig.setScreen(width, height);
   };
 
   private readonly tick = (): void => {

@@ -424,6 +424,10 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
       engine.setMuted(muted);
       set({muted});
       persist();
+      // The page has no say over Spotify's volume.
+      if (muted && source?.kind === 'spotify') {
+        toast("Mute silences the deck's own sounds. Spotify plays at your device's volume.");
+      }
     },
     toggleLamp() {
       saved.lamp = !saved.lamp;
@@ -624,10 +628,15 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
         const at = drag.onPlane(0.3);
         if (at) flipTo(at);
       },
-      click() {
+      click(hit) {
+        // While a record is in the hands, a stray tap on the crates behind the buttons is not a pick.
+        if (hands.busy) return;
+        const before = stage.riffle.focused(crate);
+        flipTo(hit.point);
         const slot = stage.riffle.focused(crate);
-        if (slot?.recordId) actions.pick(slot.recordId);
-        else goTo('crate');
+        // The first tap opens the crate there; a tap on the sleeve that is showing pulls it out.
+        if (slot?.recordId && slot === before) actions.pick(slot.recordId);
+        else if (get().station !== 'crate') goTo('crate');
       },
     });
   });
@@ -645,8 +654,16 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     });
   }
 
+  // The stylus view follows the stylus. With the arm home it takes in the tray of tips as well.
   const stylusAt = new Vector3();
-  world.rig.setFollow(() => stage.deck.headshell.getWorldPosition(stylusAt));
+  const trayAt = new Vector3();
+  world.rig.setFollow(() => {
+    stage.deck.headshell.getWorldPosition(stylusAt);
+    if (!deck.arm.onRest) return stylusAt;
+    stage.tray.root.getWorldPosition(trayAt);
+    trayAt.y += 0.03;
+    return stylusAt.lerp(trayAt, 0.5);
+  });
 
   // Real covers load in the background, the crates' front rows first.
   stage.crates.slots.forEach((slot) => {
@@ -737,9 +754,12 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     };
   }
 
+  /** What a finger or a mouse does to a part, for the hints. */
+  const press = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click';
+
   function hint(): Hint | null {
     if (get().phase !== 'entered') return null;
-    if (hand.held) return null;
+    if (hand.held || hands.busy) return null;
     const playing = hand.playing;
     if (!playing) return {text: 'Flip through the crates and pick a record.', tone: 'info'};
     if (spotifyStatus === 'needsTap')
@@ -751,7 +771,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     if (!deck.power) return {text: 'Press Power, then Start.', tone: 'info'};
     if (!deck.motor) return {text: 'Press Start to spin the platter.', tone: 'info'};
     if (deck.arm.onRest)
-      return {text: 'Click a track on the record, or drag the arm over it.', tone: 'info'};
+      return {text: `${press} a track on the record, or drag the arm over it.`, tone: 'info'};
     if (deck.arm.cueUp && !deck.arm.held && deck.arm.target === null) {
       return {text: 'Lower the cue lever to drop the needle.', tone: 'info'};
     }
@@ -805,6 +825,11 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     ) {
       set({nowPlaying: now});
     }
+
+    // Keep each view's subject clear of the player card and the rows of buttons.
+    const narrow = window.innerWidth < 640;
+    const card = playing !== null;
+    world.rig.setInsets(card && !narrow ? 352 : 0, narrow ? (card ? 300 : 130) : card ? 150 : 96);
 
     const line = hint();
     if (line?.text !== hintLine?.text) {

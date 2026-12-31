@@ -99,7 +99,8 @@ export function buildDisc(
     if (side === 0) {
       label.position.y = t + 0.00006;
     } else {
-      label.rotation.x = Math.PI;
+      // Turned about Z, not X: side B then reads the right way up when the sleeve is turned over.
+      label.rotation.z = Math.PI;
       label.position.y = -0.00006;
     }
     label.name = `label:${side}`;
