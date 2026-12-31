@@ -5,10 +5,11 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 ## Where we are
 
 - **Folder and branch:** `/Users/juan/Documents/repos/jcmn.dev/turntable-player`, branch `feat/turntable-player`. `main` holds one empty root commit. There is no remote yet.
-- **Done:** T0, T1, T2, T3, T4, T11; most of T9 (renderer, Studio look with ambient occlusion, model viewer) and of T10 (the deck model and its view: `/viewer.html?part=deck`, with `&arm=out|in|runout`, `&lift=1`, `&cover=0`, `&tip=sp78`, `&power=0`, `&spin=1`, `&record=0`).
-- **In flight (builders, each in its own worktree under `.claude/worktrees/`):** T5 (follow-up rules), T6 (one batch left), T8, T13, T16.
-- **Next for the lead:** the rest of T9 (the room scene, camera stations, pointer interaction), T12 (jackets, crates, hand choreography), T14, T15, then T17.
-- **Known gap:** the Spotify connector refuses albums of some labels (Abbey Road, Nevermind, A Love Supreme, Waltz for Debby, Currents, After Hours so far). They need replacing in `src/data/curated.ts` or their track ids supplied another way.
+- **Done:** every task except T6, which is partly done (see below). The app runs end to end: crates, jackets, the deck with all its parts, tips, brush, Spotify records through the real embedded player, 78s through our own audio engine, three looks, the interface, saved settings.
+- **Proved so far:** 634 unit and component tests; 17 browser tests (`pnpm e2e`) covering a Spotify record against the fake player, the deck, and the 78s with real sound analysis; by hand against the real Spotify embed, signed out, muted, in headless Chrome at 60 frames a second on WebGPU.
+- **In flight:** three testers on a frozen build (`/tmp/tt-proof/dist`, served on port 5341), at desktop, tablet and phone sizes; one builder still gathering the electronic, soul and oldies albums (T6).
+- **Next:** fix what the testers find; fill the crates (T6); review (`review-in-loop`); then the repository and the PRs, which wait for the user.
+- **T6, the open part:** the Spotify connector refuses albums of some labels (so far: Abbey Road, Nevermind, A Love Supreme, Waltz for Debby, Currents, After Hours). 19 albums are in. The rest of `src/data/curated.ts` either needs another album in its place or its track ids supplied another way (a Spotify developer app of the user's, or by hand). `src/data/spotify/lead.json` holds Discovery, entered by hand from connector results; drop it if the electronic batch brings its own.
 - **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; set `PORT` for another). `pnpm test` runs the unit tests, `pnpm e2e` the browser tests, `pnpm check` types and lint.
 - **Pictures:** not in the repository (screenshots stay out of git). `pnpm e2e` proves the flows; for pictures, drive the app in headless Chrome as the tests do and screenshot.
 
@@ -74,27 +75,27 @@ Rules for every task: TypeScript strict; named imports only (no `import * as`, l
   `createSfx()` (with `attach(context, destination)`) from `src/audio/sfx.ts`: every effect synthesised with Web Audio nodes, no files. `click(kind)`, `thump()`, `motor(level)`, `runOutTick()`, `sleeve()`, `coverThud()`, `brush(level)`, `tipSnap()`, and `setDucked(true)` which silences all of it within 30 ms (used while Spotify sounds). Proof: unit tests against a recording fake of `AudioContext` assert which nodes are created, their envelopes, and that nothing is scheduled while ducked.
   Files: `src/audio/sfx.ts`, `src/audio/sfx.test.ts`, `src/audio/testing/fakeAudioContext.ts`.
 
-- [ ] **T5. Spotify source.** Waits for T0.
+- [x] **T5. Spotify source.** Waits for T0.
   The `spotify` `MusicSource`: loads `https://open.spotify.com/embed/iframe-api/v1` once, creates the controller in a host element, and implements `engage`, `disengage`, `setRate` and the events of `src/audio/types.ts` exactly as the spec's Spotify column says (sealed: plays only at speed; per-track `loadEntity`; first engage of a track seeks to the fraction once the real duration is known; `ended`, `external`, `blocked: gesture` after 2.5 s without playback, `blocked: unavailable` when the script fails within 8 s). Proof: unit tests against `src/audio/testing/fakeSpotifyApi.ts`, a fake that replays the event shapes recorded from the real one (see "Facts worth keeping").
   Files: `src/audio/sources/spotify.ts`, its test, `src/audio/testing/fakeSpotifyApi.ts`.
 
 - [ ] **T6. Spotify data for the record list.** Waits for T0.
-  For each album in `src/data/curated.ts`, the Spotify album id and, per track, its URI, title and duration, written to `src/data/spotify.json`. Looked up through the Spotify connector, read only. Proof: every curated album has an entry; every track has a `spotify:track:` URI and a duration above 20 s.
+  For each album in `src/data/curated.ts`, the Spotify album id and, per track, its URI, title and duration, written to files in `src/data/spotify/`. Looked up through the Spotify connector, read only. Proof: every curated album has an entry; every track has a `spotify:track:` URI and a duration above 20 s.
   Files: `src/data/spotify.json`.
 
-- [ ] **T7. Catalogue script.** Waits for T6 and T8.
-  `pnpm catalog` merges `curated.ts`, `spotify.json` and `house.json` into `src/data/catalog.json` in the shape of `src/data/types.ts`: sides split in half by running time, MusicBrainz release-group id and Cover Art Archive `front-500` URL per album, three fallback colours taken from the cover. One request a second to MusicBrainz with a generic User-Agent. Proof: unit tests for the side split and the colour picker; the script's output validates against the types; every record has two sides or, for 78s, one track per side.
+- [x] **T7. Catalogue script.** Waits for T6 and T8.
+  `pnpm catalog` merges `curated.ts`, the files in `src/data/spotify/` and `house.json` into `src/data/catalog.json` in the shape of `src/data/types.ts`: sides split in half by running time, MusicBrainz release-group id and Cover Art Archive `front-500` URL per album, three fallback colours taken from the cover. One request a second to MusicBrainz with a generic User-Agent. Proof: unit tests for the side split and the colour picker; the script's output validates against the types; every record has two sides or, for 78s, one track per side.
   Files: `scripts/build-catalog.ts`, `scripts/lib/*.ts` with tests, `src/data/catalog.json`.
 
-- [ ] **T8. House recordings.** Waits for T0.
+- [x] **T8. House recordings.** Waits for T0.
   Eight public-domain sides (US: first published 1925 or earlier, the recording itself and the composition), early jazz and blues, as four double-sided 78s. Each downloaded from Wikimedia Commons or the Library of Congress, transcoded to mono AAC `.m4a` at 96 kbps and 44.1 kHz with ffmpeg, peak-normalised to -1 dBFS, silence trimmed. `src/data/house.json` records per side: title, performer, year, original label and catalogue number, source page URL, the licence statement shown there, duration. Proof: each file plays, lasts between 2 and 4.5 minutes, and its source page states public domain.
   Files: `public/audio/78/*.m4a`, `src/data/house.json`.
 
-- [ ] **T9. World core and looks.** Waits for T0.
+- [x] **T9. World core and looks.** Waits for T0.
   Renderer (WebGPU, WebGL2 fallback), loop, resize, quality steps, camera rig with the six stations and damped flights, pointer interaction (hover, click, drag on registered parts), the look layer with the Studio look (materials for every slot, lights, environment, post-processing) and live switching. Proof: the viewer shows the test parts in the Studio look at 60 fps on this Mac; hover and click reach a registered part; switching the look re-materials the scene.
   Files: `src/world/World.ts`, `camera.ts`, `interaction.ts`, `quality.ts`, `look/*.ts`, `build.ts`.
 
-- [ ] **T10. Deck model.** Waits for T9.
+- [x] **T10. Deck model.** Waits for T9.
   The turntable of the spec's deck table as code-built parts with correct pivots, and `DeckView.update(state, dt)` that poses every part from the simulation state. Proof: viewer screenshots of the deck in each pose (cover open and closed, arm at rest, over the lead-in, at the run-out, lifted and lowered, each tip, power on and off).
   Files: `src/world/deck/*.ts`.
 
@@ -102,38 +103,38 @@ Rules for every task: TypeScript strict; named imports only (no `import * as`, l
   Canvas generators from `src/world/types.ts`: record label, groove map for a side layout (bands and gaps), generated front cover, back cover with the track list, spine, paper sleeve for 78s. Deterministic for the same input. Proof: unit tests for the layout maths (text fitting, band radii to pixels); viewer page `?part=textures` shows all six for one LP and one 78.
   Files: `src/world/records/textures/*.ts` with tests.
 
-- [ ] **T12. Records, jackets and crates.** Waits for T9 and T11.
+- [x] **T12. Records, jackets and crates.** Waits for T9 and T11.
   Vinyl and shellac discs, jackets with inner sleeves, crates with genre dividers and the riffle motion, the jacket stand, the cover loader with fallback, and the hand choreography: pull out, hold up, turn over, put back, record out of sleeve to platter, flip, put away. Proof: viewer screenshots of each step; unit tests for the riffle maths.
   Files: `src/world/records/*.ts`, `src/world/choreo/*.ts`.
 
-- [ ] **T13. Room.** Waits for T9.
+- [x] **T13. Room.** Waits for T9.
   Sideboard, wall, floor, rug, window with sky, lamp (switchable), plant, amplifier (two VU needles, volume knob, power and input lamps), two speakers with moving cones, dust motes. Each returns a typed handle as declared in `src/world/types.ts`. Proof: viewer screenshots per model and of the whole room.
   Files: `src/world/room/*.ts`.
 
-- [ ] **T14. Tips.** Waits for T10.
+- [x] **T14. Tips.** Waits for T10.
   The tray with four styluses and the swap choreography; tone and groove type per tip come from `src/sim/types.ts`. Proof: viewer screenshots of the swap; state machine tests already cover the rules.
   Files: `src/world/deck/tips.ts`.
 
-- [ ] **T15. Brush and dust.** Waits for T10 and T12.
+- [x] **T15. Brush and dust.** Waits for T10 and T12.
   The brush on its stand, the sweep choreography, dust specks on the record that thin out under the brush. Proof: viewer screenshots before, during and after.
   Files: `src/world/deck/brush.ts`, `src/world/records/dust.ts`.
 
-- [ ] **T16. Interface.** Waits for T0.
+- [x] **T16. Interface.** Waits for T0.
   React components over the canvas, reading `src/state/types.ts` and calling its actions: entry screen, hint line, contextual actions, station switcher, Spotify card dock, house "now playing" card with credits, library list (search, genres), deck controls for keyboard users, settings (look, quality, sound), help, toasts, the no-WebGL page. Keyboard shortcuts from the spec. Proof: component tests (render, click, the right action is called; focus order; reduced motion).
   Files: `src/ui/*.tsx`, `src/ui/*.test.tsx`, `src/styles.css`.
 
-- [ ] **T17. Wiring.** Waits for T2, T3, T4, T5, T7, T9 to T16.
+- [x] **T17. Wiring.** Waits for T2, T3, T4, T5, T7, T9 to T16.
   The controller that connects simulation, world, audio, sources, interface and storage; deep links; tab visibility; the hand queue (one manipulation at a time). Proof: unit tests for the hand queue and persistence; everything in "Every case" reachable in the running app.
   Files: `src/app/*.ts`.
 
-- [ ] **T18. Toon and Night looks.** Waits for T9.
+- [x] **T18. Toon and Night looks.** Waits for T9.
   Toon: cel shading and ink outlines. Night: dark room, emissive accents, bloom. Proof: viewer screenshots of the deck in each.
   Files: `src/world/look/toon.ts`, `src/world/look/night.ts`.
 
-- [ ] **T19. End-to-end tests and frame rate.** Waits for T17.
+- [x] **T19. End-to-end tests and frame rate.** Waits for T17.
   Playwright: the two paths of the spec (house record, Spotify record against the fake API), driven through the keyboard controls and checked through `window.__tt` (test builds only). Frame rate per quality step written into this plan.
   Files: `e2e/*.spec.ts`, `playwright.config.ts`.
 
-- [ ] **T20. Docs.** Waits for T17.
+- [x] **T20. Docs.** Waits for T17.
   `README.md` (what it is, how to run, credits and licences of the recordings, the rules for Spotify), `CLAUDE.md` kept current.
   Files: `README.md`, `CLAUDE.md`.
