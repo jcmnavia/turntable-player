@@ -83,6 +83,21 @@ describe('keyboard shortcuts', () => {
     expect(called(actions)).toEqual([['setPanel', 'none']]);
   });
 
+  it('Escape hurries a hand-over, and stays where it is', () => {
+    const {actions} = room({handingOver: true});
+    expect(press('Escape')).toBe(false);
+    expect(called(actions)).toEqual([['skip']]);
+  });
+
+  it('Escape closes a panel open during a hand-over first, and hurries it the next time', () => {
+    const {actions} = room({handingOver: true, panel: 'help'});
+    press('Escape');
+    expect(called(actions)).toEqual([['setPanel', 'none']]);
+    act(() => useApp.setState({panel: 'none'}));
+    press('Escape');
+    expect(called(actions)).toEqual([['setPanel', 'none'], ['skip']]);
+  });
+
   it.each([
     ['an input', '<input />'],
     ['a textarea', '<textarea></textarea>'],

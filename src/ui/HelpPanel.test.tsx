@@ -59,7 +59,7 @@ describe('help', () => {
       '1 2 3Speed 33, 45, 78',
       'KDeck controls',
       'R /Records',
-      'EscClose the panel, or back to the room',
+      'EscClose the panel, hurry a record change, or back to the room',
     ]);
   });
 

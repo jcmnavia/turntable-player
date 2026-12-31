@@ -61,10 +61,11 @@ export const SHORTCUTS: readonly Shortcut[] = [
   {
     keys: ['escape'],
     show: ['Esc'],
-    label: 'Close the panel, or back to the room',
-    run: ({panel, actions}) => {
-      if (panel === 'none') actions.goTo('overview');
-      else actions.setPanel('none');
+    label: 'Close the panel, hurry a record change, or back to the room',
+    run: ({panel, handingOver, actions}) => {
+      if (panel !== 'none') actions.setPanel('none');
+      else if (handingOver) actions.skip();
+      else actions.goTo('overview');
     },
   },
 ];
