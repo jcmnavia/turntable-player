@@ -50,6 +50,8 @@ describe('panels', () => {
     await userEvent.keyboard('{Escape}');
     expect(actions.setPanel).toHaveBeenCalledTimes(2);
     expect(actions.setPanel).toHaveBeenLastCalledWith('none');
+    // One Escape does one thing: it does not also send the camera to the room.
+    expect(actions.goTo).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(button(name)).toHaveFocus();
   });
@@ -63,13 +65,13 @@ describe('panels', () => {
     expect(button('Help')).toHaveFocus();
   });
 
-  it('leaves the focus alone when closed while it is elsewhere', async () => {
+  it('gives the focus back even after it has dropped to the page', async () => {
     renderRoom();
     await userEvent.click(button('Settings'));
-    expect(dialog()).toContainElement(document.activeElement as HTMLElement);
-    button('Room').focus();
+    act(() => (document.activeElement as HTMLElement).blur());
+    expect(document.body).toHaveFocus();
     act(() => useApp.setState({panel: 'none'}));
-    expect(button('Room')).toHaveFocus();
+    expect(button('Settings')).toHaveFocus();
   });
 
   it('starts the library in its search field', async () => {

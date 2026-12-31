@@ -20,8 +20,8 @@ export function Panel({panel, children}: {panel: PanelId; children: ReactNode}) 
     const wanted = touch ? null : dialog.querySelector<HTMLElement>('[data-autofocus]');
     (wanted ?? dialog).focus();
     return () => {
-      // Only if the focus is still ours: a click elsewhere may have moved it already.
-      if (dialog.contains(document.activeElement) && opener instanceof HTMLElement) opener.focus();
+      // If another control has the focus by now, React hands it back to that one after this.
+      if (opener instanceof HTMLElement) opener.focus();
     };
   }, []);
 

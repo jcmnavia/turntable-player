@@ -12,8 +12,10 @@ import {StationSwitcher} from './StationSwitcher';
 import {Toasts} from './Toasts';
 import {TopBar} from './TopBar';
 import {Unsupported} from './Unsupported';
+import {useShortcuts} from './useShortcuts';
 
 export function App() {
+  useShortcuts();
   const phase = useApp((s) => s.phase);
   const panel = useApp((s) => s.panel);
   const reducedMotion = useApp((s) => s.reducedMotion);
