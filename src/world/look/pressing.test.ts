@@ -33,8 +33,8 @@ describe('opacityOf', () => {
   });
 
   it.each([
-    [0.25, 0.78, 0.923],
-    [0.85, 0.252, 0.7382],
+    [0.25, 0.7675, 0.918625],
+    [0.85, 0.2095, 0.723325],
   ])('lets less through where the second colour lies (clear %f)', (clear, first, second) => {
     const opacity = opacityOf({...solid, clear});
     expect(opacity.first).toBeCloseTo(first, 9);

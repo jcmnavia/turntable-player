@@ -229,13 +229,14 @@ function press(
   cut: Node<'float'> | null,
 ): void {
   const vinyl = pressed(pressing);
-  const rgb = cut ? vinyl.color.mul(mix(float(1.15), float(1), cut)) : vinyl.color;
+  // Where a groove is cut the colour is a shade deeper than on the smooth vinyl beside it.
+  const rgb = cut ? vinyl.color.mul(mix(float(1.04), float(0.9), cut)) : vinyl.color;
   // The shadow pass reads the alpha of a transparent material's colour.
   material.colorNode = vec4(rgb, 1);
   if (!seeThrough(pressing)) return;
   material.transparent = true;
   // A cut groove scatters, and seen at a flat angle the record mirrors more than it shows.
-  const scattered = cut ? mix(vinyl.opacity, float(1), cut.mul(0.22)) : vinyl.opacity;
+  const scattered = cut ? mix(vinyl.opacity, float(1), cut.mul(0.1)) : vinyl.opacity;
   // Kept at zero or above: head-on, rounding can take it a hair below, and a power of that is anyone's guess.
   const glance = normalView.dot(positionViewDirection).abs().oneMinus().max(0).pow(3);
   material.opacityNode = mix(scattered, float(1), glance.mul(0.7));

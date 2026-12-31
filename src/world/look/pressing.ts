@@ -6,6 +6,7 @@
 
 import {Color, type Node} from 'three/webgpu';
 import {
+  cos,
   float,
   length,
   max,
@@ -13,6 +14,7 @@ import {
   mx_noise_float,
   mx_worley_noise_float_2d,
   positionLocal,
+  sin,
   smoothstep,
   step,
   uniform,
@@ -21,7 +23,7 @@ import {
 import type {Pressing, PressingPattern} from '../../data/types';
 
 /** Share of its opacity that vinyl as clear as glass lets go of. */
-const CLEARED = 0.88;
+const CLEARED = 0.93;
 /** How much of that clearness the second colour has: less shows through where it lies. */
 const SECOND_CLEAR = 0.35;
 
@@ -48,9 +50,20 @@ export function seedOf({color, second, pattern}: Pressing): number {
 /** The share of the second colour, 0..1, at `at`; `offset` moves the pattern about. */
 type Share = (at: Node<'vec2'>, offset: Node<'vec2'>) => Node<'float'>;
 
-/** Soft, smoky veins: noise bent by more noise. */
+/** How far the veins of a marble turn about the spindle on their way out, in radians a metre. */
+const SWIRL = 15;
+
+/**
+ * Soft, smoky veins. The press squeezes the vinyl outwards and round, so they run in arcs about
+ * the spindle: noise bent by more noise, wound into a spiral and drawn out along it.
+ */
 const marble: Share = (at, offset) => {
-  const p = at.mul(9).add(offset);
+  const turn = length(at).mul(SWIRL);
+  const wound = vec2(
+    at.x.mul(cos(turn)).sub(at.y.mul(sin(turn))),
+    at.x.mul(sin(turn)).add(at.y.mul(cos(turn))),
+  );
+  const p = wound.mul(vec2(6, 13)).add(offset);
   const warp = vec2(mx_noise_float(p), mx_noise_float(p.add(vec2(5.2, 1.3))));
   const veins = mx_noise_float(p.mul(1.8).add(warp.mul(1.4)));
   const fine = mx_noise_float(p.mul(6).add(warp.mul(2)));
@@ -64,8 +77,8 @@ const splash: Share = (at, offset) => {
     .add(mx_noise_float(at.mul(55).add(offset)).mul(0.004));
   const d = length(at).add(wobble);
   const inside = smoothstep(0.088, 0.1, d).oneMinus();
-  // Paler towards the label, full in a ring before the edge.
-  return inside.mul(mix(float(0.72), float(1), smoothstep(0.045, 0.085, d)));
+  // A little paler towards the label, full in a ring before the edge.
+  return inside.mul(mix(float(0.9), float(1), smoothstep(0.045, 0.085, d)));
 };
 
 /** Drops, small and large: a disc around some of the points of two scatterings. */

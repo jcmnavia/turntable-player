@@ -1,37 +1,28 @@
 import {Group} from 'three/webgpu';
+import {catalog} from '../../data/catalog';
 import type {Pressing} from '../../data/types';
 import {FORMATS} from '../../sim/constants';
 import {layoutSide} from '../../sim/groove';
 import {disc} from '../geo';
+import {seeThrough} from '../look/pressing';
 import type {ViewerParts} from '../types';
 import {buildDisc, grooveTexture} from './disc';
 import {grooveProfile} from './textures';
 
-const ORANGE: Pressing = {
-  name: 'Neon orange vinyl',
-  color: '#ff5412',
-  pattern: 'plain',
-  clear: 0.25,
-};
-const BLUE_SPLASH: Pressing = {
-  name: 'Clear vinyl with a blue splash',
-  color: '#e9f1f2',
-  pattern: 'splash',
-  second: '#2f8fd8',
-  clear: 0.85,
+/** What the records of the catalogue are pressed in, each kind once. */
+const IN_THE_CRATES = catalog.records.flatMap(({pressing}) => (pressing ? [pressing] : []));
+/** No record has one yet, so the pattern would not be seen anywhere else. */
+const SPLATTER: Pressing = {
+  name: 'White vinyl with red splatter',
+  color: '#e6e0d2',
+  pattern: 'splatter',
+  second: '#c8202a',
 };
 
-/** One of each pattern, solid and clear, and black: two rows of three, left to right. */
-const PRESSED: (Pressing | undefined)[] = [
-  undefined,
-  ORANGE,
-  BLUE_SPLASH,
-  {name: 'Gold and green marbled vinyl', color: '#a9862c', pattern: 'marble', second: '#4f7a1f'},
-  {name: 'Brown marbled vinyl', color: '#7a3b14', pattern: 'marble', second: '#1c0d07'},
-  {name: 'White vinyl with red splatter', color: '#f2efe8', pattern: 'splatter', second: '#c8202a'},
-];
-/** The two see-through ones again, standing up behind, to look through. */
-const UPRIGHT = [BLUE_SPLASH, ORANGE];
+/** Black, then every pressing: rows of three, left to right. */
+const PRESSED: (Pressing | undefined)[] = [undefined, ...IN_THE_CRATES, SPLATTER];
+/** The see-through ones again, standing up behind, to look through. */
+const UPRIGHT = IN_THE_CRATES.filter(seeThrough);
 
 const MAT = {radius: 0.16, height: 0.003};
 const LABEL = '#e8e2d2';
@@ -63,7 +54,8 @@ export const parts: ViewerParts = {
         const root = record(pressing);
         // Side A to the front, the lowest point just off the floor.
         root.rotation.x = Math.PI / 2;
-        root.position.set((index - 0.5) * 0.36, 0.02 + FORMATS.lp12.outerRadius, -0.44);
+        const x = (index - (UPRIGHT.length - 1) / 2) * 0.36;
+        root.position.set(x, 0.02 + FORMATS.lp12.outerRadius, -0.44);
         group.add(root);
       });
       return group;

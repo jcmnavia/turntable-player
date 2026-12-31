@@ -48,7 +48,7 @@ export const CURATED: readonly CuratedAlbum[] = [
     title: 'Cleopatra',
     year: 2016,
     genre: 'indie',
-    pressing: {name: 'Neon orange vinyl', color: '#ff5412', pattern: 'plain', clear: 0.25},
+    pressing: {name: 'Neon orange vinyl', color: '#ff5500', pattern: 'plain', clear: 0.15},
   },
 
   // Pop
@@ -114,9 +114,9 @@ export const CURATED: readonly CuratedAlbum[] = [
     genre: 'soundtrack',
     pressing: {
       name: 'Gold and green marbled vinyl',
-      color: '#a9862c',
+      color: '#9a7826',
       pattern: 'marble',
-      second: '#4f7a1f',
+      second: '#456f1c',
     },
   },
   {
@@ -126,7 +126,7 @@ export const CURATED: readonly CuratedAlbum[] = [
     genre: 'soundtrack',
     pressing: {
       name: 'Brown marbled vinyl',
-      color: '#7a3b14',
+      color: '#84421a',
       pattern: 'marble',
       second: '#1c0d07',
     },
