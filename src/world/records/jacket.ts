@@ -34,6 +34,10 @@ const WINDOW = 0.042;
  * two fight for the same pixels and the card shows through in stripes.
  */
 const PRINT_GAP = 0.0005;
+/** Radius of the window in each sheet of an LP's inner sleeve, a little inside the label. */
+const INNER_WINDOW = 0.043;
+/** How far each sheet of that sleeve stands from the jacket's middle, just clear of the record. */
+const INNER_GAP = FORMATS.lp12.thickness / 2 + 0.0004;
 
 export interface JacketModel {
   record: CatalogRecord;
@@ -128,8 +132,15 @@ export function buildJacket(ctx: BuildContext, record: CatalogRecord): JacketMod
   if (isLp) {
     inner = new Group();
     inner.name = 'inner';
-    const paper = ctx.part(roundedBox(size - 0.012, size - 0.012, 0.0011, 0.0004, 1), 'paper');
-    inner.add(paper);
+    const sheet = windowed(size - 0.012, INNER_WINDOW);
+    const sheetFront = ctx.part(sheet, 'paper');
+    sheetFront.name = 'sheet:front';
+    sheetFront.position.z = INNER_GAP;
+    const sheetBack = ctx.part(sheet, 'paper');
+    sheetBack.name = 'sheet:back';
+    sheetBack.rotation.y = Math.PI;
+    sheetBack.position.z = -INNER_GAP;
+    inner.add(sheetFront, sheetBack);
     inner.visible = false;
     root.add(inner);
   }
