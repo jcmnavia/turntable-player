@@ -458,6 +458,35 @@ describe('the user inside the card', () => {
     expect(newCalls()).toEqual(['seek 7.818', 'resume']);
   });
 
+  it('reports each new play while the needle is up', async () => {
+    const {fake, ready, run, signals} = setup();
+    await ready();
+    fake.userPressPlay();
+    run(2000);
+    fake.userPressPause();
+    fake.userPressPlay();
+    run(2000);
+    expect(signals()).toEqual([
+      {type: 'external', playing: true},
+      {type: 'external', playing: true},
+    ]);
+  });
+
+  it('leaves the needle down when the card is paused below speed', async () => {
+    const {fake, source, ready, run, clock, signals} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(3000);
+    source.setRate(0);
+    clock.advance(3000);
+
+    fake.userPressPlay();
+    run(2000);
+    fake.userPressPause();
+    expect(signals()).toEqual([]);
+    expect(source.getTransport().engaged).toBe(true);
+  });
+
   it('reports a pause, then the next play', async () => {
     const {fake, source, ready, run, signals} = setup();
     await ready();
@@ -695,7 +724,8 @@ describe('a player that cannot be loaded', () => {
   it('only retries after a failure', async () => {
     const {source, ready, newCalls} = setup();
     await ready();
-    await ready();
+    // Another track than the one a fresh load would put in the player.
+    source.engage({track: 1, fraction: 0});
     newCalls();
     source.retry();
     await flush();
