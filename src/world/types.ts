@@ -70,6 +70,11 @@ export interface MaterialOptions {
   doubleSided?: boolean;
   /** The map's alpha cuts the surface out: printed legends, decals. */
   cutout?: boolean;
+  /**
+   * Lies flat on another part, like a record's label: a look that draws outlines gives it none
+   * of its own.
+   */
+  inkless?: boolean;
 }
 
 /** Handed to every model builder. */
