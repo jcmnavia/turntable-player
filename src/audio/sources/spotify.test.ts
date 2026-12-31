@@ -1,0 +1,560 @@
+// @vitest-environment jsdom
+import {describe, expect, it} from 'vitest';
+import {createFakeSpotify, type FakeSpotifyOptions} from '../testing/fakeSpotifyApi';
+import type {SourceEvent, SourceTrack} from '../types';
+import {createSpotifySource, type SpotifyOptions} from './spotify';
+
+const A = 'spotify:track:a';
+const B = 'spotify:track:b';
+const TRACKS: SourceTrack[] = [
+  {title: 'A', duration: 200, spotifyUri: A},
+  {title: 'B', duration: 180, spotifyUri: B},
+];
+
+/** A clock that only moves when told to, with the timers that hang off it. */
+function manualClock() {
+  let time = 0;
+  let id = 0;
+  const timers = new Map<number, {at: number; fn: () => void}>();
+  return {
+    now: () => time,
+    setTimeout: (fn: () => void, ms: number) => {
+      timers.set(++id, {at: time + ms, fn});
+      return id;
+    },
+    clearTimeout: (handle: unknown) => {
+      timers.delete(handle as number);
+    },
+    advance(ms: number) {
+      time += ms;
+      for (const [key, timer] of [...timers]) {
+        if (timer.at > time) continue;
+        timers.delete(key);
+        timer.fn();
+      }
+    },
+    pending: () => timers.size,
+  };
+}
+
+/** Lets every settled promise run. */
+const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+function setup(fakeOptions: FakeSpotifyOptions = {}, options: SpotifyOptions = {}) {
+  const fake = createFakeSpotify(fakeOptions);
+  const clock = manualClock();
+  const source = createSpotifySource({loadApi: async () => fake.api, ...clock, ...options});
+  const host = document.createElement('div');
+  const events: SourceEvent[] = [];
+  source.subscribe((event) => events.push(event));
+
+  /** Moves the clock and the player together. */
+  const run = (ms: number) => {
+    for (let left = ms; left > 0; left -= 20) {
+      const step = Math.min(20, left);
+      clock.advance(step);
+      fake.advance(step);
+    }
+  };
+
+  const load = async (tracks: readonly SourceTrack[] = TRACKS) => {
+    const loading = source.load(tracks);
+    await flush();
+    fake.advance(0);
+    await loading;
+  };
+
+  /** Mounted, loaded and at speed: ready for the needle. */
+  const ready = async () => {
+    source.mount(host);
+    await load();
+    source.setRate(1);
+  };
+
+  const of = <T extends SourceEvent['type']>(type: T) =>
+    events.filter((event): event is Extract<SourceEvent, {type: T}> => event.type === type);
+  /** Every event that is not a transport. */
+  const signals = () => events.filter((event) => event.type !== 'transport');
+  /** The calls made since the last time this was asked. */
+  const newCalls = () => fake.calls.splice(0);
+
+  return {fake, clock, source, host, events, run, load, ready, of, signals, newCalls};
+}
+
+describe('mount and load', () => {
+  it('creates the controller in a child div of the host and resolves after ready', async () => {
+    const {fake, source, host} = setup();
+    const made: unknown[] = [];
+    const create = fake.api.createController;
+    fake.api.createController = (element, options, callback) => {
+      made.push({tag: element.tagName, inHost: element.parentElement === host, ...options});
+      create(element, options, callback);
+    };
+    source.mount(host);
+
+    let resolved = false;
+    const loading = source.load(TRACKS).then(() => (resolved = true));
+    await flush();
+    expect(made).toEqual([{tag: 'DIV', inHost: true, uri: A, width: '100%', height: 152}]);
+    expect(resolved).toBe(false);
+
+    fake.advance(0);
+    await loading;
+    expect(resolved).toBe(true);
+  });
+
+  it('waits for mount', async () => {
+    const {fake, source, host} = setup();
+    const loading = source.load(TRACKS);
+    await flush();
+    expect(fake.elements).toHaveLength(0);
+
+    source.mount(host);
+    await flush();
+    fake.advance(0);
+    await loading;
+    expect(fake.elements).toHaveLength(1);
+  });
+
+  it('keeps one controller and loads the first track of a later side', async () => {
+    const {fake, ready, load, newCalls} = setup();
+    await ready();
+    newCalls();
+
+    await load(TRACKS);
+    expect(newCalls()).toEqual([]);
+
+    await load([TRACKS[1]]);
+    expect(newCalls()).toEqual([`loadUri ${B} 0`]);
+    expect(fake.elements).toHaveLength(1);
+  });
+
+  it('rejects a track without a spotifyUri', async () => {
+    const {source} = setup();
+    await expect(source.load([...TRACKS, {title: 'C', duration: 100}])).rejects.toThrow(
+      'track has no spotifyUri',
+    );
+  });
+
+  it('accepts the same host twice and throws for another', () => {
+    const {source, host} = setup();
+    source.mount(host);
+    expect(() => source.mount(host)).not.toThrow();
+    expect(() => source.mount(document.createElement('div'))).toThrow();
+  });
+
+  it('is a sealed Spotify source that starts silent', () => {
+    const {source} = setup();
+    expect(source.kind).toBe('spotify');
+    expect(source.sealed).toBe(true);
+    expect(source.getTransport()).toEqual({
+      engaged: false,
+      playing: false,
+      buffering: false,
+      track: 0,
+      fraction: 0,
+      time: 0,
+      duration: 0,
+    });
+  });
+});
+
+describe('engage', () => {
+  it('plays at speed and reports the position as a fraction of the clip', async () => {
+    const {source, ready, run, of, newCalls} = setup();
+    await ready();
+    newCalls();
+
+    source.engage({track: 0, fraction: 0});
+    expect(newCalls()).toEqual(['play']);
+    run(40);
+    expect(source.getTransport()).toMatchObject({buffering: true, playing: false});
+    run(2700);
+
+    expect(source.getTransport()).toEqual({
+      engaged: true,
+      playing: true,
+      buffering: false,
+      track: 0,
+      fraction: expect.closeTo(2000 / 15636, 9),
+      time: 2,
+      duration: 15.636,
+    });
+    expect(of('transport').at(-1)?.transport).toEqual(source.getTransport());
+    expect(newCalls()).toEqual([]);
+  });
+
+  it('names the wanted track while the player does not', async () => {
+    const {source, ready} = setup();
+    await ready();
+    source.engage({track: 1, fraction: 0});
+    expect(source.getTransport()).toMatchObject({engaged: true, track: 1, fraction: 0});
+  });
+
+  it('does nothing before a successful load', () => {
+    const {fake, source} = setup();
+    source.setRate(1);
+    source.engage({track: 0, fraction: 0});
+    expect(fake.calls).toEqual([]);
+    expect(source.getTransport().engaged).toBe(false);
+  });
+
+  it('seeks once to the wanted point when the duration arrives', async () => {
+    const {source, ready, run, newCalls} = setup();
+    await ready();
+    newCalls();
+
+    source.engage({track: 0, fraction: 0.5});
+    expect(newCalls()).toEqual(['play']);
+    run(3000);
+    expect(newCalls()).toEqual(['seek 7.818']);
+  });
+
+  it('starts the next track at the wanted point using the clip length it has seen', async () => {
+    const {source, ready, run, newCalls} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(1000);
+    newCalls();
+
+    source.engage({track: 1, fraction: 0.5});
+    const [load, ...rest] = newCalls();
+    const [method, uri, startAt] = load.split(' ');
+    expect([method, uri]).toEqual(['loadUri', B]);
+    expect(Number(startAt)).toBeCloseTo(7.818, 2);
+    expect(rest).toEqual(['play']);
+  });
+
+  it('lands halfway through the whole track when signed in', async () => {
+    const {source, ready, run} = setup({signedIn: true, fullMs: {[A]: 200_000}});
+    await ready();
+    source.engage({track: 0, fraction: 0.5});
+    run(100);
+    expect(source.getTransport()).toMatchObject({time: 100, duration: 200, fraction: 0.5});
+  });
+
+  it('seeks and resumes a track it has already played', async () => {
+    const {source, ready, run, newCalls} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(3000);
+    source.disengage();
+    run(2000);
+    newCalls();
+
+    source.engage({track: 0, fraction: 0.5});
+    expect(newCalls()).toEqual(['seek 7.818', 'resume']);
+    run(100);
+    expect(source.getTransport()).toMatchObject({engaged: true, time: 7.818});
+  });
+});
+
+describe('speed', () => {
+  it('waits for speed, pauses below it and resumes', async () => {
+    const {source, host, load, run, newCalls} = setup();
+    source.mount(host);
+    await load();
+    newCalls();
+
+    source.setRate(0.5);
+    source.engage({track: 0, fraction: 0});
+    expect(newCalls()).toEqual([]);
+
+    source.setRate(1);
+    expect(newCalls()).toEqual(['play']);
+    run(3000);
+
+    source.setRate(0.5);
+    expect(newCalls()).toEqual(['pause']);
+    expect(source.getTransport().engaged).toBe(true);
+    run(2000);
+
+    source.setRate(1);
+    expect(newCalls()).toEqual(['resume']);
+  });
+
+  it('counts 3 % either side as speed', async () => {
+    const {source, ready, newCalls} = setup();
+    await ready();
+    source.setRate(0);
+    newCalls();
+    source.engage({track: 0, fraction: 0});
+
+    source.setRate(0.96);
+    source.setRate(1.04);
+    expect(newCalls()).toEqual([]);
+    source.setRate(0.975);
+    expect(newCalls()).toEqual(['play']);
+  });
+});
+
+describe('end of a track', () => {
+  it('says ended once and nothing about the user', async () => {
+    const {source, ready, run, signals} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(20_000);
+    expect(signals()).toEqual([{type: 'ended', track: 0}]);
+    expect(source.getTransport().engaged).toBe(false);
+  });
+
+  it('says ended a little before the last millisecond', async () => {
+    const {source, ready, run, signals} = setup({previewMs: 2300});
+    await ready();
+    source.engage({track: 1, fraction: 0});
+    // Updates at position 0, 1000 and 2000: the last one is 300 ms short of the end.
+    run(2700);
+    expect(signals()).toEqual([{type: 'ended', track: 1}]);
+  });
+
+  it('lets the next track start as soon as it hears about the end', async () => {
+    const {source, ready, run, signals} = setup();
+    await ready();
+    source.subscribe((event) => {
+      if (event.type === 'ended' && event.track === 0) source.engage({track: 1, fraction: 0});
+    });
+    source.engage({track: 0, fraction: 0});
+    run(20_000);
+    expect(signals()).toEqual([{type: 'ended', track: 0}]);
+    expect(source.getTransport()).toMatchObject({engaged: true, playing: true, track: 1});
+  });
+});
+
+describe('the user inside the card', () => {
+  it('reports a play once, and joins it without touching the player', async () => {
+    const {fake, source, ready, run, signals, newCalls} = setup();
+    await ready();
+    newCalls();
+
+    fake.userPressPlay();
+    run(3000);
+    expect(signals()).toEqual([{type: 'external', playing: true}]);
+
+    const {fraction} = source.getTransport();
+    source.engage({track: 0, fraction});
+    run(2000);
+    expect(newCalls()).toEqual([]);
+    expect(source.getTransport()).toMatchObject({engaged: true, playing: true});
+  });
+
+  it('joins a play that was found before the platter reached speed', async () => {
+    const {fake, source, host, load, run, newCalls} = setup();
+    source.mount(host);
+    await load();
+    newCalls();
+    fake.userPressPlay();
+    run(1000);
+
+    source.engage({track: 0, fraction: 0});
+    source.setRate(1);
+    expect(newCalls()).toEqual([]);
+  });
+
+  it('moves the player when the needle lands elsewhere in that track', async () => {
+    const {fake, source, ready, run, newCalls} = setup();
+    await ready();
+    fake.userPressPlay();
+    run(3000);
+    newCalls();
+
+    source.engage({track: 0, fraction: 0.5});
+    expect(newCalls()).toEqual(['seek 7.818', 'resume']);
+  });
+
+  it('reports a pause, then the next play', async () => {
+    const {fake, source, ready, run, signals} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(3000);
+
+    fake.userPressPause();
+    expect(signals()).toEqual([{type: 'external', playing: false}]);
+    expect(source.getTransport().engaged).toBe(false);
+
+    fake.userPressPlay();
+    run(2000);
+    expect(signals()).toEqual([
+      {type: 'external', playing: false},
+      {type: 'external', playing: true},
+    ]);
+  });
+
+  it('does not take our own disengage for the user', async () => {
+    const {source, ready, run, signals, newCalls} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(3000);
+    newCalls();
+
+    source.disengage();
+    run(2000);
+    expect(newCalls()).toEqual(['pause']);
+    expect(signals()).toEqual([]);
+    expect(source.getTransport()).toMatchObject({engaged: false, playing: false});
+  });
+});
+
+describe('a browser that wants a tap', () => {
+  it('says blocked after 2.5 s, and unblocked once the user taps', async () => {
+    const {fake, source, ready, run, signals} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0.5});
+
+    run(2480);
+    expect(signals()).toEqual([]);
+    run(20);
+    expect(signals()).toEqual([{type: 'blocked', reason: 'gesture'}]);
+    run(5000);
+    expect(signals()).toHaveLength(1);
+
+    fake.userPressPlay();
+    run(1000);
+    expect(signals()).toEqual([{type: 'blocked', reason: 'gesture'}, {type: 'unblocked'}]);
+    // The needle stayed down, so the deck carries on from the wanted point.
+    expect(fake.calls).toContain('seek 7.818');
+  });
+
+  it('says nothing when it plays in time, or when the needle leaves first', async () => {
+    const {source, ready, run, clock, signals} = setup();
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    run(5000);
+    expect(signals()).toEqual([]);
+
+    const blocked = setup({blockPlay: true});
+    await blocked.ready();
+    blocked.source.engage({track: 0, fraction: 0});
+    blocked.source.disengage();
+    blocked.run(5000);
+    expect(blocked.signals()).toEqual([]);
+    expect(clock.pending()).toBe(0);
+  });
+});
+
+describe('a player that cannot be loaded', () => {
+  const unavailable: SourceEvent = {type: 'blocked', reason: 'unavailable'};
+
+  it('says so when the script fails, and loads on retry', async () => {
+    const fake = createFakeSpotify();
+    let attempts = 0;
+    const loadApi = async () => {
+      if (++attempts === 1) throw new Error('no script');
+      return fake.api;
+    };
+    const {source, host, signals} = setup({}, {loadApi});
+    source.mount(host);
+
+    await expect(source.load(TRACKS)).rejects.toThrow('spotify unavailable');
+    expect(signals()).toEqual([unavailable]);
+
+    source.retry();
+    await flush();
+    fake.advance(0);
+    await flush();
+    expect(signals()).toEqual([unavailable, {type: 'unblocked'}]);
+    source.setRate(1);
+    source.engage({track: 0, fraction: 0});
+    expect(fake.calls).toEqual(['play']);
+  });
+
+  it('gives up after 8 s, and loads on retry', async () => {
+    const fake = createFakeSpotify();
+    let attempts = 0;
+    const loadApi = () =>
+      ++attempts === 1 ? new Promise<never>(() => {}) : Promise.resolve(fake.api);
+    const {source, host, clock, signals} = setup({}, {loadApi});
+    source.mount(host);
+
+    const loading = source.load(TRACKS);
+    const rejected = expect(loading).rejects.toThrow('spotify unavailable');
+    await flush();
+    clock.advance(7999);
+    expect(signals()).toEqual([]);
+    clock.advance(1);
+    await rejected;
+    expect(signals()).toEqual([unavailable]);
+
+    source.retry();
+    await flush();
+    fake.advance(0);
+    await flush();
+    expect(fake.elements).toHaveLength(1);
+    expect(clock.pending()).toBe(0);
+  });
+
+  it('only retries after a failure', async () => {
+    const {source, ready, newCalls} = setup();
+    await ready();
+    await ready();
+    newCalls();
+    source.retry();
+    await flush();
+    expect(newCalls()).toEqual([]);
+  });
+
+  it('adds the Spotify script to the page once, and again after it failed', async () => {
+    const fake = createFakeSpotify();
+    const scripts = () => [...document.head.querySelectorAll('script')];
+    const page = window as Window & {onSpotifyIframeApiReady?: (api: unknown) => void};
+    const first = createSpotifySource();
+    const second = createSpotifySource();
+    first.mount(document.createElement('div'));
+    second.mount(document.createElement('div'));
+
+    const failures = [first.load(TRACKS), second.load(TRACKS)].map((loading) =>
+      expect(loading).rejects.toThrow('spotify unavailable'),
+    );
+    await flush();
+    expect(scripts().map((s) => [s.src, s.async])).toEqual([
+      ['https://open.spotify.com/embed/iframe-api/v1', true],
+    ]);
+    scripts()[0].dispatchEvent(new Event('error'));
+    await Promise.all(failures);
+
+    first.retry();
+    await flush();
+    expect(scripts()).toHaveLength(1);
+    page.onSpotifyIframeApiReady?.(fake.api);
+    await flush();
+    expect(fake.elements).toHaveLength(1);
+    first.dispose();
+    second.dispose();
+  });
+});
+
+describe('dispose', () => {
+  it('destroys the player, drops its timers and tells subscribers nothing more', async () => {
+    const {fake, source, ready, clock, events, newCalls} = setup({blockPlay: true});
+    await ready();
+    source.engage({track: 0, fraction: 0});
+    newCalls();
+
+    source.dispose();
+    expect(newCalls()).toEqual(['destroy']);
+    expect(clock.pending()).toBe(0);
+    const heard = events.length;
+    fake.userPressPlay();
+    fake.advance(2000);
+    expect(events).toHaveLength(heard);
+  });
+
+  it('does not create a player that arrives after it', async () => {
+    const {fake, source, host} = setup();
+    source.mount(host);
+    void source.load(TRACKS).catch(() => {});
+    source.dispose();
+    await flush();
+    expect(fake.elements).toHaveLength(0);
+  });
+
+  it('stops telling a subscriber that unsubscribed', async () => {
+    const {source, ready, run} = setup();
+    await ready();
+    let count = 0;
+    const unsubscribe = source.subscribe(() => count++);
+    unsubscribe();
+    source.engage({track: 0, fraction: 0});
+    run(1000);
+    expect(count).toBe(0);
+  });
+});
