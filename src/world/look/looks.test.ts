@@ -137,6 +137,30 @@ describe.each([
     expect(look.material('vinyl', {pressing: {...ORANGE, color: '#123456'}})).not.toBe(material);
   });
 
+  it('tells two pressings apart by their pattern, their second colour and how clear they are', () => {
+    const look = create();
+    const marble: Pressing = {name: 'm', color: '#7a3b14', pattern: 'marble', second: '#1c0d07'};
+    const material = look.material('vinyl', {pressing: marble});
+    for (const other of [
+      {...marble, pattern: 'splatter' as const},
+      {...marble, second: '#1c0d08'},
+      {...marble, clear: 0.5},
+    ]) {
+      expect(look.material('vinyl', {pressing: other})).not.toBe(material);
+    }
+  });
+
+  it('leaves shellac as it is, whatever pressing it is handed', () => {
+    const look = create();
+    for (const options of [{}, {grooves: someGrooves()}]) {
+      const plain = look.material('shellac', options) as Coloured;
+      const handed = look.material('shellac', {...options, pressing: CLEAR}) as Coloured;
+      expect(handed.transparent).toBe(false);
+      expect(handed.opacityNode ?? null).toBeNull();
+      expect(handed.colorNode == null).toBe(plain.colorNode == null);
+    }
+  });
+
   it('colours a pressed record, body and playing surface', () => {
     const look = create();
     for (const options of [{}, {grooves: someGrooves()}]) {
@@ -272,6 +296,18 @@ describe('the toon look', () => {
     expect(inked(look.hover(clear))).toBe(false);
     expect(inked(look.hover(print))).toBe(false);
     expect(inked(look.hover(look.material('key')))).toBe(true);
+  });
+
+  it('leaves a part that lies flat on another without ink of its own', () => {
+    const look = createToonLook();
+    const map = new Texture();
+    expect(inked(look.material('paper', {map}))).toBe(true);
+    const label = look.material('paper', {map, inkless: true});
+    expect(inked(label)).toBe(false);
+    expect(label).not.toBe(look.material('paper', {map}));
+    // It is solid all the same.
+    expect(label.transparent).toBe(false);
+    expect(label.depthWrite).toBe(true);
   });
 
   it('inks the body of a clear record and not its playing surfaces', () => {

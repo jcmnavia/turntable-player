@@ -73,6 +73,19 @@ describe('buildDisc', () => {
     }
   });
 
+  it('asks for labels that lie on the record without an outline of their own', () => {
+    for (const disc of [build(), build(CLEAR), build(undefined, 'shellac10')]) {
+      for (const label of disc.labels) expect(asked(label).options.inkless).toBe(true);
+    }
+  });
+
+  it('keeps the shadow of one label off the other, which shows through a clear record', () => {
+    expect(build(CLEAR).labels.map((label) => label.receiveShadow)).toEqual([false, false]);
+    expect(build(TINTED).labels.map((label) => label.receiveShadow)).toEqual([false, false]);
+    expect(build(SOLID).labels.map((label) => label.receiveShadow)).toEqual([true, true]);
+    expect(build().labels.map((label) => label.receiveShadow)).toEqual([true, true]);
+  });
+
   it('asks for a 78 in shellac, whatever pressing it is given', () => {
     const disc = build(CLEAR, 'shellac10');
     for (const mesh of [bodyOf(disc), ...disc.surfaces]) {

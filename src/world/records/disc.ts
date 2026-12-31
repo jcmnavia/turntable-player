@@ -96,12 +96,15 @@ export function buildDisc(
   const makeLabel = (side: number): Mesh => {
     const art = sides[side].label;
     // Flat, with the art mapped straight across it.
+    // Paper stuck on the record: it has no outline of its own, which would show through clear vinyl.
     const label = ctx.part(
       new CircleGeometry(spec.labelRadius, 64).rotateX(-Math.PI / 2),
       'paper',
-      art ? {map: art} : {color: labelColor},
+      art ? {map: art, inkless: true} : {color: labelColor, inkless: true},
     );
     label.castShadow = through;
+    // Through clear vinyl one label would throw its shadow on the other.
+    label.receiveShadow = !through;
     if (side === 0) {
       label.position.y = t + 0.00006;
     } else {

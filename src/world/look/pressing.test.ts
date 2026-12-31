@@ -53,6 +53,16 @@ describe('seedOf', () => {
     expect(new Set(PRESSINGS.map(seedOf)).size).toBe(PRESSINGS.length);
   });
 
+  it('changes with the vinyl, with the second colour and with the pattern, each on its own', () => {
+    const marble: Pressing = {name: 'm', color: '#7a3b14', pattern: 'marble', second: '#1c0d07'};
+    const seed = seedOf(marble);
+    expect(seedOf({...marble, color: '#7a3b15'})).not.toBe(seed);
+    expect(seedOf({...marble, second: '#1c0d08'})).not.toBe(seed);
+    expect(seedOf({...marble, pattern: 'splatter'})).not.toBe(seed);
+    // Its name and how clear it is do not move the pattern.
+    expect(seedOf({...marble, name: 'another', clear: 0.5})).toBe(seed);
+  });
+
   it('stays in [0, 1)', () => {
     for (const pressing of [...PRESSINGS, solid]) {
       expect(seedOf(pressing)).toBeGreaterThanOrEqual(0);

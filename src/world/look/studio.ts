@@ -236,7 +236,8 @@ function press(
   material.transparent = true;
   // A cut groove scatters, and seen at a flat angle the record mirrors more than it shows.
   const scattered = cut ? mix(vinyl.opacity, float(1), cut.mul(0.22)) : vinyl.opacity;
-  const glance = normalView.dot(positionViewDirection).abs().oneMinus().pow(3);
+  // Kept at zero or above: head-on, rounding can take it a hair below, and a power of that is anyone's guess.
+  const glance = normalView.dot(positionViewDirection).abs().oneMinus().max(0).pow(3);
   material.opacityNode = mix(scattered, float(1), glance.mul(0.7));
 }
 
@@ -341,6 +342,7 @@ export function cacheKey(slot: MaterialSlot, options: MaterialOptions): string {
     options.grooves?.uuid ?? '',
     options.doubleSided ? 'd' : '',
     options.cutout ? 'c' : '',
+    options.inkless ? 'i' : '',
     pressing
       ? [pressing.color, pressing.second ?? '', pressing.pattern, pressing.clear ?? 0].join()
       : '',

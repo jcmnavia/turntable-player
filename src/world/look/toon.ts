@@ -150,7 +150,8 @@ export function createToonLook(): FullLook {
     // The ink pass would show through the playing surfaces of a clear record.
     const showsThrough =
       options.grooves !== undefined && pressing !== undefined && seeThrough(pressing);
-    const Toon = clear || options.cutout || showsThrough ? BareToonMaterial : MeshToonNodeMaterial;
+    const bare = clear || options.cutout || options.inkless || showsThrough;
+    const Toon = bare ? BareToonMaterial : MeshToonNodeMaterial;
     const material = new Toon({
       color: new Color(
         options.map && !options.color ? '#ffffff' : (options.color ?? PALETTE[slot]),
