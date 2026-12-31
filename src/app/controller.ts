@@ -280,6 +280,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
       set({
         inHand: held ? {recordId: held.record.id, back: held.back} : null,
         onPlatter: playing ? {recordId: playing.record.id, side: playing.side} : null,
+        handingOver: hand.shot,
       });
     },
     toast,
@@ -445,7 +446,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     putBack: () => hands.run(() => hand.putBack()),
     playSide: (side) => hands.run(() => hand.playSide(side)),
     putAway: () => hands.run(() => hand.putAway()),
-    skip() {},
+    skip: () => hand.hurry(),
 
     setVolume(volume) {
       saved.volume = Math.min(1, Math.max(0, volume));
@@ -521,6 +522,8 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     named();
   };
   pointer.onHover = point;
+  // Whatever it lands on, a press also hurries a hand-over that is running.
+  pointer.onPress = () => hand.hurry();
 
   // The control strip is under the dust cover: shut, the cover has every click and the keys
   // none, also where a key's own stretch of the strip reaches out past the cover's front.
@@ -811,6 +814,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     if (spotifyStatus === 'needsTap' && deck.needle.where === 'groove') {
       return SPOTIFY_HINTS.needsTap;
     }
+    if (hand.shot) return {text: `${press} anywhere to skip.`, tone: 'info'};
     if (hand.held || hands.busy) return null;
     // A cover is showing in a crate: the line above names it (see `named`).
     if (crateHands?.showing()) {

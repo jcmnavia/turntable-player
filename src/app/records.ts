@@ -8,6 +8,7 @@ import {ease, pose, type Pose, type Tweens} from '../world/choreo/tween';
 import {detach, reattach, restHeight, type Slot} from '../world/records/crates';
 import type {DiscModel} from '../world/records/disc';
 import {DustSpecks} from '../world/records/dust';
+import {OUT, SHOWN} from '../world/records/handover';
 import type {JacketModel} from '../world/records/jacket';
 import {LAYOUT} from '../world/types';
 import type {Stage} from './stage';
@@ -50,6 +51,9 @@ interface Playing {
   specks: DustSpecks;
 }
 
+/** How many times faster a hurried hand-over runs. */
+const RUSH = 6;
+
 const cratesX = (LAYOUT.crates[0].x + LAYOUT.crates[1].x) / 2;
 const spindle = {
   x: LAYOUT.deck.x + DECK.spindle.x,
@@ -60,8 +64,6 @@ const spindle = {
 /** The jacket held up to the camera at the `jacket` station. */
 const HAND = (back: boolean): Pose =>
   pose(cratesX + 0.1, 0.5, 0.5, -0.04, back ? Math.PI - 0.14 : 0.14, 0);
-/** Tipped back beside the deck, opening towards the platter, while the record comes out. */
-const STAGING: Pose = pose(LAYOUT.deck.x - 0.45, 0.33, 0.25, -0.95, 0, 0);
 /** Standing on the wall ledge while its record plays. */
 const onLedge = (jacket: JacketModel): Pose =>
   pose(
@@ -78,14 +80,36 @@ const FLAT_DOWN = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.P
 
 /**
  * The hands on the records: out of the crate, turned over, out of the sleeve, onto the platter,
- * flipped, and all the way back. Every method is one uninterrupted motion; the caller runs
- * them one at a time (see `createHands`).
+ * flipped, and all the way back. Every method is one uninterrupted motion, which `hurry` can
+ * only quicken; the caller runs them one at a time (see `createHands`).
  */
 export class Records {
   held: Held | null = null;
   playing: Playing | null = null;
+  /** True while the view is on a hand-over. */
+  shot = false;
 
   constructor(private readonly host: RecordsHost) {}
+
+  /** Runs the rest of a hand-over at `RUSH` times the speed. Without one it does nothing. */
+  hurry(): void {
+    if (this.shot) this.host.tweens.rush = RUSH;
+  }
+
+  /** The view goes to the hand-over. */
+  private enter(): void {
+    this.shot = true;
+    this.host.changed();
+    this.host.goTo('handover');
+  }
+
+  /** The view leaves the hand-over, and the hands are back at their own pace. */
+  private leave(station: StationId): void {
+    this.shot = false;
+    this.host.tweens.rush = 1;
+    this.host.changed();
+    this.host.goTo(station);
+  }
 
   /** Out of the crate and up to the camera. */
   async pick(recordId: string): Promise<void> {
@@ -160,7 +184,7 @@ export class Records {
         host.toast('That side is empty.');
         return;
       }
-      if (this.playing) await this.putAway();
+      if (this.playing) await this.putAway({shown: false});
       this.held = null;
       host.changed();
       await this.unsleeve(held, side);
@@ -260,37 +284,57 @@ export class Records {
     return specks;
   }
 
-  /** Out of the sleeve and onto the platter; the jacket goes to the ledge. */
+  /**
+   * Out of the sleeve and onto the platter, in a hand-over shot; then the jacket goes to the
+   * ledge.
+   */
   private async unsleeve(held: Held, side: number): Promise<void> {
     const {host} = this;
     const {jacket, record, slot} = held;
     const {tweens} = host;
-    host.goTo('deck');
-    await this.armHome();
-    void this.openCover();
-    await tweens.move(jacket.root, STAGING, 0.9, {lift: 0.08});
+    try {
+      this.enter();
+      await this.armHome();
+      void this.openCover();
+      await tweens.move(jacket.root, SHOWN, 1.0, {lift: 0.08});
 
-    const disc = jacket.prepare();
-    const inner = jacket.inner;
-    host.sfx.sleeve();
-    if (inner) {
-      inner.visible = true;
-      await tweens.run(0.5, (t) => (inner.position.x = t * 0.19), ease.out);
-    }
-    const slideFrom = disc.root.position.x;
-    await tweens.run(0.5, (t) => (disc.root.position.x = slideFrom + t * 0.18), ease.out);
-    host.scene.attach(disc.root);
-    if (inner) {
-      void tweens
-        .run(0.45, (t) => (inner.position.x = (1 - t) * 0.19), ease.inOut)
-        .then(() => (inner.visible = false));
-    }
-    await this.openCover();
+      const disc = jacket.prepare();
+      const inner = jacket.inner;
+      host.sfx.sleeve();
+      if (inner) {
+        inner.visible = true;
+        await tweens.run(0.8, (t) => (inner.position.x = t * OUT.sleeve), ease.out);
+        await tweens.wait(0.15);
+      }
+      const slideFrom = disc.root.position.x;
+      const slide = inner ? OUT.record : OUT.bare;
+      await tweens.run(
+        inner ? 0.75 : 0.9,
+        (t) => (disc.root.position.x = slideFrom + t * slide),
+        ease.inOut,
+      );
+      host.scene.attach(disc.root);
+      if (inner) {
+        void tweens
+          .run(0.45, (t) => (inner.position.x = (1 - t) * OUT.sleeve), ease.inOut)
+          .then(() => (inner.visible = false));
+      }
+      // Turned to the light.
+      const at = disc.root.position;
+      await tweens.move(
+        disc.root,
+        pose(at.x, at.y + 0.02, at.z, Math.PI / 2 - 0.3, -0.15, 0),
+        0.45,
+      );
+      await this.openCover();
 
-    const specks = await this.land(disc, record, jacket, side);
-    this.playing = {record, jacket, slot, disc, side, specks};
-    host.changed();
-    await tweens.move(jacket.root, onLedge(jacket), 0.9, {lift: 0.12});
+      const specks = await this.land(disc, record, jacket, side);
+      this.playing = {record, jacket, slot, disc, side, specks};
+      this.leave('deck');
+      await tweens.move(jacket.root, onLedge(jacket), 0.9, {lift: 0.12});
+    } finally {
+      if (this.shot) this.leave('deck');
+    }
   }
 
   /** Lifts the record off the platter, clear of the spindle. */
@@ -324,40 +368,52 @@ export class Records {
     host.changed();
   }
 
-  /** Off the platter, into its sleeve, back into the crate. */
-  async putAway(): Promise<void> {
+  /**
+   * Off the platter, into its sleeve, back into the crate: in a hand-over shot, or, with `shown`
+   * false, on the way to another record, seen from the deck.
+   */
+  async putAway(options: {shown?: boolean} = {}): Promise<void> {
     const playing = this.playing;
     if (!playing) return;
+    const {shown = true} = options;
     const {host} = this;
     const {tweens} = host;
     const {jacket, disc, slot} = playing;
-    host.goTo('deck');
-    await this.lift(playing);
-    this.playing = null;
-    host.changed();
+    try {
+      if (shown) this.enter();
+      else host.goTo('deck');
+      // The jacket comes down from the ledge while the record comes off the platter.
+      const arriving = tweens.move(jacket.root, SHOWN, 0.9, {lift: 0.1});
+      await this.lift(playing);
+      this.playing = null;
+      host.changed();
+      await arriving;
 
-    await tweens.move(jacket.root, STAGING, 0.8, {lift: 0.1});
-    const inner = jacket.inner;
-    const holder = inner ?? jacket.root;
-    if (inner) {
-      inner.visible = true;
-      await tweens.run(0.4, (t) => (inner.position.x = t * 0.19), ease.out);
+      const inner = jacket.inner;
+      const holder = inner ?? jacket.root;
+      if (inner) {
+        inner.visible = true;
+        await tweens.run(0.5, (t) => (inner.position.x = t * OUT.sleeve), ease.out);
+      }
+      // The record meets its sleeve: upright in the sleeve's plane, side A to the front.
+      holder.attach(disc.root);
+      const thickness = FORMATS[playing.record.format].thickness;
+      const travel = inner ? OUT.record : OUT.bare;
+      const mouth = pose(travel, 0, -thickness / 2, Math.PI / 2, 0, 0);
+      await tweens.move(disc.root, mouth, 0.8, {lift: 0.03});
+      host.sfx.sleeve();
+      await tweens.move(disc.root, pose(0, 0, -thickness / 2, Math.PI / 2, 0, 0), 0.6, {
+        easing: ease.inOut,
+      });
+      if (inner) {
+        await tweens.run(0.5, (t) => (inner.position.x = (1 - t) * OUT.sleeve), ease.inOut);
+        inner.visible = false;
+      }
+      if (shown) this.leave('crate');
+      await this.home(jacket, slot);
+    } finally {
+      if (this.shot) this.leave('crate');
     }
-    // The record meets its sleeve: upright in the sleeve's plane, side A to the front.
-    holder.attach(disc.root);
-    const thickness = FORMATS[playing.record.format].thickness;
-    const slotIn = pose(0.18, 0, -thickness / 2, Math.PI / 2, 0, 0);
-    await tweens.move(disc.root, slotIn, 0.7, {lift: 0.03});
-    host.sfx.sleeve();
-    await tweens.move(disc.root, pose(0, 0, -thickness / 2, Math.PI / 2, 0, 0), 0.45, {
-      easing: ease.inOut,
-    });
-    if (inner) {
-      await tweens.run(0.4, (t) => (inner.position.x = (1 - t) * 0.19), ease.inOut);
-      inner.visible = false;
-    }
-    host.goTo('crate');
-    await this.home(jacket, slot);
   }
 
   /** Power, motor up to speed, and the needle at the start of `band`. */
