@@ -12,10 +12,10 @@ A 3D record player for the browser that you operate by hand. Pull a record out o
 
 ## Where the music comes from
 
-| Records | How they play | What the deck can do to the sound |
-| --- | --- | --- |
-| Famous albums | Through Spotify's own embedded player, shown in the corner. Without a Spotify sign-in it plays short previews | Start, stop, and move the needle. Speed, pitch and scratching are locked, and none of our own sounds play while Spotify does |
-| The Shellac 78s crate | Played by the deck's own audio engine from files in `public/audio/78` | Everything: speed, pitch, scratching by hand, a different tone per stylus, crackle that grows with dust |
+| Records               | How they play                                                                                                 | What the deck can do to the sound                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Famous albums         | Through Spotify's own embedded player, shown in the corner. Without a Spotify sign-in it plays short previews | Start, stop, and move the needle. Speed, pitch and scratching are locked, and none of our own sounds play while Spotify does |
+| The Shellac 78s crate | Played by the deck's own audio engine from files in `public/audio/78`                                         | Everything: speed, pitch, scratching by hand, a different tone per stylus, crackle that grows with dust                      |
 
 The split follows Spotify's [Widget Terms](https://developer.spotify.com/documentation/embeds/terms): the widget is shown unaltered and never covered, and its content is never altered or overlapped with other audio. Spotify's API no longer gives preview files to new apps, so the embedded player is the route left.
 
@@ -30,30 +30,30 @@ pnpm install
 pnpm dev        # http://localhost:5321
 ```
 
-| Command | What it does |
-| --- | --- |
-| `pnpm test` | Unit and component tests |
-| `pnpm e2e` | Browser tests in the installed Google Chrome, headless and muted |
-| `pnpm check` | Types, lint, formatting |
-| `pnpm build` | Production build in `dist/` |
+| Command        | What it does                                                         |
+| -------------- | -------------------------------------------------------------------- |
+| `pnpm test`    | Unit and component tests                                             |
+| `pnpm e2e`     | Browser tests in the installed Google Chrome, headless and muted     |
+| `pnpm check`   | Types, lint, formatting                                              |
+| `pnpm build`   | Production build in `dist/`                                          |
 | `pnpm catalog` | Rebuilds `src/data/catalog.json` (needs `ffmpeg` and network access) |
 
 It needs a browser with WebGPU or WebGL 2. Sound starts after the first click, as browsers require.
 
 ## Keys
 
-| Key | Action |
-| --- | --- |
-| Space | Start or stop the platter |
-| C | Cue lever |
-| ← → | Previous or next track |
-| F | Flip the record |
-| B | Brush |
-| 1 2 3 | 33, 45, 78 rpm |
-| L | Next look |
-| R or / | Records |
-| K | Deck controls |
-| Esc | Close a panel, or back to the room |
+| Key    | Action                             |
+| ------ | ---------------------------------- |
+| Space  | Start or stop the platter          |
+| C      | Cue lever                          |
+| ← →    | Previous or next track             |
+| F      | Flip the record                    |
+| B      | Brush                              |
+| 1 2 3  | 33, 45, 78 rpm                     |
+| L      | Next look                          |
+| R or / | Records                            |
+| K      | Deck controls                      |
+| Esc    | Close a panel, or back to the room |
 
 ## Changing the records
 
