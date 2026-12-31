@@ -1,5 +1,4 @@
-import type {SideLayout} from '../../../sim/types';
-import type {GrooveProfile, RecordArt} from '../../types';
+import type {RecordArt} from '../../types';
 
 /** Anything with the 2D drawing calls: a canvas context, or a recording fake in tests. */
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -13,15 +12,7 @@ export function drawLabel(_ctx: Ctx2D, _size: number, _art: RecordArt): void {
   throw new Error('not implemented');
 }
 
-/**
- * How grooved the surface is at each radius, for the vinyl material: `steps` values from the
- * label edge (index 0) to the disc edge (last). Bands are grooved (around 200, with a fine
- * ripple so they are not flat), gaps and the lead-in and run-out are smooth (around 40) with a
- * few single spiral lines.
- */
-export function grooveProfile(_layout: SideLayout, _steps = 2048): GrooveProfile {
-  throw new Error('not implemented');
-}
+export {grooveProfile} from './grooves';
 
 /** A generated front cover for a jacket, `size` pixels square, used until real art loads. */
 export function drawFrontCover(_ctx: Ctx2D, _size: number, _art: RecordArt): void {
