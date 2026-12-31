@@ -25,6 +25,8 @@ export const VIEWS: Record<StationId, View> = {
   stylus: {position: [deck.x + 0.42, 0.26, 0.44], target: [deck.x + 0.16, 0.1, 0.12], fov: 24},
   crate: {position: [crates, 0.78, 0.92], target: [crates, 0.16, 0.02], fov: 34},
   jacket: {position: [crates + 0.16, 0.56, 1.8], target: [crates + 0.1, 0.5, 0.5], fov: 30},
+  // The jacket stood up beside the deck and the platter its record goes to (`records/handover.ts`).
+  handover: {position: [deck.x - 0.18, 0.68, 1.5], target: [deck.x - 0.245, 0.3, 0.14], fov: 30},
 };
 
 /** Width and height in metres each station has to keep in frame at its target. */
@@ -36,6 +38,7 @@ const WIDTHS: Record<StationId, number> = {
   stylus: 0.34,
   crate: 0.84,
   jacket: 0.4,
+  handover: 1.06,
 };
 const HEIGHTS: Record<StationId, number> = {
   overview: 1.3,
@@ -44,6 +47,7 @@ const HEIGHTS: Record<StationId, number> = {
   stylus: 0.16,
   crate: 0.6,
   jacket: 0.46,
+  handover: 0.62,
 };
 
 /** What a station keeps in frame on a screen `aspect` times as wide as it is high, in metres. */

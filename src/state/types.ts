@@ -7,7 +7,16 @@ import type {LookId} from '../world/types';
  * current and implements the actions; components only read it and call actions.
  */
 
-export type StationId = 'overview' | 'deck' | 'top' | 'stylus' | 'crate' | 'jacket';
+export type StationId =
+  | 'overview'
+  | 'deck'
+  | 'top'
+  | 'stylus'
+  | 'crate'
+  /** The jacket held up to the camera. */
+  | 'jacket'
+  /** The jacket beside the platter while its record comes out or goes back in. */
+  | 'handover';
 
 export const STATIONS: readonly {id: StationId; label: string}[] = [
   {id: 'overview', label: 'Room'},
@@ -117,6 +126,8 @@ export interface AppActions {
   playSide(side: number): void;
   /** Takes the record off the platter and puts it away. */
   putAway(): void;
+  /** Hurries the hand-over that is running to its end. */
+  skip(): void;
 
   setVolume(volume: number): void;
   setMuted(muted: boolean): void;
@@ -157,6 +168,8 @@ export interface AppState {
   onPlatter: {recordId: string; side: number} | null;
   /** A hand animation is running; record actions queue behind it. */
   busy: boolean;
+  /** A record is on its way out of its sleeve or back into it: `skip` hurries that. */
+  handingOver: boolean;
 
   deck: DeckSnapshot;
   nowPlaying: NowPlaying | null;

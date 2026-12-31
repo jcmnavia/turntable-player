@@ -1,5 +1,5 @@
 import type {BufferGeometry, Group, Material, Mesh, Object3D, Texture} from 'three/webgpu';
-import type {CatalogRecord} from '../data/types';
+import type {CatalogRecord, Pressing} from '../data/types';
 import type {SideLayout, Speed} from '../sim/types';
 
 /**
@@ -65,6 +65,8 @@ export interface MaterialOptions {
    * whose V axis runs from the label edge (0) to the disc edge (1).
    */
   grooves?: Texture;
+  /** For `vinyl`: what the record is pressed in, when it is not black. */
+  pressing?: Pressing;
   doubleSided?: boolean;
   /** The map's alpha cuts the surface out: printed legends, decals. */
   cutout?: boolean;

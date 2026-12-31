@@ -25,6 +25,7 @@ export const unboundActions: AppActions = {
   putBack: noop,
   playSide: noop,
   putAway: noop,
+  skip: noop,
   setVolume: noop,
   setMuted: noop,
   toggleLamp: noop,
@@ -54,6 +55,7 @@ export const initialState: Omit<AppState, 'actions'> = {
   inHand: null,
   onPlatter: null,
   busy: false,
+  handingOver: false,
   deck: {
     power: false,
     motor: false,

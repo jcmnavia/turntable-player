@@ -445,6 +445,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     putBack: () => hands.run(() => hand.putBack()),
     playSide: (side) => hands.run(() => hand.playSide(side)),
     putAway: () => hands.run(() => hand.putAway()),
+    skip() {},
 
     setVolume(volume) {
       saved.volume = Math.min(1, Math.max(0, volume));
