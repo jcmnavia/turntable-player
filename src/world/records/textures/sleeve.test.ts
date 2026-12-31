@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import type {CatalogRecord} from '../../../data/types';
 import {drawDivider, drawPaperSleeve} from './index';
-import {artOf, sample78} from './testing/sampleArt';
+import {artOf, sample78} from './textures.viewer';
 import {fakeCtx, fontPx, type Call} from './testing/fakeCtx';
 
 const SIZE = 512;
