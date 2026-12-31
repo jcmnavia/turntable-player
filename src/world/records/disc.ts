@@ -14,6 +14,7 @@ import type {Pressing} from '../../data/types';
 import {FORMATS} from '../../sim/constants';
 import type {RecordFormat} from '../../sim/types';
 import {lathe, polarRing} from '../geo';
+import {seeThrough} from '../look/pressing';
 import type {BuildContext} from '../types';
 
 /** Radius of the spindle hole. */
@@ -22,7 +23,10 @@ const HOLE = 0.0037;
 export interface DiscModel {
   /** Origin at the centre of the underside: put it on the mat and it lies flat. */
   root: Group;
-  /** Playing surfaces, the upper one first. Their material carries the groove profile. */
+  /**
+   * Playing surfaces, the upper one first. Their material carries the groove profile. Both lie in
+   * the record's own frame: the lower one is turned over in its geometry, not as a mesh.
+   */
   surfaces: [Mesh, Mesh];
   /** Labels, the upper one first. */
   labels: [Mesh, Mesh];
@@ -43,7 +47,8 @@ export function grooveTexture(profile: Uint8Array): DataTexture {
 /**
  * A record: the body, a playing surface and a label on each face. `sides` gives each face its
  * groove texture and label art, upper face first. An LP is black unless `pressing` says otherwise;
- * a 78 is shellac whatever it says.
+ * a 78 is shellac whatever it says. A see-through LP has only its rim for a body, and casts the
+ * shadow of its labels, and of its playing surfaces too when it is at most half clear.
  */
 export function buildDisc(
   ctx: BuildContext,
@@ -54,41 +59,36 @@ export function buildDisc(
 ): DiscModel {
   const spec = FORMATS[format];
   const slot = format === 'shellac10' ? 'shellac' : 'vinyl';
-  const pressed = slot === 'vinyl' && pressing ? {pressing} : {};
+  const vinyl = slot === 'vinyl' ? pressing : undefined;
+  const pressed = vinyl ? {pressing: vinyl} : {};
+  const through = vinyl !== undefined && seeThrough(vinyl);
   const t = spec.thickness;
   const root = new Group();
   root.name = 'disc';
 
   const edge = 0.0005;
+  const rim: [number, number][] = [
+    [spec.outerRadius - edge, 0],
+    [spec.outerRadius, t / 2],
+    [spec.outerRadius - edge, t],
+  ];
+  // Through a see-through record, faces under the playing surfaces would show as a second layer,
+  // and what lies under the labels is never seen: the rim is all there is of its body.
   const body = ctx.part(
-    lathe(
-      [
-        [HOLE, 0],
-        [spec.outerRadius - edge, 0],
-        [spec.outerRadius, t / 2],
-        [spec.outerRadius - edge, t],
-        [HOLE, t],
-        [HOLE, 0],
-      ],
-      96,
-    ),
+    lathe(through ? rim : [[HOLE, 0], ...rim, [HOLE, t], [HOLE, 0]], 96),
     slot,
     pressed,
   );
   root.add(body);
 
   const makeSurface = (side: number): Mesh => {
-    const surface = ctx.part(polarRing(spec.labelRadius, spec.outerRadius - edge, 192, 10), slot, {
-      grooves: sides[side].grooves,
-      ...pressed,
-    });
-    surface.castShadow = false;
-    if (side === 0) {
-      surface.position.y = t + 0.00003;
-    } else {
-      surface.rotation.x = Math.PI;
-      surface.position.y = -0.00003;
-    }
+    const ring = polarRing(spec.labelRadius, spec.outerRadius - edge, 192, 10);
+    // Turned over here and not as a mesh, so that a pattern lies the same on both faces.
+    if (side === 1) ring.rotateX(Math.PI);
+    const surface = ctx.part(ring, slot, {grooves: sides[side].grooves, ...pressed});
+    // A solid record's shadow is its body's. One that is mostly clear throws none but its labels'.
+    surface.castShadow = through && (vinyl.clear ?? 0) <= 0.5;
+    surface.position.y = side === 0 ? t + 0.00003 : -0.00003;
     surface.name = `surface:${side}`;
     return surface;
   };
@@ -101,7 +101,7 @@ export function buildDisc(
       'paper',
       art ? {map: art} : {color: labelColor},
     );
-    label.castShadow = false;
+    label.castShadow = through;
     if (side === 0) {
       label.position.y = t + 0.00006;
     } else {
