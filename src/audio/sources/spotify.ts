@@ -11,6 +11,8 @@ const GESTURE_TIMEOUT = 2500;
 const FROM_START = 0.01;
 /** A wanted point this close (ms) to what is playing is joined, not sought. */
 const JOIN_WITHIN = 1500;
+/** A real length this far (s) from the assumed one puts the needle in the wrong place. */
+const ASSUMED_OFF = 0.5;
 /** An update this close (ms) to the duration is the end of the track. */
 const END_WITHIN = 350;
 /** What the player reports this soon (ms) after our own `pause()` is not the user's doing. */
@@ -100,12 +102,22 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
   const mounted = new Promise<HTMLElement>((resolve) => (onMount = resolve));
   let tracks: readonly SourceTrack[] = [];
 
-  let connection: Promise<SpotifyController> | null = null;
+  let connection: Promise<void> | null = null;
   let controller: SpotifyController | null = null;
   let ready = false;
   let unavailable = false;
   let disposed = false;
   let loadTimer: unknown = null;
+  /** The wait for the player's `ready`, after it was created or given another track. */
+  let answer: Promise<void> | null = null;
+  let settle: (arrived: boolean) => void = () => {};
+  let readyTimer: unknown = null;
+  /** The last later load, settled once its track is in the player. */
+  let reloading: Promise<void> | null = null;
+  /** Takes what was put in the host off it again. */
+  let removeCard = () => {};
+  /** Counts the players given up on, so that one arriving late is turned away. */
+  let abandoned = 0;
 
   // What is known of the player.
   let loadedUri = '';
@@ -128,6 +140,8 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
   let heard = false;
   /** The point to seek to once the track's duration is known. */
   let pendingSeek: number | null = null;
+  /** The length the start was worked out from, when it was another track's. */
+  let assumed: number | null = null;
   /** The track we paused ourselves at a known position. */
   let pausedUri = '';
 
@@ -187,7 +201,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
 
   const loadTrack = (uri: string, startAt?: number) => {
     loadedUri = uri;
-    sounding = started = false;
+    sounding = started = announced = false;
     if (startAt === undefined) controller?.loadUri(uri);
     else controller?.loadUri(uri, false, startAt);
   };
@@ -200,10 +214,13 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
       heard = true;
       return;
     }
-    const seconds = measured.get(uri) ?? clip;
+    const known = measured.get(uri);
+    const seconds = known ?? clip;
+    assumed = known === undefined ? (clip ?? null) : null;
+    // With no length of its own yet, the point is checked again when the track sounds.
+    if (known === undefined && wanted.fraction > FROM_START) pendingSeek = wanted.fraction;
     awaitSound();
     if (seconds === undefined) {
-      if (wanted.fraction > FROM_START) pendingSeek = wanted.fraction;
       if (uri !== loadedUri) loadTrack(uri);
       controller?.play();
     } else if (uri !== loadedUri || !started) {
@@ -212,6 +229,24 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     } else {
       controller?.seek(wanted.fraction * seconds);
       controller?.resume();
+    }
+  };
+
+  const isOff = (duration: number) =>
+    assumed !== null && Math.abs(duration - assumed) > ASSUMED_OFF;
+
+  /** Moves a track that now sounds to the point that was asked for. */
+  const seekPending = (duration: number, atEnd: boolean) => {
+    const fraction = pendingSeek!;
+    pendingSeek = null;
+    if (assumed !== null && !isOff(duration)) return;
+    // A start past the end leaves the track finished, and a finished track drops a seek.
+    if (assumed !== null && atEnd) {
+      awaitSound();
+      loadTrack(wantedUri(), fraction * duration);
+      controller?.play();
+    } else {
+      controller?.seek(fraction * duration);
     }
   };
 
@@ -227,11 +262,13 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
       if (nominal > 40 && duration < nominal / 2) clip = duration;
     }
     last = data;
-    sounding = !isPaused;
+    // Nothing more will sound, though the player goes on saying "playing".
+    const over = duration > 0 && position >= data.duration;
+    sounding = !isPaused && !over;
     transport = {
       engaged,
-      playing: !isPaused && !isBuffering,
-      buffering: isBuffering,
+      playing: sounding && !isBuffering,
+      buffering: isBuffering && !over,
       track: index < 0 ? wanted.track : index,
       fraction: duration > 0 ? Math.min(1, Math.max(0, time / duration)) : 0,
       time,
@@ -256,15 +293,25 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
       if (atEnd) started = false;
       else if (audible) started = true;
     }
-    if (engaged && atEnd && uri === wantedUri()) {
-      engaged = false;
+    // A start worked out from a wrong length can land at the end: that is still to be put right.
+    const misplaced = pendingSeek !== null && isOff(duration);
+    let ended = false;
+    if (engaged && atEnd && !misplaced && uri === wantedUri()) {
+      ended = true;
+      engaged = sounding = false;
       pendingSeek = null;
       endedAt = now();
+      transport = {...transport, playing: false, buffering: false, fraction: 1, time: duration};
       events.push({type: 'ended', track: wanted.track});
     } else if (!engaged) {
-      if (isPaused) announced = false;
-      else if (
+      if (isPaused) {
+        if (announced && now() - pausedAt > OWN_PAUSE) {
+          events.push({type: 'external', playing: false});
+        }
+        announced = false;
+      } else if (
         audible &&
+        !over &&
         !late &&
         !announced &&
         now() - pausedAt > OWN_PAUSE &&
@@ -278,14 +325,20 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
       events.push({type: 'external', playing: false});
     }
 
+    // The card was started under a platter that is not at speed.
+    const stray = !atSpeed && sounding && now() - pausedAt > OWN_PAUSE;
+
     events.forEach(emit);
-    // Both after the events: a listener may have moved the needle, which changes what is due.
-    if (late && now() < lateUntil) pause();
-    if (pendingSeek !== null && heard) {
-      const seconds = pendingSeek * duration;
-      pendingSeek = null;
-      controller?.seek(seconds);
+    if (ended) emit({type: 'transport', transport: getTransport()});
+    // All after the events: a listener may have moved the needle, which changes what is due.
+    if (late && now() < lateUntil) {
+      pause();
+    } else if (stray && engaged && !atSpeed) {
+      // It may not have started yet, and would then drop this pause.
+      starting = true;
+      pause();
     }
+    if (pendingSeek !== null && heard) seekPending(duration, atEnd);
   };
 
   const loadApiInTime = () =>
@@ -296,52 +349,85 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
         .finally(() => clearTimer(loadTimer));
     });
 
+  /** Resolves on the player's next `ready`. Another load meanwhile starts the wait again. */
+  const expectReady = () => {
+    clearTimer(readyTimer);
+    readyTimer = setTimer(() => settle(false), LOAD_TIMEOUT);
+    return (answer ??= new Promise<void>((resolve, reject) => {
+      settle = (arrived) => {
+        clearTimer(readyTimer);
+        answer = null;
+        settle = () => {};
+        if (arrived) resolve();
+        else reject(new Error('not ready'));
+      };
+    }));
+  };
+
+  /** The player cannot be had: drops what there is of it, so that `retry` starts over. */
+  const lose = (): never => {
+    abandoned++;
+    stopWatchdog();
+    controller?.destroy();
+    controller = null;
+    removeCard();
+    clearTimer(readyTimer);
+    settle = () => {};
+    connection = reloading = answer = null;
+    loadedUri = '';
+    ready = engaged = sounding = started = starting = announced = false;
+    pendingSeek = null;
+    lateUntil = -Infinity;
+    transport = {...transport, playing: false, buffering: false};
+    unavailable = true;
+    emit({type: 'blocked', reason: 'unavailable'});
+    throw new Error('spotify unavailable');
+  };
+
   const open = async () => {
     const element = await mounted;
     const api = await loadApiInTime();
     if (disposed) throw new Error('disposed');
+    const before = new Set(element.children);
+    removeCard = () => {
+      for (const node of [...element.children]) if (!before.has(node)) node.remove();
+    };
     const child = element.ownerDocument.createElement('div');
     element.append(child);
-    return new Promise<SpotifyController>((resolve) => {
-      loadedUri = tracks[0].spotifyUri!;
-      api.createController(
-        child,
-        {uri: loadedUri, width: '100%', height: CARD_HEIGHT},
-        (player) => {
-          if (disposed) return player.destroy();
-          controller = player;
-          player.addListener('playback_update', onUpdate);
-          player.addListener('ready', () => resolve(player));
-        },
-      );
+    const answered = expectReady();
+    const attempt = abandoned;
+    loadedUri = tracks[0].spotifyUri!;
+    api.createController(child, {uri: loadedUri, width: '100%', height: CARD_HEIGHT}, (player) => {
+      if (disposed || attempt !== abandoned) return player.destroy();
+      controller = player;
+      player.addListener('playback_update', onUpdate);
+      player.addListener('ready', () => settle(true));
     });
+    await answered;
   };
 
   /** One player for the life of the source; a failed attempt can be made again. */
   const connect = () =>
-    (connection ??= open().then(
-      (player) => {
-        ready = true;
-        if (unavailable) {
-          unavailable = false;
-          emit({type: 'unblocked'});
-        }
-        return player;
-      },
-      () => {
-        connection = null;
-        unavailable = true;
-        emit({type: 'blocked', reason: 'unavailable'});
-        throw new Error('spotify unavailable');
-      },
-    ));
+    (connection ??= open().then(() => {
+      ready = true;
+      if (unavailable) {
+        unavailable = false;
+        emit({type: 'unblocked'});
+      }
+    }, lose));
 
   const load = async (next: readonly SourceTrack[]) => {
     if (next.some((track) => !track.spotifyUri)) throw new Error('track has no spotifyUri');
     tracks = next;
     await connect();
     const uri = tracks[0].spotifyUri!;
-    if (uri !== loadedUri) loadTrack(uri);
+    if (uri !== loadedUri) {
+      const waiting = answer !== null;
+      const answered = expectReady();
+      if (!waiting) reloading = answered.catch(lose);
+      loadTrack(uri);
+    }
+    await reloading;
   };
 
   return {
@@ -400,6 +486,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
       engaged = ready = false;
       stopWatchdog();
       clearTimer(loadTimer);
+      clearTimer(readyTimer);
       controller?.destroy();
       controller = null;
       listeners.clear();

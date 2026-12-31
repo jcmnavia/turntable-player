@@ -92,7 +92,8 @@ export function createFakeSpotify(options: FakeSpotifyOptions = {}): FakeSpotify
       calls.push(`loadUri ${next} ${startAt}`);
       stage = 'paused';
       uri = next;
-      position = startAt * 1000;
+      position = Math.min(startAt * 1000, duration());
+      readyPending = true;
     },
     play() {
       calls.push('play');
