@@ -1,4 +1,5 @@
 import {
+  CircleGeometry,
   ClampToEdgeWrapping,
   DataTexture,
   Group,
@@ -11,7 +12,7 @@ import {
 } from 'three/webgpu';
 import {FORMATS} from '../../sim/constants';
 import type {RecordFormat} from '../../sim/types';
-import {disc, lathe, polarRing} from '../geo';
+import {lathe, polarRing} from '../geo';
 import type {BuildContext} from '../types';
 
 /** Radius of the spindle hole. */
@@ -88,17 +89,18 @@ export function buildDisc(
 
   const makeLabel = (side: number): Mesh => {
     const art = sides[side].label;
+    // Flat, with the art mapped straight across it.
     const label = ctx.part(
-      disc(spec.labelRadius, 0.00012, 0.00003, 64),
+      new CircleGeometry(spec.labelRadius, 64).rotateX(-Math.PI / 2),
       'paper',
       art ? {map: art} : {color: labelColor},
     );
     label.castShadow = false;
     if (side === 0) {
-      label.position.y = t + 0.00002;
+      label.position.y = t + 0.00006;
     } else {
       label.rotation.x = Math.PI;
-      label.position.y = -0.00002;
+      label.position.y = -0.00006;
     }
     label.name = `label:${side}`;
     return label;

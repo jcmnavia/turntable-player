@@ -1,0 +1,175 @@
+import {
+  Group,
+  PlaneGeometry,
+  Shape,
+  ShapeGeometry,
+  type BufferGeometry,
+  type Mesh,
+} from 'three/webgpu';
+import type {CatalogRecord} from '../../data/types';
+import {FORMATS} from '../../sim/constants';
+import {layoutSide} from '../../sim/groove';
+import type {SideLayout} from '../../sim/types';
+import {disc, roundedBox} from '../geo';
+import type {BuildContext, RecordArt} from '../types';
+import {canvasTexture} from './canvas';
+import {buildDisc, grooveTexture, type DiscModel} from './disc';
+import {
+  drawBackCover,
+  drawFrontCover,
+  drawLabel,
+  drawPaperSleeve,
+  drawSpine,
+  grooveProfile,
+} from './textures';
+
+/** Edge of an LP jacket, and of a 78's paper sleeve. */
+export const JACKET_SIZE = {lp12: 0.315, shellac10: 0.262} as const;
+const JACKET_THICKNESS = {lp12: 0.0036, shellac10: 0.0016} as const;
+/** Radius of the window in a 78's sleeve, through which the label shows. */
+const WINDOW = 0.042;
+
+export interface JacketModel {
+  record: CatalogRecord;
+  /** Origin at the jacket's centre; the front cover faces +Z, the opening is on +X. */
+  root: Group;
+  front: Mesh;
+  size: number;
+  /** The paper inner sleeve of an LP: slides out along +X. Hidden until `prepare`. */
+  inner: Group | null;
+  /** The record. Built by `prepare`; until then a 78 shows a stand-in label through its window. */
+  disc: DiscModel | null;
+  /** Each side's groove layout, A then B. */
+  layouts: SideLayout[];
+  /** Builds what only shows once the jacket is out of its crate: back, spine, the record itself. */
+  prepare(): DiscModel;
+}
+
+function art(record: CatalogRecord, side: number): RecordArt {
+  return {record, side, speed: FORMATS[record.format].speed};
+}
+
+/** A square with a round window, with UVs running 0..1 across it. */
+function windowed(size: number, hole: number): BufferGeometry {
+  const half = size / 2;
+  const outline = new Shape();
+  outline.moveTo(-half, -half);
+  outline.lineTo(half, -half);
+  outline.lineTo(half, half);
+  outline.lineTo(-half, half);
+  outline.closePath();
+  const cut = new Shape();
+  cut.absarc(0, 0, hole, 0, Math.PI * 2, true);
+  outline.holes.push(cut);
+  const geometry = new ShapeGeometry(outline, 40);
+  const position = geometry.getAttribute('position');
+  const uv = geometry.getAttribute('uv');
+  for (let i = 0; i < position.count; i++) {
+    uv.setXY(i, (position.getX(i) + half) / size, (position.getY(i) + half) / size);
+  }
+  return geometry;
+}
+
+export function buildJacket(ctx: BuildContext, record: CatalogRecord): JacketModel {
+  const isLp = record.format === 'lp12';
+  const size = JACKET_SIZE[record.format];
+  const thickness = JACKET_THICKNESS[record.format];
+  const root = new Group();
+  root.name = `jacket:${record.id}`;
+  const layouts = record.sides.map((side) =>
+    layoutSide(
+      record.format,
+      side.tracks.map((track) => track.duration),
+    ),
+  );
+
+  const face = isLp
+    ? new PlaneGeometry(size - 0.0012, size - 0.0012)
+    : windowed(size - 0.0006, WINDOW);
+  const frontArt = canvasTexture(512, 512, (c) =>
+    isLp ? drawFrontCover(c, 512, art(record, 0)) : drawPaperSleeve(c, 512, art(record, 0)),
+  );
+  const front = ctx.part(face, isLp ? 'card' : 'kraft', {map: frontArt});
+  front.position.z = thickness / 2 + 0.00012;
+  front.castShadow = false;
+  root.add(front);
+
+  let back: Mesh | null = null;
+  if (isLp) {
+    const body = ctx.part(roundedBox(size, size, thickness, 0.0007, 2), 'card');
+    root.add(body);
+    back = ctx.part(face, 'paper');
+    back.rotation.y = Math.PI;
+    back.position.z = -thickness / 2 - 0.00012;
+    back.castShadow = false;
+    root.add(back);
+  } else {
+    // Paper: the same printed face on the back, and the label showing through the window.
+    back = ctx.part(face, 'kraft', {map: frontArt});
+    back.rotation.y = Math.PI;
+    back.position.z = -thickness / 2 - 0.00012;
+    root.add(back);
+    const standIn = ctx.part(disc(WINDOW + 0.004, thickness * 0.5, 0.0001, 40), 'paper', {
+      color: record.cover.palette[0],
+    });
+    standIn.rotation.x = Math.PI / 2;
+    standIn.position.z = -thickness * 0.25;
+    standIn.name = 'standIn';
+    root.add(standIn);
+  }
+
+  let inner: Group | null = null;
+  if (isLp) {
+    inner = new Group();
+    inner.name = 'inner';
+    const paper = ctx.part(roundedBox(size - 0.012, size - 0.012, 0.0011, 0.0004, 1), 'paper');
+    inner.add(paper);
+    inner.visible = false;
+    root.add(inner);
+  }
+
+  const model: JacketModel = {
+    record,
+    root,
+    front,
+    size,
+    inner,
+    disc: null,
+    layouts,
+    prepare() {
+      if (model.disc) return model.disc;
+
+      if (isLp && back) {
+        ctx.setMap(
+          back,
+          canvasTexture(512, 512, (c) => drawBackCover(c, 512, art(record, 0))),
+        );
+        const spine = ctx.part(
+          new PlaneGeometry(size - 0.002, thickness).rotateZ(-Math.PI / 2).rotateY(-Math.PI / 2),
+          'card',
+          {map: canvasTexture(1024, 48, (c) => drawSpine(c, 1024, 48, art(record, 0)))},
+        );
+        spine.position.x = -size / 2 - 0.00012;
+        spine.castShadow = false;
+        root.add(spine);
+      }
+
+      const sides = [0, 1].map((side) => ({
+        grooves: grooveTexture(grooveProfile(layouts[side] ?? layoutSide(record.format, [])).data),
+        label: canvasTexture(512, 512, (c) => drawLabel(c, 512, art(record, side))),
+      })) as [
+        {grooves: ReturnType<typeof grooveTexture>; label: ReturnType<typeof canvasTexture>},
+        {grooves: ReturnType<typeof grooveTexture>; label: ReturnType<typeof canvasTexture>},
+      ];
+      const made = buildDisc(ctx, record.format, sides, record.cover.palette[0]);
+      // Upright inside the sleeve, side A towards the front cover.
+      made.root.rotation.x = Math.PI / 2;
+      made.root.position.z = -FORMATS[record.format].thickness / 2;
+      (inner ?? root).add(made.root);
+      root.getObjectByName('standIn')?.removeFromParent();
+      model.disc = made;
+      return made;
+    },
+  };
+  return model;
+}

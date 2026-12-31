@@ -26,9 +26,15 @@ export interface Handlers {
   /** Shown while the pointer is over the part. */
   name: string | (() => string);
   cursor?: string;
+  /** Big parts (a crate, a jacket) do not light up under the pointer. */
+  plain?: boolean;
   /** When this returns false the part ignores the pointer. */
   enabled?: () => boolean;
   click?(hit: Hit): void;
+  /** Called while the pointer moves over the part without a button down. */
+  hoverMove?(hit: Hit): void;
+  /** Called once when the pointer leaves the part. */
+  hoverEnd?(): void;
   /** Called when a drag starts on the part. Without `drag` the part only clicks. */
   dragStart?(hit: Hit): void;
   drag?(drag: Drag): void;
@@ -103,7 +109,9 @@ export class Interaction {
     if (!this.dirty && !this.hovered) return;
     if (this.pressed?.dragging) return;
     this.dirty = false;
-    this.setHover(this.pick()?.entry ?? null);
+    const picked = this.pick();
+    this.setHover(picked?.entry ?? null);
+    if (picked) picked.entry.handlers.hoverMove?.({point: picked.point});
   }
 
   /** Forgets the hover highlight (before the look changes the materials). */
@@ -150,8 +158,9 @@ export class Interaction {
     if (entry === this.hovered) return;
     for (const [mesh, material] of this.lit) mesh.material = material;
     this.lit.clear();
+    this.hovered?.handlers.hoverEnd?.();
     this.hovered = entry;
-    if (entry) {
+    if (entry && !entry.handlers.plain) {
       entry.object.traverse((child) => {
         if (!(child instanceof Mesh) || !child.visible || child.userData.target) return;
         if (Array.isArray(child.material)) return;

@@ -224,7 +224,8 @@ function buildPlatter(ctx: BuildContext): {
   return {group, ticks, seat, hit};
 }
 
-function buildStylus(ctx: BuildContext, id: StylusId): Group {
+/** One stylus assembly, its tip at the origin pointing down. The same model sits on the cartridge and in the tray. */
+export function buildStylus(ctx: BuildContext, id: StylusId): Group {
   const spec = STYLI[id];
   const wide = spec.groove === 'coarse';
   const group = new Group();
