@@ -2,6 +2,7 @@ import {Vector3, type PerspectiveCamera} from 'three/webgpu';
 import {clamp, stepSpring} from '../sim/springs';
 import type {Spring} from '../sim/types';
 import type {StationId} from '../state/types';
+import {freeArea, type ScreenRect} from './freeArea';
 import {LAYOUT} from './types';
 
 /** Where the camera stands and what it looks at. */
@@ -33,7 +34,7 @@ const WIDTHS: Record<StationId, number> = {
   top: 0.72,
   stylus: 0.34,
   crate: 0.84,
-  jacket: 0.62,
+  jacket: 0.4,
 };
 const HEIGHTS: Record<StationId, number> = {
   overview: 1.3,
@@ -43,6 +44,13 @@ const HEIGHTS: Record<StationId, number> = {
   crate: 0.6,
   jacket: 0.46,
 };
+
+/** What a station keeps in frame on a screen `aspect` times as wide as it is high, in metres. */
+export function subjectOf(station: StationId, aspect: number): {width: number; height: number} {
+  // On a tall screen the room view lets the speakers go and keeps the sideboard.
+  const width = station === 'overview' && aspect < 0.8 ? 2.6 : WIDTHS[station];
+  return {width, height: HEIGHTS[station]};
+}
 
 const UP = new Vector3(0, 1, 0);
 const ORBIT_YAW = 0.5;
@@ -74,8 +82,10 @@ export class CameraRig {
   private readonly goal = {position: new Vector3(), target: new Vector3()};
   private aspect = 16 / 9;
   private readonly screen = {width: 1280, height: 720};
-  /** Pixels of the screen taken by the interface, measured from its left and bottom edges. */
-  private readonly insets = {left: 0, bottom: 0};
+  /** What the interface covers, and the part of the screen that leaves for this station. */
+  private obstacles: readonly ScreenRect[] = [];
+  private free: ScreenRect = {left: 0, top: 0, right: 1280, bottom: 720};
+  private stale = true;
   private time = 0;
   /** A station can follow something that moves (the stylus). */
   private follow: (() => Vector3) | null = null;
@@ -89,17 +99,34 @@ export class CameraRig {
     this.screen.width = width;
     this.screen.height = height;
     this.aspect = width / height;
+    this.stale = true;
     this.fit();
   }
 
   /**
-   * Tells the camera what part of the screen the interface covers (the player card in the
-   * bottom left corner, the row of buttons along the bottom): the subject of each view is kept
-   * in what is left.
+   * Tells the camera what the interface covers (the buttons, the player card, an open panel),
+   * as rectangles of the screen: the subject of each view is kept in the part that is left.
    */
-  setInsets(left: number, bottom: number): void {
-    this.insets.left = left;
-    this.insets.bottom = bottom;
+  setObstacles(obstacles: readonly ScreenRect[]): void {
+    const same =
+      obstacles.length === this.obstacles.length &&
+      obstacles.every((o, i) => {
+        const was = this.obstacles[i]!;
+        return (
+          o.left === was.left &&
+          o.top === was.top &&
+          o.right === was.right &&
+          o.bottom === was.bottom
+        );
+      });
+    if (same) return;
+    this.obstacles = obstacles.map((o) => ({...o}));
+    this.stale = true;
+    // Without motion the view is simply where it belongs, also when a panel opens.
+    if (this.reducedMotion) {
+      this.fit();
+      this.snap();
+    }
   }
 
   /** Makes a station track a moving point: its view keeps the same offset from it. */
@@ -109,6 +136,7 @@ export class CameraRig {
 
   goTo(station: StationId, immediate = false): void {
     this.station = station;
+    this.stale = true;
     this.orbit.yaw = 0;
     this.orbit.pitch = 0;
     this.orbit.zoom = 1;
@@ -142,32 +170,35 @@ export class CameraRig {
     }
     const offset = new Vector3(...view.position).sub(new Vector3(...view.target));
 
-    // The part of the screen that is free of interface, as fractions of it.
-    const close = this.station !== 'overview' && this.station !== 'crate';
-    const left = close ? Math.min(0.45, this.insets.left / this.screen.width) : 0;
-    const bottom = Math.min(0.4, this.insets.bottom / this.screen.height);
-    const freeWidth = 1 - left;
-    const freeHeight = 1 - bottom;
+    const subject = subjectOf(this.station, this.aspect);
+    const {screen} = this;
+    if (this.stale) {
+      const shape = subject.width / subject.height;
+      this.free = freeArea(screen.width, screen.height, this.obstacles, shape);
+      this.stale = false;
+    }
+    const {free} = this;
 
-    // Stand back until the station's subject fits in that part, across and up.
+    // Stand back until the station's subject fits in the free part of the screen, across and up.
     const half = (view.fov * Math.PI) / 360;
     const tall = 2 * offset.length() * Math.tan(half);
     const wide = tall * this.aspect;
-    // On a tall screen the room view lets the speakers go and keeps the sideboard.
-    const subject = this.station === 'overview' && this.aspect < 0.8 ? 2.6 : WIDTHS[this.station];
     const back = Math.max(
       1,
-      subject / (wide * freeWidth),
-      HEIGHTS[this.station] / (tall * freeHeight),
+      (subject.width * screen.width) / (wide * (free.right - free.left)),
+      (subject.height * screen.height) / (tall * (free.bottom - free.top)),
     );
-    offset.multiplyScalar(back * this.orbit.zoom);
+    const reach = back * this.orbit.zoom;
+    offset.multiplyScalar(reach);
 
-    // Aim beside the subject, so that it sits in the middle of the free part of the screen.
+    // Aim beside the subject, so that it sits in the middle of that free part.
     const forward = offset.clone().normalize().negate();
     const right = new Vector3().crossVectors(forward, UP).normalize();
     const up = new Vector3().crossVectors(right, forward);
-    target.addScaledVector(right, (-left / 2) * wide * back);
-    target.addScaledVector(up, (-bottom / 2) * tall * back);
+    const across = (free.left + free.right) / 2 / screen.width - 0.5;
+    const down = (free.top + free.bottom) / 2 / screen.height - 0.5;
+    target.addScaledVector(right, -across * wide * reach);
+    target.addScaledVector(up, down * tall * reach);
 
     // Orbit: turn the offset about the vertical, then tip it.
     const flat = Math.hypot(offset.x, offset.z);

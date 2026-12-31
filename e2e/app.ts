@@ -21,12 +21,15 @@ export interface Peek {
   levels: {left: number; right: number; bass: number};
 }
 
+/** The script the app loads Spotify's player from. */
+export const SPOTIFY_API = 'https://open.spotify.com/embed/iframe-api/v1';
+
 /**
  * Stands in for Spotify's player: the script the app would load from Spotify is answered with
  * our fake of its iFrame API, running `speed` times faster than real time.
  */
 export async function fakeSpotify(page: Page, previewMs = 6000, speed = 2): Promise<void> {
-  await page.route('https://open.spotify.com/embed/iframe-api/v1', (route) =>
+  await page.route(SPOTIFY_API, (route) =>
     route.fulfill({
       contentType: 'text/javascript',
       body: `

@@ -18,10 +18,11 @@ function setup(handlers: Partial<Handlers>) {
   box.updateMatrixWorld();
   const pointer = new Interaction(canvas, camera);
   pointer.add(box, {name: 'box', ...handlers});
-  const fire = (type: string, x: number, y: number): void => {
-    canvas.dispatchEvent(new MouseEvent(type, {clientX: x, clientY: y, bubbles: true}));
+  const fire = (type: string, x: number, y: number, pointerType = 'mouse'): void => {
+    const event = new MouseEvent(type, {clientX: x, clientY: y, bubbles: true});
+    canvas.dispatchEvent(Object.assign(event, {pointerType}));
   };
-  return {pointer, fire};
+  return {pointer, fire, box};
 }
 
 describe('pointer on a part', () => {
@@ -91,5 +92,56 @@ describe('pointer on a part', () => {
     fire('pointerdown', 100, 100);
     fire('pointerup', 100, 100);
     expect(click).not.toHaveBeenCalled();
+  });
+
+  it('tells a click which mesh of the part it met', () => {
+    const {fire, box} = setup({click});
+    fire('pointerdown', 100, 100);
+    fire('pointerup', 100, 100);
+    expect(click.mock.calls[0][0].object).toBe(box);
+  });
+
+  it('lets a drag ask what the pointer is over now on the dragged part', () => {
+    const picks: (Hit | null)[] = [];
+    const {fire, box} = setup({drag: (d) => picks.push(d.pick())});
+    fire('pointerdown', 100, 100);
+    fire('pointermove', 110, 100);
+    // Far off the box: the drag goes on, over nothing of the part.
+    fire('pointermove', 5, 5);
+    expect(picks[0]?.object).toBe(box);
+    expect(picks[0]?.point.z).toBeCloseTo(0.5, 5);
+    expect(picks[1]).toBeNull();
+  });
+
+  it('a part that yields answers only where no other part is under the pointer', () => {
+    const {pointer, fire} = setup({click});
+    // A pane in front of the box, and wider than it.
+    const pane = new Mesh(new BoxGeometry(1.8, 1.8, 0.02), new MeshBasicMaterial());
+    pane.position.z = 1;
+    pane.updateMatrixWorld();
+    const onPane = vi.fn<(hit: Hit) => void>();
+    pointer.add(pane, {name: 'pane', yields: true, click: onPane});
+
+    fire('pointerdown', 100, 100);
+    fire('pointerup', 100, 100);
+    expect(click).toHaveBeenCalledOnce();
+    expect(onPane).not.toHaveBeenCalled();
+
+    // Beside the box, still on the pane.
+    fire('pointerdown', 100, 40);
+    fire('pointerup', 100, 40);
+    expect(click).toHaveBeenCalledOnce();
+    expect(onPane).toHaveBeenCalledOnce();
+  });
+
+  it('knows whether the last pointer was a finger', () => {
+    const {pointer, fire} = setup({click});
+    fire('pointermove', 100, 100);
+    expect(pointer.touch).toBe(false);
+    fire('pointerdown', 100, 100, 'touch');
+    expect(pointer.touch).toBe(true);
+    fire('pointerup', 100, 100, 'touch');
+    fire('pointermove', 100, 100, 'mouse');
+    expect(pointer.touch).toBe(false);
   });
 });

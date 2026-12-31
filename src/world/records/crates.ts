@@ -1,6 +1,13 @@
-import {BoxGeometry, Group, PlaneGeometry, type Mesh, type Object3D} from 'three/webgpu';
+import {
+  Group,
+  PlaneGeometry,
+  Shape,
+  ShapeGeometry,
+  type BufferGeometry,
+  type Object3D,
+} from 'three/webgpu';
 import {GENRES, type CatalogRecord, type Genre} from '../../data/types';
-import {clamp, smooth, stepSpring} from '../../sim/springs';
+import {smooth, stepSpring} from '../../sim/springs';
 import type {Spring} from '../../sim/types';
 import {roundedBox} from '../geo';
 import {LAYOUT, type BuildContext} from '../types';
@@ -15,6 +22,30 @@ const CRATE_GENRES: Genre[][] = [
 ];
 
 const CRATE = {width: 0.345, depth: 0.37, height: 0.19, wall: 0.009};
+/** A divider's tab: the only part of it that stands above the sleeves. */
+const TAB = {width: 0.11, height: 0.0275, above: 0.022};
+/** A divider: a clear frame the size of a sleeve, so that the cover behind it shows untouched. */
+const DIVIDER = {width: 0.312, height: JACKET_SIZE.lp12, border: 0.009};
+
+/** The divider's frame, standing on its bottom edge in the XY plane. */
+function frame(): BufferGeometry {
+  const {width, height, border} = DIVIDER;
+  const half = width / 2;
+  const outline = new Shape();
+  outline.moveTo(-half, 0);
+  outline.lineTo(half, 0);
+  outline.lineTo(half, height);
+  outline.lineTo(-half, height);
+  outline.closePath();
+  const opening = new Shape();
+  opening.moveTo(-half + border, border);
+  opening.lineTo(-half + border, height - border);
+  opening.lineTo(half - border, height - border);
+  opening.lineTo(half - border, border);
+  opening.closePath();
+  outline.holes.push(opening);
+  return new ShapeGeometry(outline);
+}
 /** How far a sleeve leans away from the viewer at rest, and towards them when flipped forward. */
 const LEAN_BACK = -0.2;
 const LEAN_FORWARD = 0.42;
@@ -35,9 +66,11 @@ export interface Slot {
 export interface CratesModel {
   root: Group;
   slots: Slot[];
-  /** Invisible boxes over each crate that catch the pointer. */
-  targets: [Mesh, Mesh];
+  /** Each crate with everything that stands in it: what the pointer goes over. */
+  holders: [Group, Group];
   jackets: Map<string, JacketModel>;
+  /** The sleeve or divider a mesh belongs to, while it stands in its crate. */
+  slotOf(object: Object3D): Slot | null;
 }
 
 function buildBox(ctx: BuildContext): Group {
@@ -68,7 +101,8 @@ export function buildCrates(ctx: BuildContext, records: readonly CatalogRecord[]
   root.name = 'crates';
   const slots: Slot[] = [];
   const jackets = new Map<string, JacketModel>();
-  const targets: Mesh[] = [];
+  const holders: Group[] = [];
+  const byPivot = new Map<Object3D, Slot>();
 
   CRATE_GENRES.forEach((genres, crate) => {
     const holder = new Group();
@@ -105,17 +139,27 @@ export function buildCrates(ctx: BuildContext, records: readonly CatalogRecord[]
       };
 
       if ('divider' in item) {
-        const height = 0.334;
-        const card = ctx.part(roundedBox(0.318, height, 0.0016, 0.0006, 1), 'kraft');
-        card.position.y = height / 2;
-        const tab = ctx.part(new PlaneGeometry(0.11, 0.0275), 'kraft', {
-          map: canvasTexture(256, 64, (c) => drawDivider(c, 256, 64, item.divider)),
-        });
+        // A clear frame, which hides no cover, and the genre's name on a tab above the sleeves.
+        const {height} = DIVIDER;
+        const sheet = ctx.part(frame(), 'acrylic', {doubleSided: true});
+        sheet.castShadow = false;
+        sheet.receiveShadow = false;
+        const tab = new Group();
+        const card = ctx.part(roundedBox(TAB.width, TAB.height, 0.002, 0.0008, 1), 'kraft');
+        const name = canvasTexture(256, 64, (c) => drawDivider(c, 256, 64, item.divider));
+        // Read from the front, and from behind once the divider has been flipped forward.
+        for (const side of [1, -1]) {
+          const print = ctx.part(new PlaneGeometry(TAB.width, TAB.height), 'kraft', {map: name});
+          print.position.z = side * 0.0011;
+          if (side < 0) print.rotation.y = Math.PI;
+          print.castShadow = false;
+          tab.add(print);
+        }
+        tab.add(card);
         // Tabs step across the crate so each one can be read.
         const step = slots.filter((s) => s.crate === crate && s.recordId === null).length;
-        tab.position.set(-0.1 + (step % 3) * 0.1, height - 0.016, 0.001);
-        tab.castShadow = false;
-        pivot.add(card, tab);
+        tab.position.set(-0.1 + (step % 3) * 0.1, height + TAB.above - TAB.height / 2, 0);
+        pivot.add(sheet, tab);
       } else {
         const jacket = buildJacket(ctx, item.record);
         jacket.root.position.y = jacket.size / 2;
@@ -125,21 +169,24 @@ export function buildCrates(ctx: BuildContext, records: readonly CatalogRecord[]
         jackets.set(item.record.id, jacket);
       }
       slots.push(slot);
+      byPivot.set(pivot, slot);
     });
-
-    const target = ctx.part(
-      new BoxGeometry(CRATE.width + 0.03, JACKET_SIZE.lp12 + 0.12, CRATE.depth + 0.16),
-      'black',
-    );
-    target.visible = false;
-    target.castShadow = false;
-    target.userData.target = true;
-    target.position.set(0, (JACKET_SIZE.lp12 + 0.12) / 2, 0.02);
-    holder.add(target);
-    targets.push(target);
+    holders.push(holder);
   });
 
-  return {root, slots, targets: targets as [Mesh, Mesh], jackets};
+  return {
+    root,
+    slots,
+    holders: holders as [Group, Group],
+    jackets,
+    slotOf(object) {
+      for (let node: Object3D | null = object; node; node = node.parent) {
+        const slot = byPivot.get(node);
+        if (slot) return slot;
+      }
+      return null;
+    },
+  };
 }
 
 /**
@@ -148,26 +195,42 @@ export function buildCrates(ctx: BuildContext, records: readonly CatalogRecord[]
  * what makes them ripple.
  */
 export class Riffle {
-  /** Per crate: which slot is open, as a fraction between slots, or null when left alone. */
+  /** Per crate: the index of the slot that is open, or null when left alone. */
   private readonly focus: (number | null)[] = [null, null];
+  /** Per crate: the part of a sleeve a sliding finger has gone since the last one flipped. */
+  private readonly travel = [0, 0];
 
   constructor(private readonly model: CratesModel) {}
 
-  /** The slot index in `crate` that a point `z` (world) across its depth stands for. */
-  indexAt(crate: number, z: number): number {
-    const mine = this.model.slots.filter((slot) => slot.crate === crate);
-    if (mine.length === 0) return 0;
-    const first = mine[0].pivot;
-    const last = mine[mine.length - 1].pivot;
-    const holderZ = LAYOUT.crates[crate].z;
-    const frontZ = holderZ + first.position.z;
-    const backZ = holderZ + last.position.z;
-    if (frontZ === backZ) return 0;
-    return clamp(((frontZ - z) / (frontZ - backZ)) * (mine.length - 1), 0, mine.length - 1);
+  /** Opens a crate at the sleeve that was touched; at a divider, at the first record behind it. */
+  focusOn(slot: Slot): void {
+    this.focus[slot.crate] = slot.jacket ? slot.index : slot.index + 1;
   }
 
-  setFocus(crate: number, focus: number | null): void {
-    this.focus[crate] = focus;
+  /**
+   * Moves the opening `by` records towards the back of the crate (towards the front if
+   * negative), a part of a record at a time: a finger sliding over the sleeves.
+   */
+  step(crate: number, by: number): void {
+    this.travel[crate]! += by;
+    const whole = Math.trunc(this.travel[crate]!);
+    if (whole === 0) return;
+    this.travel[crate]! -= whole;
+    const records = this.model.slots.filter((s) => s.crate === crate && s.jacket && !s.empty);
+    const open = this.focused(crate);
+    const from = open ? records.indexOf(open) : -1;
+    const to = records[Math.min(records.length - 1, Math.max(0, from + whole))];
+    if (to) this.focus[crate] = to.index;
+  }
+
+  /** Lets the sleeves of a crate fall back. */
+  close(crate: number): void {
+    this.focus[crate] = null;
+    this.travel[crate] = 0;
+  }
+
+  closeAll(): void {
+    this.focus.fill(null);
   }
 
   /** Opens the crate at a record, and returns its slot. */
@@ -183,9 +246,8 @@ export class Riffle {
     if (focus === null) return null;
     const mine = this.model.slots.filter((slot) => slot.crate === crate);
     // The nearest slot at or behind the focus that still holds a jacket.
-    const start = Math.round(focus);
     for (let offset = 0; offset < mine.length; offset++) {
-      for (const index of [start + offset, start - offset]) {
+      for (const index of [focus + offset, focus - offset]) {
         const slot = mine[index];
         if (slot?.jacket && !slot.empty) return slot;
       }

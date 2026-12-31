@@ -1,8 +1,11 @@
 import type {PlayPoint, SourceEvent, SourceTrack, SpotifySource, Transport} from '../types';
 
 const API_URL = 'https://open.spotify.com/embed/iframe-api/v1';
-/** The height of Spotify's compact card. */
-const CARD_HEIGHT = 152;
+/**
+ * The card fills the host it is mounted in: the page gives that element one of the heights
+ * Spotify makes its card for (152, or 80 where the screen is short).
+ */
+const CARD_SIZE = {width: '100%', height: '100%'};
 /** The sealed sound plays only while the record turns this close to its own speed. */
 const SPEED_TOLERANCE = 0.03;
 const LOAD_TIMEOUT = 8000;
@@ -400,7 +403,7 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     const answered = expectReady();
     const attempt = abandoned;
     loadedUri = tracks[0].spotifyUri!;
-    api.createController(child, {uri: loadedUri, width: '100%', height: CARD_HEIGHT}, (player) => {
+    api.createController(child, {uri: loadedUri, ...CARD_SIZE}, (player) => {
       if (disposed || attempt !== abandoned) return player.destroy();
       controller = player;
       player.addListener('playback_update', onUpdate);

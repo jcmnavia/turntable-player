@@ -133,7 +133,10 @@ describe('mount and load', () => {
     let resolved = false;
     const loading = source.load(TRACKS).then(() => (resolved = true));
     await flush();
-    expect(made).toEqual([{tag: 'DIV', inHost: true, uri: A, width: '100%', height: 152}]);
+    // The card takes the size of the place the page gives it.
+    expect(made).toEqual([{tag: 'DIV', inHost: true, uri: A, width: '100%', height: '100%'}]);
+    expect(host.querySelector('iframe')).toHaveProperty('height', '100%');
+    expect(host.querySelector('iframe')).toHaveProperty('width', '100%');
     expect(resolved).toBe(false);
 
     fake.advance(0);

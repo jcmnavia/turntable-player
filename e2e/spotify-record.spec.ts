@@ -1,5 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
-import {enter, fakeSpotify, hands, peek, pickRecord} from './app';
+import {enter, fakeSpotify, hands, peek, pickRecord, SPOTIFY_API} from './app';
 
 const blur = (page: Page): Promise<void> =>
   page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -98,6 +98,31 @@ test('the next and previous keys move the needle between tracks', async ({page})
   await expect.poll(async () => (await peek(page)).transport?.track).toBe(1);
   await page.keyboard.press('ArrowLeft');
   await expect.poll(async () => (await peek(page)).needle.band, {timeout: 30_000}).toBe(0);
+});
+
+test('Retry brings the music back once Spotify can be reached again', async ({page}) => {
+  // Spotify's script fails to load: the record still goes on and the needle still comes down.
+  await page.unroute(SPOTIFY_API);
+  await page.route(SPOTIFY_API, (route) => route.abort());
+  await pickRecord(page, 'Kind of Blue');
+  await page.getByRole('button', {name: 'Play side A'}).click();
+  await hands(page);
+  await expect.poll(async () => (await peek(page)).spotify, {timeout: 30_000}).toBe('unavailable');
+  await expect.poll(async () => (await peek(page)).needle.where).toBe('groove');
+  expect((await peek(page)).transport?.playing).toBe(false);
+
+  await page.unroute(SPOTIFY_API);
+  await fakeSpotify(page);
+  await page.getByRole('button', {name: 'Retry'}).click();
+  // Nobody has to lift the needle and lower it again.
+  await expect
+    .poll(async () => (await peek(page)).transport?.playing, {timeout: 30_000})
+    .toBe(true);
+  expect((await peek(page)).spotify).toBe('ready');
+  const before = (await peek(page)).needle.fraction ?? 0;
+  await expect
+    .poll(async () => (await peek(page)).needle.fraction ?? 0, {timeout: 20_000})
+    .toBeGreaterThan(before + 0.1);
 });
 
 test('the Spotify card stays visible and nothing lies over it', async ({page}) => {

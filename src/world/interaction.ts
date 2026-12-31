@@ -12,6 +12,8 @@ import {
 export interface Hit {
   /** Where the pointer's ray met the part, in world coordinates. */
   point: Vector3;
+  /** The mesh of the part that the ray met. */
+  object: Object3D;
 }
 
 export interface Drag {
@@ -20,6 +22,8 @@ export interface Drag {
   dy: number;
   /** Where the pointer's ray crosses the horizontal plane at height `y`, or null if it never does. */
   onPlane(y: number): Vector3 | null;
+  /** What the pointer is over now on the part being dragged, or null once it has left it. */
+  pick(): Hit | null;
 }
 
 export interface Handlers {
@@ -30,6 +34,8 @@ export interface Handlers {
   plain?: boolean;
   /** When this returns false the part ignores the pointer. */
   enabled?: () => boolean;
+  /** Answers only where no other part is under the pointer: a pane in front of the deck. */
+  yields?: boolean;
   click?(hit: Hit): void;
   /** Called while the pointer moves over the part without a button down. */
   hoverMove?(hit: Hit): void;
@@ -63,6 +69,8 @@ export class Interaction {
   onMove: (x: number, y: number) => void = () => {};
   /** The material a hovered mesh shows instead of its own. */
   hoverMaterial: (material: Material) => Material = (m) => m;
+  /** The last pointer to act was a finger, which is over nothing once it lifts. */
+  touch = false;
 
   private readonly entries: Entry[] = [];
   private readonly raycaster = new Raycaster();
@@ -71,7 +79,7 @@ export class Interaction {
   private hovered: Entry | null = null;
   private pressed: {
     entry: Entry | null;
-    point: Vector3;
+    hit: Hit | null;
     moved: number;
     dragging: boolean;
   } | null = null;
@@ -110,7 +118,7 @@ export class Interaction {
     this.dirty = false;
     const picked = this.pick();
     this.setHover(picked?.entry ?? null);
-    if (picked) picked.entry.handlers.hoverMove?.({point: picked.point});
+    if (picked) picked.entry.handlers.hoverMove?.(picked.hit);
   }
 
   /** Forgets the hover highlight (before the look changes the materials). */
@@ -130,6 +138,7 @@ export class Interaction {
   }
 
   private place(event: PointerEvent | WheelEvent): void {
+    if ('pointerType' in event) this.touch = event.pointerType === 'touch';
     const rect = this.canvas.getBoundingClientRect();
     this.ndc.set(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -137,20 +146,33 @@ export class Interaction {
     );
   }
 
-  private pick(): {entry: Entry; point: Vector3} | null {
+  /** The nearest part under the pointer; one that yields only when there is no other. */
+  private pick(): {entry: Entry; hit: Hit} | null {
     if (this.ndc.x > 1.5) return null;
     this.raycaster.setFromCamera(this.ndc, this.camera);
-    let best: {entry: Entry; point: Vector3; distance: number} | null = null;
+    type Found = {entry: Entry; hit: Hit; distance: number};
+    let best: Found | null = null;
+    let behind: Found | null = null;
     for (const entry of this.entries) {
       if (entry.handlers.enabled && !entry.handlers.enabled()) continue;
       if (!isShown(entry.object)) continue;
-      const hits = this.raycaster.intersectObject(entry.object, true);
-      const hit = hits[0];
-      if (hit && (!best || hit.distance < best.distance)) {
-        best = {entry, point: hit.point, distance: hit.distance};
+      const met = this.raycaster.intersectObject(entry.object, true)[0];
+      if (!met) continue;
+      const found = {entry, hit: {point: met.point, object: met.object}, distance: met.distance};
+      if (entry.handlers.yields) {
+        if (!behind || found.distance < behind.distance) behind = found;
+      } else if (!best || found.distance < best.distance) {
+        best = found;
       }
     }
-    return best;
+    return best ?? behind;
+  }
+
+  /** Where the pointer's ray meets `entry` itself, whatever else is in the way. */
+  private hitOn(entry: Entry): Hit | null {
+    this.raycaster.setFromCamera(this.ndc, this.camera);
+    const met = this.raycaster.intersectObject(entry.object, true)[0];
+    return met ? {point: met.point, object: met.object} : null;
   }
 
   private setHover(entry: Entry | null): void {
@@ -172,7 +194,7 @@ export class Interaction {
     this.canvas.style.cursor = entry ? (entry.handlers.cursor ?? 'pointer') : '';
   }
 
-  private drag(dx: number, dy: number): Drag {
+  private drag(dx: number, dy: number, entry: Entry): Drag {
     return {
       dx,
       dy,
@@ -182,6 +204,7 @@ export class Interaction {
         const plane = new Plane(new Vector3(0, 1, 0), -y);
         return this.raycaster.ray.intersectPlane(plane, point);
       },
+      pick: () => this.hitOn(entry),
     };
   }
 
@@ -213,11 +236,12 @@ export class Interaction {
     if (!pressed.dragging && pressed.moved > CLICK_SLOP) {
       pressed.dragging = true;
       // Only now is it a drag: a press that goes nowhere stays a click.
-      if (handlers?.drag) handlers.dragStart?.({point: pressed.point});
-      else pressed.entry = null;
+      if (handlers?.drag && pressed.hit) handlers.dragStart?.(pressed.hit);
+      else if (!handlers?.drag) pressed.entry = null;
     }
     if (!pressed.dragging) return;
-    if (pressed.entry?.handlers.drag) pressed.entry.handlers.drag(this.drag(dx, dy));
+    const dragged = pressed.entry;
+    if (dragged?.handlers.drag) dragged.handlers.drag(this.drag(dx, dy, dragged));
     else this.onBackgroundDrag(dx, dy);
   };
 
@@ -236,7 +260,7 @@ export class Interaction {
     const picked = this.pick();
     this.pressed = {
       entry: picked?.entry ?? null,
-      point: picked?.point ?? new Vector3(),
+      hit: picked?.hit ?? null,
       moved: 0,
       dragging: false,
     };
@@ -252,12 +276,12 @@ export class Interaction {
     if (this.canvas.hasPointerCapture(event.pointerId)) {
       this.canvas.releasePointerCapture(event.pointerId);
     }
-    const handlers = pressed.entry?.handlers;
-    if (pressed.dragging && handlers?.drag) handlers.dragEnd?.();
-    if (!pressed.dragging && handlers?.click) {
+    const {entry, hit} = pressed;
+    if (pressed.dragging && entry?.handlers.drag) entry.handlers.dragEnd?.();
+    if (!pressed.dragging && entry?.handlers.click && hit) {
       this.place(event);
-      const picked = this.pick();
-      handlers.click({point: picked?.point ?? new Vector3()});
+      // Where it was let go, on the part that was pressed.
+      entry.handlers.click(this.hitOn(entry) ?? hit);
     }
     this.dirty = true;
   };

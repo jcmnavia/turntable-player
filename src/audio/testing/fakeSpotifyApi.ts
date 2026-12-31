@@ -134,9 +134,12 @@ export function createFakeSpotify(options: FakeSpotifyOptions = {}): FakeSpotify
     calls,
     elements,
     api: {
-      createController(element, {uri: first = ''}, callback) {
+      createController(element, {uri: first = '', width, height}, callback) {
         elements.push(element);
         iframe = element.ownerDocument.createElement('iframe');
+        // As the real one does: the size asked for goes on the frame.
+        if (width !== undefined) iframe.setAttribute('width', String(width));
+        if (height !== undefined) iframe.setAttribute('height', String(height));
         element.replaceWith(iframe);
         uri = first;
         readyPending = true;

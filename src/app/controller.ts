@@ -24,14 +24,19 @@ import type {
 import {ease, pose, Tweens} from '../world/choreo/tween';
 import {BRISTLE} from '../world/deck/brush';
 import {xToPitch} from '../world/deck/model';
+import type {Hit} from '../world/interaction';
+import type {Slot} from '../world/records/crates';
 import {LAYOUT} from '../world/types';
 import {World} from '../world/World';
+import {measureClearance} from './clearance';
 import {createHands} from './hands';
 import {Records} from './records';
 import {buildStage} from './stage';
 import {dustOf, loadSaved, save, setDust} from './storage';
 
 const TURN = Math.PI * 2;
+/** Pixels a finger slides over a crate to flip one record. */
+const FLIP_EVERY = 16;
 
 declare global {
   interface Window {
@@ -200,6 +205,8 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
   const goTo = (station: StationId): void => {
     world.rig.goTo(station);
     set({station});
+    // Away from the crates they fall shut, unless a sleeve is out and has to find its place again.
+    if (station !== 'crate' && station !== 'jacket' && !hand.held) stage.riffle.closeAll();
   };
 
   const recordsHost = {
@@ -468,6 +475,11 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
 
   // ---- fingers on the parts ----------------------------------------------------------------
 
+  /** What a finger or a mouse does to a part, for the hints. */
+  const press = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click';
+  /** The crate last flipped through: the hint line names the record showing in it. */
+  let openCrate: number | null = null;
+
   const local = (point: Vector3): Vector3 => stage.deck.root.worldToLocal(point.clone());
   const pointer = world.pointer;
   pointer.onHover = (name) => set({hover: name});
@@ -581,10 +593,18 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
   pointer.add(stage.deck.targets.cover, {name: 'Dust cover', click: () => actions.toggleCover()});
   // Shut, the whole cover is in the way of everything under it: a click anywhere on it opens it.
   pointer.add(stage.deck.cover, {
-    name: 'Dust cover (click to open)',
+    name: `Dust cover (${press.toLowerCase()} to open)`,
     plain: true,
     enabled: () => !deck.cover.open && deck.cover.x < 0.3,
     click: () => send({type: 'cover', open: true}),
+  });
+  // Open, its lip is up out of most views: the pane shuts it, wherever nothing else is behind it.
+  pointer.add(stage.deck.cover, {
+    name: `Dust cover (${press.toLowerCase()} to close)`,
+    plain: true,
+    yields: true,
+    enabled: () => deck.cover.open && deck.cover.x > 0.7,
+    click: () => send({type: 'cover', open: false}),
   });
   pointer.add(stage.deck.targets.tips, {
     name: 'Stylus (pick another from the tray)',
@@ -605,37 +625,51 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     drag: (drag) => actions.setVolume(get().volume - drag.dy * 0.006),
   });
 
-  // Crates: the sleeve under the pointer shows its cover; a click pulls it out.
-  stage.crates.targets.forEach((target, crate) => {
-    let crateLeft = 0;
-    const flipTo = (point: Vector3): void => {
-      window.clearTimeout(crateLeft);
-      stage.riffle.setFocus(crate, stage.riffle.indexAt(crate, point.z));
-      const slot = stage.riffle.focused(crate);
-      const record = slot?.jacket?.record;
-      set({hover: record ? `${record.artist} · ${record.title}` : 'Crate'});
+  // Crates: the sleeve under the pointer shows its cover; a click on the one showing pulls it out.
+  stage.crates.holders.forEach((holder, crate) => {
+    let closing = 0;
+    /** Opens the crate at the sleeve the pointer is on, and says which that is. */
+    const flipTo = (hit: Hit): Slot | null => {
+      window.clearTimeout(closing);
+      const slot = stage.crates.slotOf(hit.object);
+      if (!slot) return null;
+      stage.riffle.focusOn(slot);
+      openCrate = crate;
+      return slot;
     };
-    pointer.add(target, {
-      name: 'Crate',
+    pointer.add(holder, {
+      // The hint line names the record that shows, also once the pointer has gone.
+      name: '',
       plain: true,
-      hoverMove: (hit) => flipTo(hit.point),
+      hoverMove: (hit) => void flipTo(hit),
       hoverEnd() {
-        crateLeft = window.setTimeout(() => {
-          if (!hand.held) stage.riffle.setFocus(crate, null);
+        // A finger that lifts has not gone anywhere: the crate stays open where it was.
+        if (pointer.touch) return;
+        closing = window.setTimeout(() => {
+          if (!hand.held) stage.riffle.close(crate);
         }, 1400);
       },
+      dragStart(hit) {
+        if (stage.riffle.focused(crate) === null) flipTo(hit);
+      },
       drag(drag) {
-        const at = drag.onPlane(0.3);
-        if (at) flipTo(at);
+        window.clearTimeout(closing);
+        openCrate = crate;
+        if (pointer.touch) {
+          // A finger hides what it is on: it flips a record for every bit it slides.
+          stage.riffle.step(crate, -drag.dy / FLIP_EVERY);
+          return;
+        }
+        const hit = drag.pick();
+        if (hit) flipTo(hit);
       },
       click(hit) {
         // While a record is in the hands, a stray tap on the crates behind the buttons is not a pick.
         if (hands.busy) return;
-        const before = stage.riffle.focused(crate);
-        flipTo(hit.point);
-        const slot = stage.riffle.focused(crate);
-        // The first tap opens the crate there; a tap on the sleeve that is showing pulls it out.
-        if (slot?.recordId && slot === before) actions.pick(slot.recordId);
+        const showing = stage.riffle.focused(crate);
+        const slot = flipTo(hit);
+        // A tap opens the crate there; a tap on the sleeve that is showing pulls it out.
+        if (slot?.recordId && slot === showing) actions.pick(slot.recordId);
         else if (get().station !== 'crate') goTo('crate');
       },
     });
@@ -754,12 +788,15 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     };
   }
 
-  /** What a finger or a mouse does to a part, for the hints. */
-  const press = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click';
-
   function hint(): Hint | null {
     if (get().phase !== 'entered') return null;
     if (hand.held || hands.busy) return null;
+    // A crate that is open says whose sleeve is showing.
+    const showing = openCrate === null ? null : stage.riffle.focused(openCrate)?.jacket?.record;
+    if (showing) {
+      const name = `${showing.artist} · ${showing.title}`;
+      return {text: `${name}. ${press} it to pull it out.`, tone: 'info'};
+    }
     const playing = hand.playing;
     if (!playing) return {text: 'Flip through the crates and pick a record.', tone: 'info'};
     if (spotifyStatus === 'needsTap')
@@ -826,10 +863,8 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
       set({nowPlaying: now});
     }
 
-    // Keep each view's subject clear of the player card and the rows of buttons.
-    const narrow = window.innerWidth < 640;
-    const card = playing !== null;
-    world.rig.setInsets(card && !narrow ? 352 : 0, narrow ? (card ? 300 : 130) : card ? 150 : 96);
+    // Each view keeps its subject clear of whatever the interface covers just now.
+    world.rig.setObstacles(measureClearance());
 
     const line = hint();
     if (line?.text !== hintLine?.text) {

@@ -23,6 +23,12 @@ const {plinth, spindle, platter, arm} = DECK;
 
 /** Z of the control strip that runs along the front of the plinth. */
 const STRIP_Z = 0.183;
+/** The Start key, and how far either side of its middle it answers a fingertip. */
+const START_KEY = {x: -0.146, reach: 0.03};
+/** The speed keys: the first one's place across the deck, and the step to the next. */
+const SPEED_KEYS = {first: -0.093, apart: 0.0235};
+/** How deep, front to back, a key's stretch of the strip answers: the strip and a little over. */
+const KEY_REACH = 0.036;
 /** Ends of the pitch fader's travel on the strip: -8 % at `min`, +8 % at `max`. */
 export const PITCH_TRACK = {min: 0.04, max: 0.17, z: STRIP_Z};
 /** How far the cover swings open, radians. */
@@ -575,33 +581,46 @@ function buildControls(
     body.add(mesh);
   };
 
+  // The keys are small for a fingertip: each also answers on its own stretch of the strip,
+  // from `from` to `to` across the deck. The stretches meet and never overlap.
+  const reach = (key: Group, from: number, to: number): void => {
+    const hit = target(new BoxGeometry(to - from, 0.012, KEY_REACH), ctx);
+    hit.position.set((from + to) / 2 - key.position.x, 0.006, 0);
+    key.add(hit);
+  };
+
   // Power: a round key.
   const power = new Group();
   power.position.set(-0.195, top, STRIP_Z);
   power.add(ctx.part(disc(0.0092, 0.0032, 0.0009, 32), 'key'));
   power.name = 'key:power';
+  reach(power, -0.211, START_KEY.x - START_KEY.reach);
   body.add(power);
   const powerLed = led('#ff5a1f', -0.195, STRIP_Z - 0.0118);
   text('POWER', -0.195, STRIP_Z + 0.0118, 0.0032);
 
   // Start / Stop: the big key.
   const start = new Group();
-  start.position.set(-0.146, top, STRIP_Z);
+  start.position.set(START_KEY.x, top, STRIP_Z);
   start.add(ctx.part(roundedBox(0.05, 0.0064, 0.0186, 0.0022, 3).translate(0, 0.0004, 0), 'key'));
   start.name = 'key:start';
+  reach(start, START_KEY.x - START_KEY.reach, START_KEY.x + START_KEY.reach);
   body.add(start);
-  const startLed = led('#ff5a1f', -0.146, STRIP_Z - 0.0118);
-  text('START · STOP', -0.146, STRIP_Z + 0.0118, 0.0032);
+  const startLed = led('#ff5a1f', START_KEY.x, STRIP_Z - 0.0118);
+  text('START · STOP', START_KEY.x, STRIP_Z + 0.0118, 0.0032);
 
   // Speeds.
   const speed = {} as Record<Speed, Object3D>;
   const speedLeds = {} as Record<Speed, Mesh>;
   SPEEDS.forEach((value, index) => {
-    const x = -0.093 + index * 0.0235;
+    const x = SPEED_KEYS.first + index * SPEED_KEYS.apart;
     const key = new Group();
     key.position.set(x, top, STRIP_Z);
     key.add(ctx.part(disc(0.0078, 0.003, 0.0008, 28), 'key'));
     key.name = `key:speed:${value}`;
+    // The first one takes the strip up to the Start key.
+    const from = index === 0 ? START_KEY.x + START_KEY.reach : x - SPEED_KEYS.apart / 2;
+    reach(key, from, x + SPEED_KEYS.apart / 2);
     body.add(key);
     speed[value] = key;
     speedLeds[value] = led('#ff5a1f', x, STRIP_Z - 0.0118, 0.0013);

@@ -21,7 +21,12 @@ const HOUSE: CatalogRecord = {
   year: 1923,
   genre: 'shellac',
   format: 'shellac10',
-  source: {kind: 'house', credit: 'c', sourceUrl: 'u', licence: 'l'},
+  source: {
+    kind: 'house',
+    credit: 'c',
+    sourceUrl: 'u',
+    licence: 'This sound recording is in the public domain in the United States.',
+  },
   sides: [
     {tracks: [{title: 'Side A', duration: 160, url: '/audio/78/a.m4a'}]},
     {tracks: [{title: 'Side B', duration: 170, url: '/audio/78/b.m4a'}]},
@@ -66,6 +71,18 @@ describe('validate', () => {
     expect(
       problems((spotify) => spotify.sides[1].tracks.push({title: 'Two', duration: 100})),
     ).toEqual(['an-album: "Two" has no spotifyUri']);
+  });
+
+  it('finds a house recording whose licence is not public domain in the United States', () => {
+    const relicensed = (_: CatalogRecord, house: CatalogRecord): void => {
+      house.source = {kind: 'house', credit: 'c', sourceUrl: 'u', licence: 'CC BY 4.0'};
+    };
+    expect(problems(relicensed)).toEqual([
+      'a-78: its licence does not say "public domain in the United States"',
+    ]);
+    expect(
+      problems((_, house) => (house.sides[1].tracks[0].licence = 'Public domain in France')),
+    ).toEqual(['a-78: the licence of "Side B" does not say "public domain in the United States"']);
   });
 
   it('finds a house track without its file', () => {
