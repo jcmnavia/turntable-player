@@ -19,7 +19,8 @@ const crates = (LAYOUT.crates[0].x + LAYOUT.crates[1].x) / 2;
 export const VIEWS: Record<StationId, View> = {
   overview: {position: [0.2, 0.98, 3.45], target: [0, 0.2, 0], fov: 34},
   deck: {position: [deck.x + 0.34, 0.6, 0.98], target: [deck.x + 0.02, 0.09, 0.04], fov: 30},
-  top: {position: [deck.x, 1.02, 0.2], target: [deck.x, 0.08, 0.035], fov: 28},
+  // A little left of the deck, so the deck sits clear of the card in the bottom left corner.
+  top: {position: [deck.x - 0.05, 1.02, 0.22], target: [deck.x - 0.05, 0.08, 0.05], fov: 28},
   stylus: {position: [deck.x + 0.42, 0.26, 0.44], target: [deck.x + 0.16, 0.1, 0.12], fov: 24},
   crate: {position: [crates, 0.78, 0.92], target: [crates, 0.16, 0.02], fov: 34},
   jacket: {position: [crates + 0.16, 0.56, 1.8], target: [crates + 0.1, 0.5, 0.5], fov: 30},
@@ -29,7 +30,7 @@ export const VIEWS: Record<StationId, View> = {
 const WIDTHS: Record<StationId, number> = {
   overview: 3.5,
   deck: 0.62,
-  top: 0.5,
+  top: 0.62,
   stylus: 0.24,
   crate: 0.84,
   jacket: 0.62,

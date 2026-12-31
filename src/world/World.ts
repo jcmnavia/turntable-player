@@ -138,7 +138,7 @@ export class World {
   private readonly tick = (): void => {
     this.timer.update();
     // A tab coming back from the background would otherwise simulate one huge step.
-    const dt = Math.min(this.timer.getDelta(), 0.1);
+    const dt = Math.min(this.timer.getDelta(), 0.25);
     const time = this.timer.getElapsed();
     for (const frame of this.frames) frame(dt, time);
     this.rig.update(dt);
@@ -150,6 +150,12 @@ export class World {
 
   /** Tells the app when two seconds in a row ran below about 40 frames a second. */
   private measure(dt: number): void {
+    // A browser that draws a background tab once a second is not a slow machine.
+    if (dt > 0.2) {
+      this.counted = 0;
+      this.slow = 0;
+      return;
+    }
     this.counted += dt;
     if (dt > 0.025) this.slow += dt;
     if (this.counted < 2) return;

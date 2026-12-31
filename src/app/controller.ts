@@ -572,6 +572,13 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
   });
 
   pointer.add(stage.deck.targets.cover, {name: 'Dust cover', click: () => actions.toggleCover()});
+  // Shut, the whole cover is in the way of everything under it: a click anywhere on it opens it.
+  pointer.add(stage.deck.cover, {
+    name: 'Dust cover (click to open)',
+    plain: true,
+    enabled: () => !deck.cover.open && deck.cover.x < 0.3,
+    click: () => send({type: 'cover', open: true}),
+  });
   pointer.add(stage.deck.targets.tips, {
     name: 'Stylus (pick another from the tray)',
     click: () => goTo('stylus'),
@@ -809,7 +816,9 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     // A hand that has stopped moving holds the record still.
     if (deck.hand.on && !handMoved) deck.hand.omega = damp(deck.hand.omega, 0, 30, dt);
     handMoved = false;
-    events.push(...stepDeck(deck, dt, feed()));
+    // In steps of a sixtieth at most, so a slow frame still moves the deck in real time.
+    const steps = Math.max(1, Math.ceil(dt * 60));
+    for (let step = 0; step < steps; step++) events.push(...stepDeck(deck, dt / steps, feed()));
     react(events);
 
     const record = deck.record;
