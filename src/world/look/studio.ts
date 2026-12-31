@@ -12,6 +12,7 @@ import {
   RenderPipeline,
   UnsignedByteType,
   type Material,
+  type Node,
   type Object3D,
 } from 'three/webgpu';
 import {
@@ -27,6 +28,7 @@ import {
   packNormalToRGB,
   pass,
   positionLocal,
+  positionViewDirection,
   positionWorld,
   sample,
   screenUV,
@@ -37,12 +39,15 @@ import {
   uv,
   vec2,
   vec3,
+  vec4,
 } from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {ssao} from 'three/addons/tsl/display/SSAONode.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import type {Pressing} from '../../data/types';
 import type {Quality} from '../../state/types';
 import {LAYOUT, type LookId, type MaterialOptions, type MaterialSlot} from '../types';
+import {pressed, seeThrough} from './pressing';
 import type {FullLook, LookHost, LookRuntime, Practical} from './types';
 
 interface Spec {
@@ -214,6 +219,27 @@ function base(slot: MaterialSlot, options: MaterialOptions): MeshPhysicalNodeMat
   return material;
 }
 
+/**
+ * A record pressed in colour: its pattern, and what lies behind it where it is clear. `cut` is
+ * how grooved a playing surface is at each point, and absent for the body.
+ */
+function press(
+  material: MeshPhysicalNodeMaterial,
+  pressing: Pressing,
+  cut: Node<'float'> | null,
+): void {
+  const vinyl = pressed(pressing);
+  const rgb = cut ? vinyl.color.mul(mix(float(1.15), float(1), cut)) : vinyl.color;
+  // The shadow pass reads the alpha of a transparent material's colour.
+  material.colorNode = vec4(rgb, 1);
+  if (!seeThrough(pressing)) return;
+  material.transparent = true;
+  // A cut groove scatters, and seen at a flat angle the record mirrors more than it shows.
+  const scattered = cut ? mix(vinyl.opacity, float(1), cut.mul(0.22)) : vinyl.opacity;
+  const glance = normalView.dot(positionViewDirection).abs().oneMinus().pow(3);
+  material.opacityNode = mix(scattered, float(1), glance.mul(0.7));
+}
+
 /** Adds what a flat colour cannot say: grain, planks, speckle, grooves. */
 function detail(
   material: MeshPhysicalNodeMaterial,
@@ -289,14 +315,15 @@ function detail(
     }
     case 'vinyl':
     case 'shellac': {
-      if (options.grooves) {
-        // V of a record's playing surface runs from the label edge to the disc edge.
-        const cut = texture(options.grooves, vec2(0.5, uv().y)).r;
+      // V of a record's playing surface runs from the label edge to the disc edge.
+      const cut = options.grooves ? texture(options.grooves, vec2(0.5, uv().y)).r : null;
+      if (cut) {
         const smooth = slot === 'vinyl' ? 0.07 : 0.2;
         const grooved = slot === 'vinyl' ? 0.24 : 0.4;
         material.roughnessNode = mix(float(smooth), float(grooved), cut);
         material.colorNode = tint.mul(mix(float(1.4), float(1), cut));
       }
+      if (slot === 'vinyl' && options.pressing) press(material, options.pressing, cut);
       break;
     }
     default:
@@ -306,6 +333,7 @@ function detail(
 
 /** Meshes that ask for the same thing share one material. */
 export function cacheKey(slot: MaterialSlot, options: MaterialOptions): string {
+  const {pressing} = options;
   return [
     slot,
     options.color ?? '',
@@ -313,6 +341,9 @@ export function cacheKey(slot: MaterialSlot, options: MaterialOptions): string {
     options.grooves?.uuid ?? '',
     options.doubleSided ? 'd' : '',
     options.cutout ? 'c' : '',
+    pressing
+      ? [pressing.color, pressing.second ?? '', pressing.pattern, pressing.clear ?? 0].join()
+      : '',
   ].join('|');
 }
 

@@ -1,6 +1,7 @@
 import {
   DataTexture,
   DoubleSide,
+  FrontSide,
   MeshToonNodeMaterial,
   NearestFilter,
   Texture,
@@ -8,6 +9,7 @@ import {
   type MeshStandardNodeMaterial,
 } from 'three/webgpu';
 import {describe, expect, it} from 'vitest';
+import type {Pressing} from '../../data/types';
 import type {MaterialSlot} from '../types';
 import {getLook} from '.';
 import {createNightLook} from './night';
@@ -51,6 +53,18 @@ const EVERY_SLOT: Record<MaterialSlot, true> = {
 const SLOTS = Object.keys(EVERY_SLOT) as MaterialSlot[];
 
 type Coloured = Material & MeshStandardNodeMaterial;
+
+const ORANGE: Pressing = {name: 'Neon orange vinyl', color: '#ff5412', pattern: 'plain'};
+const CLEAR: Pressing = {
+  name: 'Clear vinyl with a blue splash',
+  color: '#e9f1f2',
+  pattern: 'splash',
+  second: '#2f8fd8',
+  clear: 0.6,
+};
+
+/** A groove profile of two steps, enough to tell a playing surface from the body. */
+const someGrooves = (): DataTexture => new DataTexture(new Uint8Array([40, 200]), 1, 2);
 
 /** What `setGlowLevel` changes on a glow material: a uniform in Toon, emissive elsewhere. */
 function brightness(material: Material): number {
@@ -105,11 +119,57 @@ describe.each([
 
   it('draws the grooves of a record', () => {
     const look = create();
-    const grooves = new DataTexture(new Uint8Array([40, 200]), 1, 2);
+    const grooves = someGrooves();
     for (const slot of ['vinyl', 'shellac'] as const) {
       const cut = look.material(slot, {grooves}) as Coloured;
       expect(cut).not.toBe(look.material(slot));
       expect(cut.colorNode).not.toBeNull();
+    }
+  });
+
+  it('gives a pressed record its own material, one per pressing', () => {
+    const look = create();
+    const material = look.material('vinyl', {pressing: ORANGE});
+    expect(material).not.toBe(look.material('vinyl'));
+    expect(look.material('vinyl', {pressing: {...ORANGE}})).toBe(material);
+    // The name is not part of what a record looks like.
+    expect(look.material('vinyl', {pressing: {...ORANGE, name: 'Orange'}})).toBe(material);
+    expect(look.material('vinyl', {pressing: {...ORANGE, color: '#123456'}})).not.toBe(material);
+  });
+
+  it('colours a pressed record, body and playing surface', () => {
+    const look = create();
+    for (const options of [{}, {grooves: someGrooves()}]) {
+      const material = look.material('vinyl', {...options, pressing: ORANGE}) as Coloured;
+      expect(material.colorNode).not.toBeNull();
+    }
+  });
+
+  it('is see-through only when the pressing is clear', () => {
+    const look = create();
+    const grooves = someGrooves();
+    for (const options of [{}, {grooves}]) {
+      // In Toon the body of a clear record stays solid: it carries the ink line of the rim.
+      const through = id !== 'toon' || 'grooves' in options;
+      const clear = look.material('vinyl', {...options, pressing: CLEAR}) as Coloured;
+      expect(clear.transparent).toBe(through);
+      expect(clear.opacityNode != null).toBe(through);
+      expect(clear.depthWrite).toBe(true);
+      expect(clear.side).toBe(FrontSide);
+      for (const pressing of [ORANGE, undefined]) {
+        const solid = look.material('vinyl', {...options, pressing}) as Coloured;
+        expect(solid.transparent).toBe(false);
+        expect(solid.opacityNode ?? null).toBeNull();
+      }
+    }
+  });
+
+  it('keeps black vinyl solid', () => {
+    const black = create().material('vinyl', {grooves: someGrooves()}) as Coloured;
+    expect(black.transparent).toBe(false);
+    if (id === 'toon') {
+      expect(black).toBeInstanceOf(MeshToonNodeMaterial);
+      expect((black as {isMeshToonMaterial?: boolean}).isMeshToonMaterial).toBe(true);
     }
   });
 
@@ -212,6 +272,15 @@ describe('the toon look', () => {
     expect(inked(look.hover(clear))).toBe(false);
     expect(inked(look.hover(print))).toBe(false);
     expect(inked(look.hover(look.material('key')))).toBe(true);
+  });
+
+  it('inks the body of a clear record and not its playing surfaces', () => {
+    const look = createToonLook();
+    const surface = look.material('vinyl', {grooves: someGrooves(), pressing: CLEAR});
+    expect((surface as {isMeshToonMaterial?: boolean}).isMeshToonMaterial).toBe(false);
+    const body = look.material('vinyl', {pressing: CLEAR});
+    expect((body as {isMeshToonMaterial?: boolean}).isMeshToonMaterial).toBe(true);
+    expect(inked(look.material('vinyl', {grooves: someGrooves(), pressing: ORANGE}))).toBe(true);
   });
 
   it('shows a glow at a quarter of its colour when off and all of it when on', () => {

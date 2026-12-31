@@ -13,11 +13,13 @@ import {
   RenderPipeline,
   UnsignedByteType,
   type Material,
+  type Node,
   type Texture,
 } from 'three/webgpu';
 import {
   float,
   materialColor,
+  max,
   mix,
   modelPosition,
   positionWorld,
@@ -28,8 +30,11 @@ import {
   uv,
   vec2,
   vec3,
+  vec4,
 } from 'three/tsl';
+import type {Pressing} from '../../data/types';
 import type {MaterialOptions, MaterialSlot} from '../types';
+import {pressed, seeThrough} from './pressing';
 import {cacheKey, cutOut, LAMP_AT, sunlight, vignette} from './studio';
 import type {FullLook, LookHost, LookRuntime} from './types';
 
@@ -107,9 +112,9 @@ const SHINE = vec3(Math.SQRT1_2, 0, Math.SQRT1_2);
 
 /**
  * A record in the cartoon manner: the tracks read as rings, and two wedges of shine stay where
- * they are while it turns under them.
+ * they are while it turns under them. `own` is the record's colour.
  */
-function recordColor(grooves: Texture) {
+function recordColor(grooves: Texture, own: Node<'vec3'> | Node<'color'> = materialColor) {
   const cut = texture(grooves, vec2(0.5, uv().y)).r;
   const rings = mix(float(1.35), float(1), smoothstep(0.35, 0.6, cut));
   // From the record's centre in world space, which turning does not change.
@@ -117,7 +122,21 @@ function recordColor(grooves: Texture) {
   const edge = float(Math.cos(WEDGE));
   const soft = along.fwidth();
   const shine = mix(float(1), float(1.5), smoothstep(edge.sub(soft), edge.add(soft), along));
-  return materialColor.mul(rings).mul(shine);
+  return own.mul(rings).mul(shine);
+}
+
+/**
+ * A record pressed in colour: two flat colours. Where it is clear, what lies behind shows through
+ * its playing surfaces; the body stays solid.
+ */
+function press(material: MeshToonNodeMaterial, pressing: Pressing, grooves?: Texture): void {
+  const vinyl = pressed(pressing);
+  const rgb = grooves ? recordColor(grooves, vinyl.flat) : vinyl.flat;
+  // The shadow pass reads the alpha of a transparent material's colour.
+  material.colorNode = vec4(rgb, 1);
+  if (!grooves || !seeThrough(pressing)) return;
+  material.transparent = true;
+  material.opacityNode = max(vinyl.opacity, 0.45);
 }
 
 export function createToonLook(): FullLook {
@@ -127,7 +146,11 @@ export function createToonLook(): FullLook {
 
   function make(slot: MaterialSlot, options: MaterialOptions): MeshToonNodeMaterial {
     const clear = slot === 'acrylic';
-    const Toon = clear || options.cutout ? BareToonMaterial : MeshToonNodeMaterial;
+    const pressing = slot === 'vinyl' ? options.pressing : undefined;
+    // The ink pass would show through the playing surfaces of a clear record.
+    const showsThrough =
+      options.grooves !== undefined && pressing !== undefined && seeThrough(pressing);
+    const Toon = clear || options.cutout || showsThrough ? BareToonMaterial : MeshToonNodeMaterial;
     const material = new Toon({
       color: new Color(
         options.map && !options.color ? '#ffffff' : (options.color ?? PALETTE[slot]),
@@ -143,7 +166,9 @@ export function createToonLook(): FullLook {
       material.depthWrite = false;
       material.side = DoubleSide;
     }
-    if ((slot === 'vinyl' || slot === 'shellac') && options.grooves) {
+    if (pressing) {
+      press(material, pressing, options.grooves);
+    } else if ((slot === 'vinyl' || slot === 'shellac') && options.grooves) {
       material.colorNode = recordColor(options.grooves);
     }
     material.name = slot;
