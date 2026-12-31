@@ -214,6 +214,15 @@ describe('engage and disengage', () => {
     expect(fakes.source.getTransport()).toEqual(IDLE);
   });
 
+  it('does nothing while another side is still loading', async () => {
+    const fakes = await loaded();
+    held(fakes);
+    void fakes.source.load(SIDE);
+    fakes.source.engage({track: 0, fraction: 0.5});
+    expect(fakes.port.messages()).toEqual([{type: 'clear'}]);
+    expect(fakes.source.getTransport()).toEqual(IDLE);
+  });
+
   it('does nothing for a track the side does not have', async () => {
     const {source, port} = await loaded();
     source.engage({track: 2, fraction: 0});
@@ -367,6 +376,11 @@ describe('dispose', () => {
     listener({data: {type: 'ended', track: 0}});
     expect(events).toEqual([]);
     expect(source.getTransport()).toEqual(IDLE);
+    // Nor does anything that happens afterwards.
+    await source.load(SIDE);
+    source.engage({track: 0, fraction: 0});
+    port.emit({type: 'ended', track: 0});
+    expect(events).toEqual([]);
   });
 
   it('drops a load that is still downloading', async () => {
