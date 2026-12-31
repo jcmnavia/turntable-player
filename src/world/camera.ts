@@ -121,7 +121,9 @@ export class CameraRig {
     // Stand back until the station's subject fits the width of the screen.
     const half = (view.fov * Math.PI) / 360;
     const visible = 2 * offset.length() * Math.tan(half) * this.aspect;
-    const back = Math.max(1, WIDTHS[this.station] / visible);
+    // On a tall screen the room view lets the speakers go and keeps the sideboard.
+    const subject = this.station === 'overview' && this.aspect < 0.8 ? 2.6 : WIDTHS[this.station];
+    const back = Math.max(1, subject / visible);
     offset.multiplyScalar(back * this.orbit.zoom);
 
     // Orbit: turn the offset about the vertical, then tip it.

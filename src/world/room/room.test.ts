@@ -96,12 +96,12 @@ describe('the room around it', () => {
     expect(rug.max.y - rug.min.y).toBeCloseTo(0.012, 4);
   });
 
-  it('has a wall up to 3 m with a skirting board along its foot', () => {
+  it('has a wall tall enough to fill a phone held upright, with a skirting board along its foot', () => {
     const {root} = build();
     const wall = boxOf(named(root, 'wall'));
     expect(wall.min.z).toBeCloseTo(LAYOUT.wallZ, 5);
     expect(wall.min.y).toBeCloseTo(LAYOUT.floorY, 5);
-    expect(wall.max.y).toBeCloseTo(3, 5);
+    expect(wall.max.y).toBeGreaterThanOrEqual(7);
     const skirting = boxOf(named(root, 'skirting'));
     expect(skirting.max.y - skirting.min.y).toBeCloseTo(0.09, 4);
     expect(skirting.max.z - LAYOUT.wallZ).toBeCloseTo(0.014, 4);

@@ -20,7 +20,10 @@ import {LAYOUT, type BuildContext, type RoomModel} from '../types';
  */
 
 const {sideboard, floorY, wallZ, ledge, lamp, plant} = LAYOUT;
-const WALL_TOP = 3;
+/** The wall and floor run well past what a wide screen shows, so a tall phone screen is filled too. */
+const WALL_TOP = 7.5;
+const ROOM_WIDTH = 14;
+const FLOOR_DEPTH = 16;
 
 /** Draws a rectangle centred on the origin, with rounded corners if `radius` is given. */
 function rectPath<T extends Path>(path: T, width: number, height: number, radius = 0): T {
@@ -179,19 +182,19 @@ function buildSideboard(ctx: BuildContext): Group {
 }
 
 function buildShell(ctx: BuildContext): Object3D[] {
-  const floor = ctx.part(new PlaneGeometry(9, 6).rotateX(-Math.PI / 2), 'floor');
+  const floor = ctx.part(new PlaneGeometry(ROOM_WIDTH, FLOOR_DEPTH).rotateX(-Math.PI / 2), 'floor');
   floor.castShadow = false;
 
   const rugHeight = 0.012;
   const rug = ctx.part(slab(2.6, 1.7, rugHeight, 0.03), 'rug');
 
-  const wall = ctx.part(new PlaneGeometry(9, WALL_TOP - floorY), 'wall');
+  const wall = ctx.part(new PlaneGeometry(ROOM_WIDTH, WALL_TOP - floorY), 'wall');
   wall.castShadow = false;
 
-  const skirting = ctx.part(roundedBox(9, 0.09, 0.014, 0.004), 'white');
+  const skirting = ctx.part(roundedBox(ROOM_WIDTH, 0.09, 0.014, 0.004), 'white');
 
   return [
-    named(at(floor, 0, floorY, 1.4), 'floor'),
+    named(at(floor, 0, floorY, wallZ + FLOOR_DEPTH / 2), 'floor'),
     named(at(rug, 0, floorY + rugHeight, 1), 'rug'),
     named(at(wall, 0, (WALL_TOP + floorY) / 2, wallZ), 'wall'),
     named(at(skirting, 0, floorY + 0.045, wallZ + 0.007), 'skirting'),
