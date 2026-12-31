@@ -1,4 +1,4 @@
-import {PerspectiveCamera, Scene, Timer, WebGPURenderer, type Object3D} from 'three/webgpu';
+import {Group, PerspectiveCamera, Scene, Timer, WebGPURenderer, type Object3D} from 'three/webgpu';
 import type {Quality} from '../state/types';
 import {createBuildContext, rematerial} from './build';
 import {CameraRig} from './camera';
@@ -9,6 +9,11 @@ import type {BuildContext, LookId} from './types';
 
 /** Device pixel ratio allowed at each quality step. */
 const PIXEL_RATIO: Record<Quality, number> = {high: 2, medium: 1.5, low: 1};
+/**
+ * How many frames what is kept ready is drawn for, once a look is ready: enough for the shaders
+ * that only a real frame asks for (shadows).
+ */
+const READY_FRAMES = 4;
 
 export interface WorldOptions {
   canvas: HTMLCanvasElement;
@@ -42,6 +47,10 @@ export class World {
   private settling = 0;
   /** The canvas is to change size once drawing can go on: a canvas that changes size is wiped. */
   private resizeDue = false;
+  /** What `keepReady` was given. In the scene but not drawn, except around `settle`. */
+  private readonly ready = new Group();
+  /** Frames for which `ready` is still to be drawn. */
+  private readyFrames = 0;
   private stepTimer = 0;
   /** Seconds the world has run, drawn or not. */
   private elapsed = 0;
@@ -67,6 +76,9 @@ export class World {
     this.pointer.onMove = (x, y) => this.rig.pointer(x, y);
     this.runtime = this.look.install({renderer, scene: this.scene, camera: this.camera});
     this.runtime.setQuality(this.quality);
+    this.ready.name = 'ready';
+    this.ready.visible = false;
+    this.scene.add(this.ready);
     this.resize();
     window.addEventListener('resize', this.resize);
   }
@@ -88,6 +100,16 @@ export class World {
   onFrame(callback: (dt: number, time: number) => void): () => void {
     this.frames.add(callback);
     return () => this.frames.delete(callback);
+  }
+
+  /**
+   * Keeps the shaders of `object` ready, for something like it that will only show later (a
+   * record out of its sleeve) and must not hold the picture up when it does. The object has to
+   * stand where no view sees it: it is drawn while a look is made ready and for a few frames
+   * after, and at no other time.
+   */
+  keepReady(object: Object3D): void {
+    this.ready.add(object);
   }
 
   /** Resolves when the room is drawn in the new look. */
@@ -123,6 +145,8 @@ export class World {
   async settle(): Promise<void> {
     this.settling++;
     this.pace();
+    this.ready.visible = true;
+    this.readyFrames = READY_FRAMES;
     // Also what the camera does not see just now: the next view must not have to wait for it.
     const culled: Object3D[] = [];
     this.scene.traverse((object) => {
@@ -222,6 +246,7 @@ export class World {
     this.pointer.update();
     this.runtime.setFocus(this.rig.distance);
     this.runtime.render();
+    if (this.readyFrames > 0 && --this.readyFrames === 0) this.ready.visible = false;
     this.measure(dt);
   };
 

@@ -6,6 +6,7 @@ import {buildTipTray, type TipTrayModel} from '../world/deck/tips';
 import {DeckView} from '../world/deck/view';
 import {CoverLoader} from '../world/records/covers';
 import {buildCrates, Riffle, type CratesModel} from '../world/records/crates';
+import {buildSpares} from '../world/records/spares';
 import {buildAmp} from '../world/room/amp';
 import {buildRoom} from '../world/room/room';
 import {buildSpeaker} from '../world/room/speaker';
@@ -57,6 +58,8 @@ export function buildStage(world: World, records: readonly CatalogRecord[]): Sta
 
   const crates = buildCrates(ctx, records);
   scene.add(crates.root);
+  // A record is built when its jacket is pulled: its shaders are made ready here, ahead of that.
+  world.keepReady(buildSpares(ctx, records));
 
   const amp = buildAmp(ctx);
   amp.root.position.set(LAYOUT.amp.x, 0, LAYOUT.amp.z);
