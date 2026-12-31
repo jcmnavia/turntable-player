@@ -5,8 +5,9 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 ## Where we are
 
 - **Folder and branch:** `/Users/juan/Documents/repos/jcmn.dev/turntable-player`, branch `feat/turntable-player`. `main` holds one empty root commit. There is no remote yet.
-- **Done:** research, spec, this plan.
-- **Next:** T0 (scaffold and shared contracts), then everything marked "waits for T0" at the same time.
+- **Done:** T0, T1, T4; the first part of T9 (renderer, Studio look, model viewer: `/viewer.html?part=swatches`).
+- **In flight (builders, each in its own worktree under `.claude/worktrees/`):** T3, T5, T6 (three batches), T8, T11, T16.
+- **Next for the lead:** T10 (deck model), then T2, the rest of T9 (camera, interaction), T12.
 - **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; set `PORT` for another). `pnpm test` runs the unit tests, `pnpm e2e` the browser tests, `pnpm check` types and lint.
 - **Pictures:** `docs/pictures/` (screenshots taken while proving it).
 
@@ -52,12 +53,12 @@ Shapes shared between tasks live in code, written in T0: `src/sim/types.ts`, `sr
 
 Rules for every task: TypeScript strict; named imports only (no `import * as`, lint enforces it); test first; touch only the files listed; no new dependency.
 
-- [ ] **T0. Scaffold and shared contracts.** Waits for none.
+- [x] **T0. Scaffold and shared contracts.** Waits for none.
   Vite + React + TypeScript + Tailwind project with Vitest, Playwright, ESLint and Prettier; the five contract files; a model viewer page (`/viewer.html?part=<name>&look=<id>`) that shows one model alone on a neutral floor so model tasks can be screenshotted; `CLAUDE.md` with how to run and test. Proof: `pnpm check`, `pnpm test` and `pnpm build` pass; the viewer shows a test cube.
   Files: root config, `index.html`, `viewer.html`, `src/main.tsx`, `src/viewer.ts`, contract files, `CLAUDE.md`.
 
-- [ ] **T1. Simulation maths.** Waits for T0.
-  Pure functions, no DOM and no three.js, as declared in `src/sim/types.ts`: springs (`stepSpring`, `damp`, stable at any `dt` up to 0.1 s), platter (`stepPlatter`: reaches 33⅓ rpm within 0.6 to 0.8 s under motor drive, brakes to rest within 0.4 to 0.6 s, coasts to rest in 5 to 9 s, follows a hand), tonearm (`stylusPosition`, `radiusAtYaw`, `yawForRadius`, inverse of each other within 0.1 mm over the playable range), groove (`layoutSide`, `locate`, `radiusOf`: bands proportional to durations, never overlapping, `locate(radiusOf(b, f))` returns `b, f`), dust (`accumulate`, `brushTurn`, `crackleLevel`, all clamped to 0..1 and monotonic).
+- [x] **T1. Simulation maths.** Waits for T0.
+  Pure functions, no DOM and no three.js, as declared in `src/sim/types.ts`: springs (`stepSpring`, `damp`, stable at any `dt` up to 0.1 s), platter (`stepPlatter`: reaches 33⅓ rpm within 0.6 to 0.8 s under motor drive, brakes to rest within 0.4 to 0.6 s, coasts to rest in 5 to 9 s, follows a hand), tonearm (`stylusPosition`, `radiusAtYaw`, `yawForRadius`, inverse of each other within 0.1 mm over the playable range), groove (`layoutSide`, `locate`, `radiusOf`: bands proportional to durations, never overlapping, `locate(radiusOf(b, f))` returns `b, f`), dust (`accumulate`, `brushTurns`, `crackleLevel`, all clamped to 0..1 and monotonic).
   Files: `src/sim/springs.ts`, `platter.ts`, `tonearm.ts`, `groove.ts`, `dust.ts` and a `.test.ts` beside each.
 
 - [ ] **T2. Deck state machine.** Waits for T1.
@@ -68,8 +69,8 @@ Rules for every task: TypeScript strict; named imports only (no `import * as`, l
   `createAudioEngine()` and the `house` `MusicSource` from `src/audio/types.ts`. A worklet plays one decoded track at a signed, fractional rate with cubic interpolation and a 5 ms fade on engage and disengage; reports its position 30 times a second; emits `ended`. Graph: worklet, tip tone filter, crackle (level from dust and groove mismatch, silent when the stylus is up or the platter is still), master gain, analyser. `levels()` gives left, right and bass from 0 to 1. The DSP core is a pure function tested in Node: rate 1 reproduces the input, rate 0.5 gives half the pitch (zero-crossing count), rate -1 plays backwards, the ends clamp without clicks.
   Files: `src/audio/engine.ts`, `platterDsp.ts`, `platter.worklet.ts`, `crackle.ts`, `sources/house.ts`, tests beside them.
 
-- [ ] **T4. Sound effects.** Waits for T0.
-  `createSfx(context, destination)` from `src/audio/types.ts`: every effect synthesised with Web Audio nodes, no files. `click(kind)`, `thump()`, `motor(level)`, `runOutTick()`, `sleeve()`, `coverThud()`, `brush(level)`, `tipSnap()`, and `setDucked(true)` which silences all of it within 30 ms (used while Spotify sounds). Proof: unit tests against a recording fake of `AudioContext` assert which nodes are created, their envelopes, and that nothing is scheduled while ducked.
+- [x] **T4. Sound effects.** Waits for T0.
+  `createSfx()` (with `attach(context, destination)`) from `src/audio/sfx.ts`: every effect synthesised with Web Audio nodes, no files. `click(kind)`, `thump()`, `motor(level)`, `runOutTick()`, `sleeve()`, `coverThud()`, `brush(level)`, `tipSnap()`, and `setDucked(true)` which silences all of it within 30 ms (used while Spotify sounds). Proof: unit tests against a recording fake of `AudioContext` assert which nodes are created, their envelopes, and that nothing is scheduled while ducked.
   Files: `src/audio/sfx.ts`, `src/audio/sfx.test.ts`, `src/audio/testing/fakeAudioContext.ts`.
 
 - [ ] **T5. Spotify source.** Waits for T0.
