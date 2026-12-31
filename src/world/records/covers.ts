@@ -1,34 +1,55 @@
 import {SRGBColorSpace, TextureLoader, type Texture} from 'three/webgpu';
 
+/** One hop of the archive's chain of redirects fails now and then; a moment later it answers. */
+const RETRY_AFTER = 4000;
+
 interface Job {
   url: string;
   priority: number;
   done: (texture: Texture) => void;
+  retried: boolean;
+}
+
+interface Options {
+  load?: (url: string) => Promise<Texture>;
+  setTimeout?: (fn: () => void, ms: number) => unknown;
 }
 
 /**
  * Loads real cover art, a few at a time, the most wanted first. A cover that fails to load is
- * simply never delivered: the generated sleeve stays.
+ * asked for once more, `RETRY_AFTER` later, giving up its place while it waits. If it fails again
+ * it is never delivered: the generated sleeve stays.
  */
 export class CoverLoader {
-  private readonly loader = new TextureLoader().setCrossOrigin('anonymous');
+  private readonly load: NonNullable<Options['load']>;
+  private readonly later: NonNullable<Options['setTimeout']>;
   private readonly waiting: Job[] = [];
+  /** Failed once, sitting out `RETRY_AFTER` before going back to `waiting`. */
+  private readonly resting = new Map<string, Job>();
   private readonly asked = new Set<string>();
   private active = 0;
 
-  constructor(private readonly parallel = 3) {}
+  constructor(
+    private readonly parallel = 3,
+    options: Options = {},
+  ) {
+    const loader = new TextureLoader().setCrossOrigin('anonymous');
+    this.load = options.load ?? ((url) => loader.loadAsync(url));
+    // Called through an arrow: a browser refuses its own setTimeout taken off the window.
+    this.later = options.setTimeout ?? ((fn, ms) => setTimeout(fn, ms));
+  }
 
   /** Asks for `url`; `done` gets the texture when it arrives. Higher `priority` goes first. */
   request(url: string, priority: number, done: (texture: Texture) => void): void {
     if (this.asked.has(url)) return;
     this.asked.add(url);
-    this.waiting.push({url, priority, done});
+    this.waiting.push({url, priority, done, retried: false});
     this.pump();
   }
 
-  /** Moves a waiting cover up the queue. */
+  /** Moves a cover that has not started, or is waiting to be retried, up the queue. */
   hurry(url: string, priority: number): void {
-    const job = this.waiting.find((waiting) => waiting.url === url);
+    const job = this.waiting.find((waiting) => waiting.url === url) ?? this.resting.get(url);
     if (job && priority > job.priority) job.priority = priority;
   }
 
@@ -38,20 +59,34 @@ export class CoverLoader {
       const job = this.waiting.shift();
       if (!job) return;
       this.active++;
-      this.loader
-        .loadAsync(job.url)
-        .then((texture) => {
-          texture.colorSpace = SRGBColorSpace;
-          texture.anisotropy = 8;
-          job.done(texture);
-        })
+      this.load(job.url)
+        .then(
+          (texture) => {
+            texture.colorSpace = SRGBColorSpace;
+            texture.anisotropy = 8;
+            job.done(texture);
+          },
+          () => this.retry(job),
+        )
         .catch(() => {
-          // No cover: the generated one stays.
+          // `done` threw: the cover did load, so it is not asked for again.
         })
         .finally(() => {
           this.active--;
           this.pump();
         });
     }
+  }
+
+  /** Puts a failed cover by, to be queued again later. Only the first time. */
+  private retry(job: Job): void {
+    if (job.retried) return;
+    job.retried = true;
+    this.resting.set(job.url, job);
+    this.later(() => {
+      this.resting.delete(job.url);
+      this.waiting.push(job);
+      this.pump();
+    }, RETRY_AFTER);
   }
 }
