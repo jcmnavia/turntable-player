@@ -5,5 +5,5 @@ playwright-report
 test-results
 docs
 public
-src/data/*.json
+src/data/**/*.json
 .claude
