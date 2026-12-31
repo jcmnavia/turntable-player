@@ -172,6 +172,55 @@ test('Esc hurries it too', async ({page}) => {
   expect((await peek(page)).onPlatter).toEqual({recordId: KIND_OF_BLUE, side: 0});
 });
 
+/**
+ * Makes one step of the hands fail, hurried first, so that there is a shot and a pace to reset.
+ * `steps` counts the times it ran.
+ */
+const breakStep = (page: Page, step: 'land' | 'lift'): Promise<void> =>
+  page.evaluate((name) => {
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const w = window as any;
+    const {hand, tweens} = w.__tt;
+    w.__steps = [];
+    hand[name] = async () => {
+      hand.hurry();
+      w.__steps.push(tweens.rush);
+      throw new Error('a step of the hand-over failed');
+    };
+    /* eslint-enable @typescript-eslint/no-explicit-any */
+  }, step);
+
+const steps = (page: Page): Promise<number[]> =>
+  page.evaluate(() => (window as unknown as {__steps: number[]}).__steps);
+
+test('a hand-over that fails leaves no shot and no hurry behind', async ({page}) => {
+  await fakeSpotify(page);
+  await enter(page);
+  await pickRecord(page, 'Kind of Blue');
+
+  await breakStep(page, 'land');
+  await play(page);
+  await hands(page);
+  expect(await steps(page)).toEqual([6]);
+  expect(await rush(page)).toBe(1);
+  expect(await view(page)).toEqual({station: 'deck', handingOver: false});
+});
+
+test('nor does one that fails while the record is put away', async ({page}) => {
+  await fakeSpotify(page);
+  await enter(page);
+  await pickRecord(page, 'Kind of Blue');
+  await play(page);
+  await playing(page);
+
+  await breakStep(page, 'lift');
+  await page.getByRole('button', {name: 'Put away'}).click();
+  await hands(page);
+  expect(await steps(page)).toEqual([6]);
+  expect(await rush(page)).toBe(1);
+  expect(await view(page)).toEqual({station: 'crate', handingOver: false});
+});
+
 test('putting a record away is shown the same way', async ({page}) => {
   await fakeSpotify(page);
   await enter(page);
