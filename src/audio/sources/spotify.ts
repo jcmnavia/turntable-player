@@ -180,7 +180,6 @@ export function createSpotifySource(options: SpotifyOptions = {}): SpotifySource
     starting = true;
     heard = false;
     lateUntil = -Infinity;
-    leaving = false;
     stopWatchdog();
     watchdog = setTimer(() => {
       watchdog = null;
