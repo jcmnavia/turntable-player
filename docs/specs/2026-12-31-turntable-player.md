@@ -73,6 +73,8 @@ Without a Spotify sign-in in that browser the card plays clips of about 15 secon
 - A record on the platter can be flipped to the other side or put away. Both first return the arm and stop the platter if needed.
 - The label is generated (artist, title, side, speed), in the record's colours. The grooves show each track as a band.
 - Crates are sorted by genre with dividers: Jazz, Rock, Indie, Pop, Electronic, Soul, Oldies and Shellac 78s. Flipping through them tilts the sleeves like a real crate.
+- A divider is a clear frame the size of a sleeve with the genre on a tab that stands above the sleeves: it hides no cover, and its tab opens the genre at its first record (the way in to the 78s, whose sleeves are shorter than the LPs in front of them).
+- The sleeve the pointer is on shows its cover, and the hint line names it. A click or a tap on the cover that shows pulls it out; on another sleeve it opens the crate there. A finger sliding over a crate flips one record for every bit it slides. A crate falls shut when the mouse leaves it, or when the view moves away from the crates.
 - The same library is available as a plain list for keyboard and screen-reader users.
 
 ## The room and the camera
@@ -95,11 +97,17 @@ Camera stations: overview, deck, top view for placing the needle, stylus close-u
 | Spotify cannot be reached, or its script is blocked | The deck still works mechanically. A hint says Spotify is unreachable and offers to retry; house records play normally. |
 | The browser refuses to start Spotify without a tap on the card (Safari) | The needle stays down, and a hint points at the card: "Tap play on the Spotify card". As soon as it plays, the deck carries on. |
 | The user presses play in the Spotify card with the arm at rest | The deck follows: motor starts, arm cues to that track and lowers. |
-| Cover art does not load | The generated sleeve stays. |
+| Cover art does not load | It is asked for once more a few seconds later (the archive's redirects fail now and then). If that fails too, the generated sleeve stays. |
 | No WebGPU | three.js falls back to WebGL2 by itself. With neither, a plain page lists the records with links to Spotify. |
-| Tab hidden | The simulation pauses. Spotify keeps playing; on return the arm jumps to the current position. |
+| Tab hidden | Nothing is drawn, but time goes on: the deck and the sequencing of the music carry on, so the next track still starts. |
 | Small or slow device | Quality steps down by itself (resolution, shadows, post-processing) until the frame rate holds. |
-| Portrait phone | Stations are re-framed for a tall screen; all parts stay reachable by tap. |
+| A look or a level of quality used for the first time | The graphics driver has to build new shaders for everything in the room, which can take seconds. They are built in the background: the last picture stays, the deck and the music go on, a note says what is happening, and drawing starts again when they are ready. The same before the first frame. |
+| Any screen, and above all a phone | The camera measures what the interface covers (buttons, cards, an open panel) and frames each view in the largest part of the screen that is left, so no part of the deck is under a button or the card. A hint has a slot of fixed size above the buttons and grows upward over the room: it never moves a button. |
+| Phone on its side | The view chips go up beside the top buttons, the card (Spotify's compact size, 80 px) takes the bottom left and the actions the bottom right. |
+| Upright phone | Top bar, room, hint, actions, view chips, card. Spotify's card keeps its full size (152 px). The card of a 78 is shortened ("Public domain (US)" for the licence sentence). On the narrowest phones (320 px) the chips and three actions still take one row each. |
+| The small keys of the deck | Power, Start and the three speeds each answer on their whole stretch of the control strip, not only on the key. Every control is also in the Deck controls panel at full size. |
+| Space after a click | A click or a tap leaves the focus on what it pressed; Space is then Start/Stop all the same. Only a control the keyboard moved to keeps Space for itself. |
+| The dust cover is open and its lip out of view | A click on its pane shuts it, wherever no other part is behind the pointer. |
 | Deep link `?record=<id>` | Opens with that jacket already in hand. It never starts sound without a click. |
 
 ## Data
@@ -118,7 +126,7 @@ House recordings carry their provenance (source URL, year of publication, perfor
 ## How we will see that it works
 
 - Unit tests (Vitest) for the simulation (platter physics, arm geometry, groove layout, deck state machine, dust), the audio DSP core and both music sources (the Spotify one against a fake of its iFrame API that replays the events recorded from the real one).
-- End-to-end tests (Playwright, real Chromium): enter, pick a house record, play it, change speed, brush, change tip, flip, put away; and the same path for a Spotify record against the fake API.
+- End-to-end tests (Playwright, real Chromium): enter, pick a house record, play it, change speed, brush, change tip, flip, put away; and the same path for a Spotify record against the fake API, with Spotify unreachable and Retry. On six screen sizes from a 320 px phone to an upright tablet: no part of the deck that takes a tap is off the screen or under the interface, also with a refusal of several lines showing.
 - By hand in a real browser, with screenshots of each action: a house record end to end with sound, and a Spotify record against the real embed, signed out. Signed-in playback and Safari on an iPhone need the user.
 - Frame rate on this Mac at each quality step.
 

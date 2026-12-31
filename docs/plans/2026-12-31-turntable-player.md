@@ -5,13 +5,35 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 ## Where we are
 
 - **Folder and branch:** `/Users/juan/Documents/repos/jcmn.dev/turntable-player`, branch `feat/turntable-player`. `main` holds one empty root commit. There is no remote yet.
-- **Done:** every task except T6, which is partly done (see below). The app runs end to end: crates, jackets, the deck with all its parts, tips, brush, Spotify records through the real embedded player, 78s through our own audio engine, three looks, the interface, saved settings.
-- **Proved so far:** 634 unit and component tests; 17 browser tests (`pnpm e2e`) covering a Spotify record against the fake player, the deck, and the 78s with real sound analysis; by hand against the real Spotify embed, signed out, muted, in headless Chrome at 60 frames a second on WebGPU.
-- **In flight:** three testers on a frozen build (`/tmp/tt-proof/dist`, served on port 5341), at desktop, tablet and phone sizes; one builder still gathering the electronic, soul and oldies albums (T6).
-- **Next:** fix what the testers find; fill the crates (T6); review (`review-in-loop`); then the repository and the PRs, which wait for the user.
-- **T6, the open part:** the Spotify connector refuses albums of some labels (so far: Abbey Road, Nevermind, A Love Supreme, Waltz for Debby, Currents, After Hours). 19 albums are in. The rest of `src/data/curated.ts` either needs another album in its place or its track ids supplied another way (a Spotify developer app of the user's, or by hand). `src/data/spotify/lead.json` holds Discovery, entered by hand from connector results; drop it if the electronic batch brings its own.
-- **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; set `PORT` for another). `pnpm test` runs the unit tests, `pnpm e2e` the browser tests, `pnpm check` types and lint.
-- **Pictures:** not in the repository (screenshots stay out of git). `pnpm e2e` proves the flows; for pictures, drive the app in headless Chrome as the tests do and screenshot.
+- **Done:** every task. The app runs end to end: crates with 46 records (42 through Spotify, 4 shellac 78s of our own), jackets, the deck with all its parts, tips, brush, three looks, the interface, saved settings.
+- **Proved:** 731 unit and component tests; 28 browser tests (`pnpm e2e`): a Spotify record against the fake player (also unreachable, then Retry), the deck, the 78s with real sound analysis, a change of quality that does not hold the deck up, and six screen sizes on which no part of the deck may be under the interface. By hand against the real Spotify embed, signed out, muted, in headless Chrome at 60 frames a second on WebGPU. Pictures of seventeen states at seven screen sizes, all looked at.
+- **Desk dry run, first round** (three testers on a frozen build, at desktop, tablet and phone sizes): everything they found is fixed or answered below.
+- **Review:** pass 1 done and fixed (commit `7c7be3c`). Next: the testers again on a fresh build, pass 2 of the review on what changed since pass 1, then the judge.
+- **After that:** the repository and the PRs, which wait for the user.
+- **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; set `PORT` for another). `pnpm test` runs the unit tests, `pnpm e2e` the browser tests (they start the server themselves), `pnpm check` types and lint.
+- **Pictures:** not in the repository (screenshots stay out of git). The last set is in `/tmp/tt-fix/shots/` (contact sheets in `sheets/`), made by `/tmp/tt-fix/main/gallery.mjs` against the dev server.
+
+### What the testers found, and what became of it
+
+| Found | Now |
+| --- | --- |
+| Phone: a tap on a stylus tip hit "Put away"; buttons and cards over the deck at 320 px, on its side, and with a 78's card | The camera measures what the interface covers and frames each view in what is left (`src/world/freeArea.ts`). A hint has a slot of fixed size. New layout for a phone on its side; Spotify's compact card there. Tested on six screen sizes. |
+| Desktop: most records could not be pulled from the crates with a mouse; no 78 at all | The pointer picks the sleeve it is really on. The cardboard dividers were taller than the sleeves and hid the records behind them: they are clear frames with a tab now. The hint line names the record that shows, and that is the one a click pulls. |
+| Desktop: Retry did not bring the music back | Fixed in review pass 1 (`resume` on `unblocked`); now has a browser test. |
+| Desktop: a 78 did not go back into its sleeve | Fixed with the tablet findings; seen again in pictures. |
+| Desktop: Space did nothing after a click on a button | Space is Start/Stop after a click or a tap on any control; only a control the keyboard moved to keeps it. |
+| Desktop: the open dust cover could not be shut in the Deck and Top views | A click on its pane shuts it, where no other part is behind the pointer. |
+| Desktop: the picture froze for seconds after a change of look or quality | Real: the driver builds every shader anew, about 16 s the first time in headless Chrome. Now built in the background (about 9 s cold, under a second after): the deck and the music go on and a note says so. It cannot be made instant: the time is the driver's. |
+| Phone: the deck's keys are tiny | Each key answers on its whole stretch of the strip. On a phone they stay small: the Deck controls panel has them at full size, and Help says so. |
+| Phone: the back of a sleeve was hard to read; a long title was cut | The jacket is held closer on a narrow screen; a long title takes a second line on the back and a third on the label. |
+| Phone: swiping a crate never named the record; a hint hid the names of parts | The name under the pointer shows above a standing hint; the hint line names the open record. |
+| Phone: Help listed keyboard shortcuts only | "Moving around" says what fingers do; the key table is hidden where there is no keyboard. |
+| Phone: no records visible in the Records panel at 320 px and on its side | The genres take one row that scrolls there. |
+| Retry was 36 px high, "Source" 12 px | 44 px targets on touch screens. |
+| A cover failed with a CORS error now and then | It is asked for once more four seconds later. |
+| Tablet: the wordmark was faint in the Toon look | A dark halo. |
+| Phone: the upright Room view leaves out the speakers | Kept: with them the sideboard would be a third smaller on a phone. Drag to look round. |
+| Desktop, seen once: a track change left Spotify paused with "Tap play on the Spotify card" | Not reproduced. It is the designed answer when the browser refuses a start; the hint tells what to do. |
 
 ### What the user decided
 
@@ -79,7 +101,7 @@ Rules for every task: TypeScript strict; named imports only (no `import * as`, l
   The `spotify` `MusicSource`: loads `https://open.spotify.com/embed/iframe-api/v1` once, creates the controller in a host element, and implements `engage`, `disengage`, `setRate` and the events of `src/audio/types.ts` exactly as the spec's Spotify column says (sealed: plays only at speed; per-track `loadEntity`; first engage of a track seeks to the fraction once the real duration is known; `ended`, `external`, `blocked: gesture` after 2.5 s without playback, `blocked: unavailable` when the script fails within 8 s). Proof: unit tests against `src/audio/testing/fakeSpotifyApi.ts`, a fake that replays the event shapes recorded from the real one (see "Facts worth keeping").
   Files: `src/audio/sources/spotify.ts`, its test, `src/audio/testing/fakeSpotifyApi.ts`.
 
-- [ ] **T6. Spotify data for the record list.** Waits for T0.
+- [x] **T6. Spotify data for the record list.** Waits for T0.
   For each album in `src/data/curated.ts`, the Spotify album id and, per track, its URI, title and duration, written to files in `src/data/spotify/`. Looked up through the Spotify connector, read only. Proof: every curated album has an entry; every track has a `spotify:track:` URI and a duration above 20 s.
   Files: `src/data/spotify.json`.
 

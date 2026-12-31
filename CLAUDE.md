@@ -17,7 +17,7 @@ There is no sign-in and no server. Sound needs a click first (browser rule), so 
 
 ## Seeing it work
 
-- `pnpm e2e` drives the real app in headless Chrome on the GPU, muted. Spotify's player is replaced by `src/audio/testing/fakeSpotifyApi.ts`; the 78s play for real, and the tests read the signal level.
+- `pnpm e2e` drives the real app in headless Chrome on the GPU, muted. Spotify's player is replaced by `src/audio/testing/fakeSpotifyApi.ts`; the 78s play for real, and the tests read the signal level. `e2e/small-screens.spec.ts` checks six screen sizes: add a size or a part there when the layout changes.
 - In development builds `window.__tt` exposes the deck state, the store, the world and the sound engine. `__tt.world.rig.reducedMotion = true` stops the camera's drift, and `__tt.tweens.speed = 0.3` shortens the hand animations.
 - A browser tab in the background draws about one frame a second. The deck still keeps real time, but look at it in a visible tab or in headless Chrome.
 - To check a Spotify record against the real player without sound, launch Chrome with `--mute-audio` (see `playwright.config.ts` for the flags that keep the GPU on).
@@ -39,3 +39,5 @@ There is no sign-in and no server. Sound needs a click first (browser rule), so 
 - **House recordings must be public domain in the US** (today: published 1925 or earlier), with their source recorded in `src/data/house.json`.
 - **`src/data/*.json` is generated or large**: change single lines by hand, or rerun the script; never reformat it.
 - No cover-art images in the repository: they load at run time and have a generated fallback.
+- **What the interface covers carries `data-clear`** (its buttons, cards, panels): the camera frames each view in the part of the screen those leave free (`src/app/clearance.ts`, `src/world/freeArea.ts`). So nothing marked may change size with what it says: the hint line has a slot of fixed height and grows upward out of it.
+- **A change of look or quality is not drawn until its shaders are ready** (`World.settle`): the first time, the driver takes seconds over them, and drawing before that holds the whole page up.
