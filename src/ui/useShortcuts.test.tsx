@@ -190,6 +190,25 @@ describe('keyboard shortcuts', () => {
     hasFocus.mockRestore();
   });
 
+  it('take Space from a control the keyboard was on, once it has been clicked', () => {
+    const {actions} = room();
+    const button = screen.getByRole('button', {name: 'Help'});
+    tabTo(button);
+    // The focus is there already, so the click moves none.
+    fireEvent.pointerDown(button);
+    expect(press(' ', {}, button)).toBe(false);
+    expect(actions.startStop).toHaveBeenCalledOnce();
+  });
+
+  it('take Space from a choice clicked by its label while the keyboard was on it', () => {
+    const {actions} = room({panel: 'controls'});
+    const speed = screen.getByRole('radio', {name: '45'});
+    tabTo(speed);
+    fireEvent.pointerDown(speed.closest('label')!);
+    expect(press(' ', {}, speed)).toBe(false);
+    expect(actions.startStop).toHaveBeenCalledOnce();
+  });
+
   it('leave Space to a button reached with Tab after a click somewhere else', () => {
     const {actions} = room();
     fireEvent.pointerDown(document.body);

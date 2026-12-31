@@ -1,5 +1,4 @@
-import {act, render, screen} from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import {act, render} from '@testing-library/react';
 import {StrictMode} from 'react';
 import {describe, expect, it} from 'vitest';
 import {useApp} from '../state/store';
@@ -67,32 +66,15 @@ describe('spotify dock', () => {
     expect(dock).not.toHaveAttribute('data-clear');
   });
 
-  it('says what the card is doing, above the card and never inside it', () => {
+  it('holds the card and nothing else: what Spotify is doing is said in the hint line', () => {
+    // A note above the card would make its place taller and push the buttons about.
     const actions = setState({spotify: 'loading'});
-    render(<SpotifyDock />);
-    const status = screen.getByRole('status');
-    const above = () =>
-      expect(status.compareDocumentPosition(host(actions))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-
-    expect(status).toHaveTextContent(/^Connecting to Spotify…$/);
-    above();
-    to('needsTap');
-    expect(status).toHaveTextContent(/^Tap play on the Spotify card$/);
-    expect(status.querySelector('svg')).toBeInTheDocument();
-    above();
-    to('unavailable');
-    expect(status).toHaveTextContent("Spotify can't be reached.");
-    above();
-    to('ready');
-    expect(status).toBeEmptyDOMElement();
-  });
-
-  it('offers a retry only when Spotify cannot be reached', async () => {
-    const actions = setState({spotify: 'loading'});
-    render(<SpotifyDock />);
-    expect(screen.queryByRole('button', {name: 'Retry'})).not.toBeInTheDocument();
-    to('unavailable');
-    await userEvent.click(screen.getByRole('button', {name: 'Retry'}));
-    expect(actions.retrySpotify).toHaveBeenCalledOnce();
+    const {container} = render(<SpotifyDock />);
+    const dock = container.firstElementChild!;
+    for (const status of ['loading', 'needsTap', 'unavailable', 'ready'] as const) {
+      to(status);
+      expect([...dock.children]).toEqual([host(actions)]);
+      expect(dock).toHaveTextContent(/^$/);
+    }
   });
 });

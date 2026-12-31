@@ -68,9 +68,3 @@ export const CloseIcon = () => (
     <path d="m6 6 12 12M18 6 6 18" />
   </Icon>
 );
-
-export const ArrowDownIcon = () => (
-  <Icon>
-    <path d="M12 4v15M6 13l6 6 6-6" />
-  </Icon>
-);

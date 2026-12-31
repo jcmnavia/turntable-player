@@ -110,6 +110,39 @@ test('a link to a record opens with its jacket in hand', async ({page}) => {
   await expect(page.getByRole('button', {name: 'Play side A'})).toBeVisible();
 });
 
+test.describe('on a screen with two pixels to the point', () => {
+  test.use({deviceScaleFactor: 2});
+
+  test('the picture keeps its size, and so stays up, until a new quality can be drawn', async ({
+    page,
+  }) => {
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const canvasWidth = () =>
+      page.evaluate(() => (document.getElementById('world') as HTMLCanvasElement).width);
+    await page.evaluate(() => {
+      const tt = (window as any).__tt;
+      tt.world.runtime.compile = () =>
+        new Promise<void>((resolve) => ((window as any).__shadersReady = resolve));
+    });
+    const before = await canvasWidth();
+    expect(before).toBe(2560);
+    await page.getByRole('button', {name: 'Settings'}).click();
+    await page.getByRole('radio', {name: 'Low'}).click({force: true});
+    await expect.poll(() => page.evaluate(() => (window as any).__tt.world.settling)).toBe(1);
+    // A canvas that changes size is wiped, and nothing would be drawn on it for now.
+    await page.waitForTimeout(400);
+    expect(await canvasWidth()).toBe(before);
+    // Nor does a window that changes size meanwhile wipe it.
+    await page.setViewportSize({width: 1000, height: 700});
+    await page.waitForTimeout(300);
+    expect(await canvasWidth()).toBe(before);
+
+    await page.evaluate(() => (window as any).__shadersReady());
+    await expect.poll(canvasWidth).toBe(1000);
+    /* eslint-enable @typescript-eslint/no-explicit-any */
+  });
+});
+
 test('a change of quality does not hold the deck up while the graphics card gets ready', async ({
   page,
 }) => {

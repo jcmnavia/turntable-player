@@ -38,6 +38,8 @@ export class World {
   private hidden = false;
   /** Looks and qualities still being made ready: nothing is drawn until they are. */
   private settling = 0;
+  /** The canvas is to change size once drawing can go on: a canvas that changes size is wiped. */
+  private resizeDue = false;
   private stepTimer = 0;
   /** Seconds the world has run, drawn or not. */
   private elapsed = 0;
@@ -105,7 +107,8 @@ export class World {
     if (quality === this.quality) return Promise.resolve();
     this.quality = quality;
     this.runtime.setQuality(quality);
-    this.resize();
+    // The new resolution comes with the first frame that can be drawn at it.
+    this.resizeDue = true;
     return this.settle();
   }
 
@@ -132,6 +135,7 @@ export class World {
     } finally {
       for (const object of culled) object.frustumCulled = true;
       this.settling--;
+      if (this.settling === 0 && this.resizeDue) this.resize();
       this.pace();
     }
   }
@@ -194,6 +198,9 @@ export class World {
   }
 
   private readonly resize = (): void => {
+    // Nothing is drawn while a look is made ready, so the last picture has to stay on the canvas.
+    this.resizeDue = this.settling > 0;
+    if (this.resizeDue) return;
     const width = this.canvas.clientWidth || window.innerWidth;
     const height = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO[this.quality]));

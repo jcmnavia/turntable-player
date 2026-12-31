@@ -74,7 +74,7 @@ Without a Spotify sign-in in that browser the card plays clips of about 15 secon
 - The label is generated (artist, title, side, speed), in the record's colours. The grooves show each track as a band.
 - Crates are sorted by genre with dividers: Jazz, Rock, Indie, Pop, Electronic, Soul, Oldies and Shellac 78s. Flipping through them tilts the sleeves like a real crate.
 - A divider is a clear frame the size of a sleeve with the genre on a tab that stands above the sleeves: it hides no cover, and its tab opens the genre at its first record (the way in to the 78s, whose sleeves are shorter than the LPs in front of them).
-- The sleeve the pointer is on shows its cover, and the hint line names it. A click or a tap on the cover that shows pulls it out; on another sleeve it opens the crate there. A finger sliding over a crate flips one record for every bit it slides. A crate falls shut when the mouse leaves it, or when the view moves away from the crates.
+- The sleeve the pointer is on shows its cover, and the hint line names it. A click or a tap on the cover that shows pulls it out; on another sleeve it opens the crate there. A finger sliding over a crate flips one record for every bit it slides. A crate stays open while the pointer is anywhere within it (a tab or a sleeve moves away from under a still pointer when the crate opens there); it falls shut a moment after the mouse has left it, or when the view moves away from the crates. A sleeve that is still falling does not take the pointer.
 - The same library is available as a plain list for keyboard and screen-reader users.
 
 ## The room and the camera
@@ -94,7 +94,7 @@ Camera stations: overview, deck, top view for placing the needle, stylus close-u
 | A second action while a hand animation is running | Queued if it makes sense after the first (for example "play side B" during a flip), otherwise ignored with a small shake of the part. Never two at once. |
 | Record removed while playing | Arm lifts and returns, motor stops, then the record leaves. |
 | Tip changed while playing | Arm returns first, then the swap. |
-| Spotify cannot be reached, or its script is blocked | The deck still works mechanically. A hint says Spotify is unreachable and offers to retry; house records play normally. |
+| Spotify cannot be reached, or its script is blocked | The deck still works mechanically. The hint line says Spotify is unreachable and "Retry Spotify" joins the action buttons; after a retry that works the music starts by itself. House records play normally. Nothing is ever written at the card's place: it would change size with the message. |
 | The browser refuses to start Spotify without a tap on the card (Safari) | The needle stays down, and a hint points at the card: "Tap play on the Spotify card". As soon as it plays, the deck carries on. |
 | The user presses play in the Spotify card with the arm at rest | The deck follows: motor starts, arm cues to that track and lowers. |
 | Cover art does not load | It is asked for once more a few seconds later (the archive's redirects fail now and then). If that fails too, the generated sleeve stays. |

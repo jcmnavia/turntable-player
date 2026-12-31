@@ -114,7 +114,8 @@ export class Interaction {
   /** Call once a frame: hover follows parts that move under a still pointer. */
   update(): void {
     if (!this.dirty && !this.hovered) return;
-    if (this.pressed?.dragging) return;
+    // A press belongs to the click or the drag it becomes: until then nothing hovers.
+    if (this.pressed) return;
     this.dirty = false;
     const picked = this.pick();
     this.setHover(picked?.entry ?? null);

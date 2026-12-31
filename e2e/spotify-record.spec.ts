@@ -113,7 +113,8 @@ test('Retry brings the music back once Spotify can be reached again', async ({pa
 
   await page.unroute(SPOTIFY_API);
   await fakeSpotify(page);
-  await page.getByRole('button', {name: 'Retry'}).click();
+  await expect(page.getByText("Spotify can't be reached. The deck still works.")).toBeVisible();
+  await page.getByRole('button', {name: 'Retry Spotify'}).click();
   // Nobody has to lift the needle and lower it again.
   await expect
     .poll(async () => (await peek(page)).transport?.playing, {timeout: 30_000})

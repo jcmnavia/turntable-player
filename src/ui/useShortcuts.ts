@@ -18,8 +18,12 @@ let focused: EventTarget | null = null;
 /** The last thing done before the focus moved was a press of the pointer, not of a key. */
 let pointing = false;
 
-function onPointerDown() {
+function onPointerDown({target}: PointerEvent) {
   pointing = true;
+  // A press on the control the focus is on already moves no focus, and leaves it behind as well.
+  const active = document.activeElement;
+  if (!active?.matches(PRESSED_BY_SPACE) || !(target instanceof Element)) return;
+  if (active.contains(target) || target.closest('label')?.contains(active)) leftBehind = active;
 }
 
 function onFocusIn({target}: FocusEvent) {

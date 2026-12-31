@@ -6,9 +6,9 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 
 - **Folder and branch:** `/Users/juan/Documents/repos/jcmn.dev/turntable-player`, branch `feat/turntable-player`. `main` holds one empty root commit. There is no remote yet.
 - **Done:** every task. The app runs end to end: crates with 46 records (42 through Spotify, 4 shellac 78s of our own), jackets, the deck with all its parts, tips, brush, three looks, the interface, saved settings.
-- **Proved:** 731 unit and component tests; 28 browser tests (`pnpm e2e`): a Spotify record against the fake player (also unreachable, then Retry), the deck, the 78s with real sound analysis, a change of quality that does not hold the deck up, and six screen sizes on which no part of the deck may be under the interface. By hand against the real Spotify embed, signed out, muted, in headless Chrome at 60 frames a second on WebGPU. Pictures of seventeen states at seven screen sizes, all looked at.
+- **Proved:** 737 unit and component tests; 34 browser tests (`pnpm e2e`): a Spotify record against the fake player (also unreachable, then Retry), the deck, the 78s with real sound analysis, the crates with a mouse and with a finger, a change of quality that neither holds the deck up nor wipes the picture, and six screen sizes on which no part of the deck may be under the interface. By hand against the real Spotify embed, signed out, muted, in headless Chrome at 60 frames a second on WebGPU. Pictures of seventeen states at seven screen sizes, all looked at.
 - **Desk dry run, first round** (three testers on a frozen build, at desktop, tablet and phone sizes): everything they found is fixed or answered below.
-- **Review:** pass 1 done and fixed (commit `7c7be3c`). Next: the testers again on a fresh build, pass 2 of the review on what changed since pass 1, then the judge.
+- **Review:** pass 1 done and fixed (commit `7c7be3c`). Pass 2 (everything since pass 1) found eight things, four of them real bugs, all fixed in the commit that follows this line's own; they are listed under the table below. Next: pass 3 on what pass 2 changed, the testers' second round (running on a build frozen before pass 2), then the judge.
 - **After that:** the repository and the PRs, which wait for the user.
 - **How to start it:** `pnpm install`, then `pnpm dev` (Vite, port 5321, fails if the port is taken; set `PORT` for another). `pnpm test` runs the unit tests, `pnpm e2e` the browser tests (they start the server themselves), `pnpm check` types and lint.
 - **Pictures:** not in the repository (screenshots stay out of git). The last set is in `/tmp/tt-fix/shots/` (contact sheets in `sheets/`), made by `/tmp/tt-fix/main/gallery.mjs` against the dev server.
@@ -34,6 +34,19 @@ Spec: [`docs/specs/2026-12-31-turntable-player.md`](../specs/2026-12-31-turntabl
 | Tablet: the wordmark was faint in the Toon look | A dark halo. |
 | Phone: the upright Room view leaves out the speakers | Kept: with them the sideboard would be a third smaller on a phone. Drag to look round. |
 | Desktop, seen once: a track change left Spotify paused with "Tap play on the Spotify card" | Not reproduced. It is the designed answer when the browser refuses a start; the hint tells what to do. |
+
+### What review pass 2 found
+
+- On a touch screen the first tap on a sleeve pulled it out at once, because the hover moved while the finger was still down. A press now belongs to the click or drag it becomes; tested with a finger.
+- A change of quality wiped the picture on a screen with two pixels to the point: the canvas changed size and nothing was drawn until the shaders were ready. The size now changes with the first frame that can be drawn; tested at that density.
+- The genres' single scrolling row also applied to narrow windows on a desk, where a mouse cannot scroll it. Now only where a finger scrolls.
+- With a jacket in the hand nothing named the sleeve under the pointer. It is named beside the (silent) hint line again.
+- A key's stretch of the strip reached out past the front of the shut dust cover. Under a shut cover the keys no longer answer; the cover has every click.
+- Space still pressed a control again when the keyboard had been on it before the click.
+- Spotify's status notes sat above its card and made its place taller and shorter, which moved the buttons and the camera. They are in the hint line now, and Retry is one of the action buttons.
+- A crate could fall shut while a sleeve was sliding back into it.
+- Found while testing those: pointing at the 78s' tab flipped the tab away from under the pointer, and the crate shut again 1.4 s later. A crate now stays open while the pointer is anywhere within it, and a sleeve that is still falling does not take the pointer.
+- From the review of the layout: the rows of chips and actions were measured with a font only Apple has. A narrow face is now named for Android too, and the tight row applies up to 374 px.
 
 ### What the user decided
 

@@ -1,9 +1,11 @@
 import {
+  BoxGeometry,
   Group,
   PlaneGeometry,
   Shape,
   ShapeGeometry,
   type BufferGeometry,
+  type Mesh,
   type Object3D,
 } from 'three/webgpu';
 import {GENRES, type CatalogRecord, type Genre} from '../../data/types';
@@ -24,6 +26,16 @@ const CRATE_GENRES: Genre[][] = [
 const CRATE = {width: 0.345, depth: 0.37, height: 0.19, wall: 0.009};
 /** A divider's tab: the only part of it that stands above the sleeves. */
 const TAB = {width: 0.11, height: 0.0275, above: 0.022};
+/**
+ * The room round a crate: up past the tabs, and forward past the sleeves that lean out over
+ * its front when they are flipped.
+ */
+const ROOM = {
+  width: CRATE.width + 0.03,
+  height: JACKET_SIZE.lp12 + 0.12,
+  depth: CRATE.depth + 0.2,
+  forward: 0.06,
+};
 /** A divider: a clear frame the size of a sleeve, so that the cover behind it shows untouched. */
 const DIVIDER = {width: 0.312, height: JACKET_SIZE.lp12, border: 0.009};
 
@@ -49,6 +61,8 @@ function frame(): BufferGeometry {
 /** How far a sleeve leans away from the viewer at rest, and towards them when flipped forward. */
 const LEAN_BACK = -0.2;
 const LEAN_FORWARD = 0.42;
+/** A sleeve tipping slower than this, in radians a second, has come to rest. */
+const STILL = 0.4;
 
 export interface Slot {
   crate: number;
@@ -68,6 +82,11 @@ export interface CratesModel {
   slots: Slot[];
   /** Each crate with everything that stands in it: what the pointer goes over. */
   holders: [Group, Group];
+  /**
+   * An invisible box round each crate, tabs and flipped sleeves included: the room a hand
+   * needs to flip through it. A sleeve moves away from under a still pointer; the box does not.
+   */
+  targets: [Mesh, Mesh];
   jackets: Map<string, JacketModel>;
   /** The sleeve or divider a mesh belongs to, while it stands in its crate. */
   slotOf(object: Object3D): Slot | null;
@@ -102,6 +121,7 @@ export function buildCrates(ctx: BuildContext, records: readonly CatalogRecord[]
   const slots: Slot[] = [];
   const jackets = new Map<string, JacketModel>();
   const holders: Group[] = [];
+  const targets: Mesh[] = [];
   const byPivot = new Map<Object3D, Slot>();
 
   CRATE_GENRES.forEach((genres, crate) => {
@@ -172,12 +192,22 @@ export function buildCrates(ctx: BuildContext, records: readonly CatalogRecord[]
       byPivot.set(pivot, slot);
     });
     holders.push(holder);
+
+    // Beside the crate, not in it: a ray into the crate has to meet the sleeves themselves.
+    const target = ctx.part(new BoxGeometry(ROOM.width, ROOM.height, ROOM.depth), 'black');
+    target.visible = false;
+    target.castShadow = false;
+    target.userData.target = true;
+    target.position.set(holder.position.x, ROOM.height / 2, holder.position.z + ROOM.forward);
+    root.add(target);
+    targets.push(target);
   });
 
   return {
     root,
     slots,
     holders: holders as [Group, Group],
+    targets: targets as [Mesh, Mesh],
     jackets,
     slotOf(object) {
       for (let node: Object3D | null = object; node; node = node.parent) {
@@ -223,6 +253,11 @@ export class Riffle {
     if (to) this.focus[crate] = to.index;
   }
 
+  /** Whether a sleeve is still falling into place: nothing to point at yet. */
+  moving(slot: Slot): boolean {
+    return Math.abs(slot.lean.v) > STILL;
+  }
+
   /** Lets the sleeves of a crate fall back. */
   close(crate: number): void {
     this.focus[crate] = null;
@@ -231,6 +266,7 @@ export class Riffle {
 
   closeAll(): void {
     this.focus.fill(null);
+    this.travel.fill(0);
   }
 
   /** Opens the crate at a record, and returns its slot. */

@@ -134,6 +134,22 @@ describe('pointer on a part', () => {
     expect(onPane).toHaveBeenCalledOnce();
   });
 
+  it('leaves the hover where it was while a press is still to become a click or a drag', () => {
+    const hoverMove = vi.fn<(hit: Hit) => void>();
+    const {pointer, fire} = setup({click, drag, hoverMove});
+    // A finger comes down on the part: frames go by before it lifts.
+    fire('pointerdown', 100, 100, 'touch');
+    pointer.update();
+    pointer.update();
+    expect(hoverMove).not.toHaveBeenCalled();
+    fire('pointerup', 100, 100, 'touch');
+    expect(click).toHaveBeenCalledOnce();
+    // A mouse that stays on the part afterwards hovers as before.
+    fire('pointermove', 101, 100, 'mouse');
+    pointer.update();
+    expect(hoverMove).toHaveBeenCalled();
+  });
+
   it('knows whether the last pointer was a finger', () => {
     const {pointer, fire} = setup({click});
     fire('pointermove', 100, 100);

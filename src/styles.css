@@ -39,7 +39,10 @@ body {
   --warn: #d9480f;
   --glass: rgba(21, 19, 28, 0.72);
 
-  --font-label: 'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  /* A narrow face on every system: the rows of chips and actions are measured for one. */
+  --font-label:
+    'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed,
+    'Helvetica Neue', sans-serif;
   --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-num: ui-monospace, 'SF Mono', Menlo, monospace;
 
@@ -232,8 +235,11 @@ body {
     }
   }
 
-  /* On the narrowest phones the five chips and three actions still take a row each. */
-  @media (max-width: 359px) {
+  /*
+   * On narrow phones the five chips and three actions still take a row each. Up to 374 px:
+   * most phones that are not Apple's are 360 px wide, and their narrow face is the wider one.
+   */
+  @media (max-width: 374px) {
     .tt-stations,
     .tt-context {
       gap: 4px;
@@ -423,7 +429,7 @@ body {
   .tt-veil,
   .tt-page,
   /* The card's place, also if Spotify's script replaces our element instead of filling it. */
-  .tt-dock > :not(.tt-dock-status) {
+  .tt-dock > * {
     pointer-events: auto;
   }
 
@@ -804,31 +810,6 @@ body {
     }
   }
 
-  .tt-note {
-    max-width: 100%;
-    margin-bottom: 8px;
-    font-size: 13px;
-    white-space: normal;
-  }
-
-  .tt-note:has(button) {
-    padding-right: 3px;
-  }
-
-  .tt-note .tt-button {
-    min-height: calc(var(--control) - 8px);
-  }
-
-  @media (pointer: coarse) {
-    .tt-note .tt-button {
-      min-height: var(--control);
-    }
-  }
-
-  .tt-note svg {
-    color: var(--accent);
-  }
-
   /* The record playing on our own deck */
 
   .tt-now {
@@ -1157,9 +1138,9 @@ body {
 
   /*
    * On a phone, upright or on its side, the genres take one row that scrolls, and the records
-   * get the room. Not on a short window on a desk: a mouse wheel does not scroll sideways.
+   * get the room. Only where a finger does the scrolling: a mouse wheel does not go sideways.
    */
-  @media (max-width: 639px), (max-height: 500px) {
+  @media (pointer: coarse) and (max-width: 639px), (pointer: coarse) and (max-height: 500px) {
     .tt-choices[data-scroll='true'] .tt-options {
       flex-wrap: nowrap;
       /* To the sheet's edges, with room for the focus ring, which a scrolling box would clip. */

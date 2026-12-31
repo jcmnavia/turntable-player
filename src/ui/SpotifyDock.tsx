@@ -1,14 +1,13 @@
 import {useEffect, useRef} from 'react';
 import {useApp} from '../state/store';
-import {ArrowDownIcon} from './icons';
 
 /**
  * The place for Spotify's card. Their terms: it is never covered, hidden while it has a record,
- * styled or resized, so what we say about it goes above it.
+ * styled or resized. It holds the card and nothing else: what Spotify is doing is said in the
+ * hint line, which has a slot of its own, so that this place never changes size with a message.
  */
 export function SpotifyDock() {
-  const status = useApp((s) => s.spotify);
-  const retry = useApp((s) => s.actions.retrySpotify);
+  const idle = useApp((s) => s.spotify === 'idle');
   const host = useRef<HTMLDivElement>(null);
   const handedOver = useRef(false);
 
@@ -19,8 +18,6 @@ export function SpotifyDock() {
     useApp.getState().actions.mountSpotify(host.current);
   }, []);
 
-  const idle = status === 'idle';
-
   return (
     <div
       className="tt-dock"
@@ -28,23 +25,6 @@ export function SpotifyDock() {
       data-clear={idle ? undefined : ''}
       style={{visibility: idle ? 'hidden' : 'visible'}}
     >
-      <div className="tt-dock-status" role="status">
-        {status === 'loading' && <p className="tt-glass tt-note">Connecting to Spotify…</p>}
-        {status === 'needsTap' && (
-          <p className="tt-glass tt-note">
-            Tap play on the Spotify card
-            <ArrowDownIcon />
-          </p>
-        )}
-        {status === 'unavailable' && (
-          <p className="tt-glass tt-note">
-            Spotify can't be reached.
-            <button type="button" className="tt-button tt-primary" onClick={retry}>
-              Retry
-            </button>
-          </p>
-        )}
-      </div>
       <div ref={host} className="tt-dock-host" />
     </div>
   );

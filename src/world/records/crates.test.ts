@@ -1,4 +1,5 @@
 import {
+  Box3,
   Mesh,
   MeshBasicMaterial,
   Raycaster,
@@ -93,6 +94,32 @@ describe('the crates', () => {
   });
 });
 
+describe('the room round a crate', () => {
+  it('takes in the tabs and the sleeves that have been flipped forward', () => {
+    const {crates, riffle, mine, settle} = setup();
+    const room = new Box3().setFromObject(crates.targets[0]);
+    riffle.focusOn(mine[13]!);
+    settle();
+    for (const slot of mine) {
+      for (const part of slot.pivot.children) {
+        const box = new Box3().setFromObject(part);
+        expect(room.containsBox(box), `slot ${slot.index}`).toBe(true);
+      }
+    }
+  });
+
+  it('is not seen, and is no part of what stands in the crate', () => {
+    const {crates} = setup();
+    for (const [index, target] of crates.targets.entries()) {
+      expect(target.visible).toBe(false);
+      expect(target.userData.target).toBe(true);
+      let inside = false;
+      crates.holders[index]!.traverse((child) => (inside ||= child === target));
+      expect(inside).toBe(false);
+    }
+  });
+});
+
 describe('flipping through a crate', () => {
   it('opens at the sleeve that was touched', () => {
     const {riffle, mine} = setup();
@@ -154,6 +181,19 @@ describe('flipping through a crate', () => {
     expect(met && crates.slotOf(met)).toBe(rock);
     riffle.focusOn(rock);
     expect(riffle.focused(0)?.recordId).toBe('rock-0');
+  });
+
+  it('says which sleeves are still falling into place', () => {
+    const {riffle, mine, settle} = setup();
+    expect(mine.some((slot) => riffle.moving(slot))).toBe(false);
+    riffle.focusOn(mine[5]!);
+    // A few frames in, the sleeves in front of it are on their way down; it stands still.
+    for (let frame = 0; frame < 4; frame++) riffle.update(1 / 60);
+    expect(riffle.moving(mine[4]!)).toBe(true);
+    expect(riffle.moving(mine[5]!)).toBe(false);
+    expect(riffle.moving(mine[6]!)).toBe(false);
+    settle();
+    expect(mine.some((slot) => riffle.moving(slot))).toBe(false);
   });
 
   it('steps from record to record under a sliding finger, past dividers and empty places', () => {

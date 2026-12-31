@@ -46,12 +46,12 @@ const STATES: Record<string, Partial<AppState>> = {
   spotifyNeedsTap: {
     ...onPlatter,
     spotify: 'needsTap',
-    hint: {text: 'The needle is down. Spotify is waiting for you.', tone: 'info'},
+    hint: {text: 'Tap play on the Spotify card to start it.', tone: 'warn'},
   },
   spotifyUnavailable: {
     ...onPlatter,
     spotify: 'unavailable',
-    hint: {text: 'The deck still works. House records play normally.', tone: 'warn'},
+    hint: {text: "Spotify can't be reached. The deck still works.", tone: 'warn'},
   },
   house,
   library: {...onPlatter, panel: 'library'},
