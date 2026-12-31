@@ -90,13 +90,7 @@ function buildCabinet(ctx: BuildContext, root: Group): void {
   );
   port.position.set(PORT.x, PORT.y, FACE);
   port.name = 'port';
-  const lip = ctx.part(
-    ring(PORT.radius + 0.0025, PORT.radius, 0.0025, 0.001, 32).rotateX(Math.PI / 2),
-    'darkMetal',
-  );
-  lip.position.set(PORT.x, PORT.y, FACE);
-
-  root.add(shell, back, baffle, port, lip);
+  root.add(shell, back, baffle, port);
 }
 
 function buildWoofer(ctx: BuildContext, root: Group): Group {

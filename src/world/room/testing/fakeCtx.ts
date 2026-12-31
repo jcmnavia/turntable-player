@@ -9,12 +9,11 @@ export function fakeCtx() {
   const levels: [Mesh, number][] = [];
   const maps: [Mesh, Texture | null][] = [];
   const ctx: BuildContext = {
-    part(geometry, slot, options = {}) {
+    part(geometry, slot) {
       const mesh = new Mesh(geometry, new MeshBasicMaterial());
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.userData.slot = slot;
-      mesh.userData.options = options;
       return mesh;
     },
     glow(geometry, color) {

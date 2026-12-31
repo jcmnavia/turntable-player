@@ -81,40 +81,29 @@ function named<T extends Object3D>(object: T, name: string): T {
   return object;
 }
 
-/** The sideboard's measures. The top overhangs the body on the front and sides. */
-const BOARD = (() => {
-  const top = 0.03;
-  const overhang = 0.015;
-  const leg = 0.16;
-  const wall = 0.018;
-  const front = sideboard.depth / 2 - overhang;
-  const back = -sideboard.depth / 2;
-  return {
-    top,
-    leg,
-    wall,
-    front,
-    back,
-    width: sideboard.width - 2 * overhang,
-    depth: front - back,
-    middle: (front + back) / 2,
-    under: -top,
-    bottom: -sideboard.height + leg,
-    /** How far the doors sit behind the front of the body, and the shadow gap around them. */
-    setIn: 0.004,
-    gap: 0.006,
-  };
-})();
+/** The sideboard's boards. The top overhangs the body on the front and sides. */
+const BOARD = {top: 0.03, overhang: 0.015, side: 0.018, door: 0.018};
+/** How far the doors sit behind the front of the body, and the shadow gap around them. */
+const DOORS = {setIn: 0.004, gap: 0.006};
+const LEG_HEIGHT = 0.16;
+/** The sideboard's body, between its top and its legs. */
+const BODY = {
+  width: sideboard.width - 2 * BOARD.overhang,
+  front: sideboard.depth / 2 - BOARD.overhang,
+  back: -sideboard.depth / 2,
+  under: -BOARD.top,
+  bottom: -sideboard.height + LEG_HEIGHT,
+};
 
 /** The round brass cup of a finger pull, dished into its door, facing +Z. */
 function fingerPull(): BufferGeometry {
   return lathe(
     [
-      [0.0145, -0.001],
-      [0.0138, 0.0008],
-      [0.012, 0.0008],
-      [0.0102, -0.0012],
-      [0.0075, -0.0055],
+      [0.0132, -0.001],
+      [0.0127, 0.0007],
+      [0.0113, 0.0007],
+      [0.0098, -0.0012],
+      [0.0072, -0.0055],
       [0, -0.007],
     ],
     32,
@@ -123,7 +112,11 @@ function fingerPull(): BufferGeometry {
 
 function buildSideboard(ctx: BuildContext): Group {
   const group = named(new Group(), 'sideboard');
-  const {width, depth, middle, under, bottom, front, back, wall, gap} = BOARD;
+  const {width, front, back, under, bottom} = BODY;
+  const {side: wall, door: doorThickness} = BOARD;
+  const {setIn, gap} = DOORS;
+  const depth = front - back;
+  const middle = (front + back) / 2;
   const height = under - bottom;
   const centre = (under + bottom) / 2;
 
@@ -143,8 +136,7 @@ function buildSideboard(ctx: BuildContext): Group {
   }
 
   // Behind the doors, what shows in the gaps between them.
-  const doorThickness = 0.018;
-  const doorBack = front - BOARD.setIn - doorThickness;
+  const doorBack = front - setIn - doorThickness;
   const core = ctx.part(new BoxGeometry(opening.width, opening.height, doorBack - back), 'black');
   group.add(at(core, 0, centre, (doorBack + back) / 2));
 
@@ -154,7 +146,7 @@ function buildSideboard(ctx: BuildContext): Group {
     const x = -opening.width / 2 + gap + doorWidth / 2 + i * (doorWidth + gap);
     // The doors open in pairs: the pulls sit on the edges that meet.
     const pullX = (i % 2 === 0 ? 1 : -1) * (doorWidth / 2 - 0.045);
-    const z = front - BOARD.setIn - doorThickness / 2;
+    const z = front - setIn - doorThickness / 2;
     const door = ctx.part(
       panel(doorWidth, doorHeight, doorThickness, [roundHole(pullX, 0, 0.012)]),
       'woodDark',
@@ -166,7 +158,7 @@ function buildSideboard(ctx: BuildContext): Group {
 
   // Tapered legs, built lying along X for the grain, then stood up and splayed.
   const lean = (6 * Math.PI) / 180;
-  const length = BOARD.leg / Math.cos(lean);
+  const length = LEG_HEIGHT / Math.cos(lean);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const geometry = cone(0.012, 0.022, length, 24)
