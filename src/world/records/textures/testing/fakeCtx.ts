@@ -8,6 +8,7 @@ export interface Call {
   fillStyle: string;
   strokeStyle: string;
   textAlign: string;
+  lineWidth: number;
 }
 
 const METHODS = [
@@ -46,8 +47,8 @@ export function fakeCtx() {
   const state: Record<string, unknown> = {...INITIAL};
 
   const record = (name: string, args: unknown[]) => {
-    const {font, fillStyle, strokeStyle, textAlign} = state as typeof INITIAL;
-    calls.push({name, args, font, fillStyle, strokeStyle, textAlign});
+    const {font, fillStyle, strokeStyle, textAlign, lineWidth} = state as typeof INITIAL;
+    calls.push({name, args, font, fillStyle, strokeStyle, textAlign, lineWidth});
   };
 
   for (const name of METHODS) state[name] = (...args: unknown[]) => record(name, args);
