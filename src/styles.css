@@ -63,7 +63,13 @@ body {
    * station chips each have a place of their own and cannot collide, and a panel never lies over
    * Spotify's card.
    *
-   * Narrow (below 640 px), from the top: bar, room, actions and hint, station chips, card.
+   * Narrow (below 640 px), from the top: bar, room, hint and actions, station chips, card.
+   * Wider: the card and the chips side by side, the hint and the actions above them.
+   * A phone on its side: the chips beside the buttons, the card under them on the left, the hint
+   * and the actions on the right.
+   *
+   * The elements marked `data-clear` are what the camera frames the room around, so the hint
+   * line has a slot of one height, whatever it says.
    */
   .tt {
     --pad-top: max(var(--edge), env(safe-area-inset-top));
@@ -195,8 +201,8 @@ body {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  @media (max-width: 639px) {
-    /* All five chips on a phone without scrolling, where there is room for them. */
+  /* All five chips on a phone without scrolling, upright or on its side. */
+  @media (max-width: 639px), (max-width: 1279px) and (max-height: 500px) {
     .tt-stations {
       gap: 6px;
     }
@@ -204,11 +210,41 @@ body {
     .tt-stations .tt-glass {
       padding: 0 13px;
     }
+  }
 
+  @media (max-width: 639px) {
     /* Four actions make two even rows, not three and a stray. */
     .tt-context:has(> :nth-child(4)) {
       display: grid;
       grid-template-columns: 1fr 1fr;
+    }
+
+    /*
+     * With a panel open the hint is directly under the bar: what does not fit its slot grows
+     * downward, over the sheet, and never over the bar's buttons.
+     */
+    .tt[data-panel='true'] .tt-center {
+      z-index: 11;
+    }
+
+    .tt[data-panel='true'] .tt-hintline {
+      justify-content: flex-start;
+    }
+  }
+
+  /* On the narrowest phones the five chips and three actions still take a row each. */
+  @media (max-width: 359px) {
+    .tt-stations,
+    .tt-context {
+      gap: 4px;
+    }
+
+    .tt-stations .tt-glass,
+    .tt-context .tt-glass {
+      min-width: 40px;
+      min-height: 44px;
+      padding: 0 9px;
+      letter-spacing: 0.08em;
     }
   }
 
@@ -280,27 +316,65 @@ body {
   }
 
   /*
-   * A phone on its side is too short to stack the actions on the card: the card takes the left
-   * from top to bottom, the actions and the chips the right.
+   * A phone on its side is too short to stack the chips on the card: they go up beside the
+   * buttons, in the wordmark's place, and the card takes the left, the actions the right.
    */
   @media (min-width: 640px) and (max-width: 1279px) and (max-height: 500px) {
-    .tt .tt-left,
-    .tt[data-panel='true'] .tt-left {
-      grid-area: 2 / 1 / -1 / 2;
+    .tt,
+    .tt[data-panel='true'] {
+      grid-template-columns: 320px minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .tt-brand {
+      display: none;
+    }
+
+    /* The buttons' column is as wide as they are; the chips have the rest of the row. */
+    .tt-top {
+      grid-area: 1 / 3;
+    }
+
+    .tt-stations {
+      grid-area: 1 / 1 / 2 / 3;
+      align-self: center;
+      justify-self: start;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      margin-block: -4px;
     }
 
     .tt .tt-center {
-      grid-area: 3 / 2;
+      grid-area: 3 / 2 / 4 / -1;
+      align-self: end;
+    }
+
+    .tt .tt-left,
+    .tt[data-panel='true'] .tt-left {
+      grid-area: 3 / 1;
     }
 
     /* The sheet has the right side: the hint line goes above the card. */
     .tt[data-panel='true'] .tt-center {
       grid-area: 2 / 1;
-      align-self: start;
+    }
+
+    .tt[data-panel='true'] .tt-sheet {
+      grid-area: 2 / 2 / -1 / -1;
     }
 
     .tt[data-panel='true'] .tt-center > .tt-context {
       display: none;
+    }
+
+    /* Four actions in one row beside the card: tight at 640 px, roomy on a longer phone. */
+    .tt-context {
+      gap: 4px;
+    }
+
+    .tt-context .tt-glass {
+      padding: 0 clamp(5px, 5vw - 28px, 16px);
+      letter-spacing: 0.06em;
     }
   }
 
@@ -377,9 +451,12 @@ body {
     line-height: 1.1;
   }
 
+  /* A dark halo, so that the word reads on a light wall as on a dark one. */
   .tt-brand {
     color: var(--paper);
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+    text-shadow:
+      0 0 4px rgba(0, 0, 0, 0.9),
+      0 1px 12px rgba(0, 0, 0, 0.8);
   }
 
   .tt-num,
@@ -613,18 +690,29 @@ body {
 
   /* Hint line and toasts */
 
+  /*
+   * A slot of one pill and the gap under it, empty or not, so that a hint never moves a button.
+   * What does not fit (a second pill, a second line) grows upward, over the room.
+   */
   .tt-hintline {
     display: flex;
-    justify-content: center;
-    max-width: 100%;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: stretch;
+    height: calc(var(--control) + 8px);
   }
 
   /* A block, so that the dot stays with the words when they take two lines. */
   .tt-hint {
     display: block;
+    flex: none;
     max-width: 100%;
-    margin-top: 8px;
-    padding-block: 9px;
+    margin-bottom: 8px;
+    padding-block: 8px;
+    /* One line is shorter than the pill: it goes in the middle. */
+    align-content: center;
     border-radius: 20px;
     white-space: normal;
     text-align: center;
@@ -662,8 +750,11 @@ body {
     overflow-y: auto;
   }
 
-  /* Wide enough to sit between the wordmark and the buttons. */
-  @media (min-width: 900px) {
+  /*
+   * Wide enough to sit between the wordmark and the buttons. A phone on its side has the chips
+   * there instead.
+   */
+  @media (min-width: 900px) and (min-height: 501px), (min-width: 1280px) {
     .tt-toasts {
       top: var(--pad-top);
     }
@@ -702,6 +793,17 @@ body {
     left: 0;
   }
 
+  /* The card is as high as its place: the full one, or on a short screen the compact one. */
+  .tt-dock-host:not(:empty) {
+    height: 152px;
+  }
+
+  @media (max-height: 500px) {
+    .tt-dock-host:not(:empty) {
+      height: 80px;
+    }
+  }
+
   .tt-note {
     max-width: 100%;
     margin-bottom: 8px;
@@ -715,6 +817,12 @@ body {
 
   .tt-note .tt-button {
     min-height: calc(var(--control) - 8px);
+  }
+
+  @media (pointer: coarse) {
+    .tt-note .tt-button {
+      min-height: var(--control);
+    }
   }
 
   .tt-note svg {
@@ -766,6 +874,41 @@ body {
     text-decoration: underline;
     text-decoration-color: var(--accent);
     text-underline-offset: 2px;
+  }
+
+  /* A finger's worth of target around the word, which takes no room. */
+  @media (pointer: coarse) {
+    .tt-credit a {
+      margin: -16px -6px;
+      padding: 16px 6px;
+    }
+  }
+
+  .tt-licence-short {
+    display: none;
+  }
+
+  /* On a phone, a short licence and a closer card, which leaves the deck in sight. */
+  @media (max-width: 639px), (max-height: 500px) {
+    .tt-licence-full {
+      display: none;
+    }
+
+    .tt-licence-short {
+      display: inline;
+    }
+
+    .tt-now {
+      padding: 10px 12px 8px;
+    }
+
+    .tt-now > .tt-label {
+      display: none;
+    }
+
+    .tt-now-title {
+      font-size: 15px;
+    }
   }
 
   /* Panels */

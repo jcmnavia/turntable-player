@@ -56,6 +56,12 @@ describe('panels', () => {
     expect(button(name)).toHaveFocus();
   });
 
+  it('marks the sheet as space the interface occupies', async () => {
+    renderRoom();
+    await userEvent.click(button('Help'));
+    expect(dialog()).toHaveAttribute('data-clear', '');
+  });
+
   it('returns to the button of the panel that replaced another', async () => {
     renderRoom();
     await userEvent.click(button('Records'));

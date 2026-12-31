@@ -22,6 +22,12 @@ describe('station switcher', () => {
     expect(current()).toEqual([]);
   });
 
+  it('marks the views as space the interface occupies', () => {
+    setState({phase: 'entered'});
+    render(<StationSwitcher />);
+    expect(screen.getByRole('navigation', {name: 'Views'})).toHaveAttribute('data-clear', '');
+  });
+
   it('goes to the chosen station', async () => {
     const actions = setState({phase: 'entered'});
     render(<StationSwitcher />);

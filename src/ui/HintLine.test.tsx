@@ -7,21 +7,35 @@ import {setState} from './testState';
 
 const region = (container: HTMLElement) => container.firstElementChild!;
 
+/** The texts of the pills, from the top. */
+const pills = (container: HTMLElement) =>
+  [...region(container).querySelectorAll('p.tt-glass.tt-hint')].map((pill) => pill.textContent);
+
 describe('hint line', () => {
-  it('shows the refusal before the hint, and the hint before the hovered name', () => {
+  it('shows the hovered name above the refusal, or above the hint without one', () => {
     setState({
       refusal: 'noPower',
       hint: {text: 'Lower the cue lever', tone: 'info'},
       hover: 'Cue lever',
     });
     const {container} = render(<HintLine />);
-    expect(region(container)).toHaveTextContent(/^The power is off\.$/);
+    expect(pills(container)).toEqual(['Cue lever', 'The power is off.']);
 
     act(() => useApp.setState({refusal: null}));
-    expect(region(container)).toHaveTextContent(/^Lower the cue lever$/);
+    expect(pills(container)).toEqual(['Cue lever', 'Lower the cue lever']);
 
     act(() => useApp.setState({hint: null}));
-    expect(region(container)).toHaveTextContent(/^Cue lever$/);
+    expect(pills(container)).toEqual(['Cue lever']);
+  });
+
+  it('shows the hovered name once when it says what the pill below says', () => {
+    setState({hint: {text: 'Cue lever', tone: 'warn'}, hover: 'Cue lever'});
+    const {container} = render(<HintLine />);
+    expect(pills(container)).toEqual(['Cue lever']);
+    // The one that stays is the lower pill: it keeps the warning's dot.
+    expect(container.querySelector('.tt-dot')).toBeInTheDocument();
+    act(() => useApp.setState({refusal: 'noPower', hover: 'The power is off.'}));
+    expect(pills(container)).toEqual(['The power is off.']);
   });
 
   it.each<[RefusalReason, string]>([
@@ -49,10 +63,16 @@ describe('hint line', () => {
   });
 
   it('puts an orange dot before a warning only', () => {
-    setState({hint: {text: 'Spotify is unreachable', tone: 'warn'}});
+    setState({hint: {text: 'Spotify is unreachable', tone: 'warn'}, hover: 'Cue lever'});
     const {container} = render(<HintLine />);
-    expect(container.querySelector('.tt-dot')).toBeInTheDocument();
-    act(() => useApp.setState({hint: {text: 'Press Start', tone: 'info'}}));
+    // Before the warning, not before the name above it.
+    expect(container.querySelectorAll('.tt-dot')).toHaveLength(1);
+    expect(screen.getByText('Spotify is unreachable')).toContainElement(
+      container.querySelector('.tt-dot'),
+    );
+    act(() => useApp.setState({refusal: 'noPower'}));
+    expect(container.querySelector('.tt-dot')).not.toBeInTheDocument();
+    act(() => useApp.setState({refusal: null, hint: {text: 'Press Start', tone: 'info'}}));
     expect(screen.getByText('Press Start')).toBeInTheDocument();
     expect(container.querySelector('.tt-dot')).not.toBeInTheDocument();
   });

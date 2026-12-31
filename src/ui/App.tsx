@@ -31,9 +31,9 @@ export function App() {
           {panel === 'controls' && <ControlsPanel />}
           {panel === 'settings' && <SettingsPanel />}
           {panel === 'help' && <HelpPanel />}
-          <div className="tt-center">
-            <ContextActions />
+          <div className="tt-center" data-clear="">
             <HintLine />
+            <ContextActions />
           </div>
           <div className="tt-left">
             <NowPlayingCard />

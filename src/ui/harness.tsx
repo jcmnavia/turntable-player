@@ -72,9 +72,9 @@ const STATES: Record<string, Partial<AppState>> = {
 /** Stands where Spotify's card goes, at its size. */
 function placeholder(host: HTMLElement) {
   const card = document.createElement('div');
-  card.textContent = 'Spotify card, 320 × 152';
+  card.textContent = 'Spotify card';
   card.style.cssText =
-    'display:grid;place-items:center;width:100%;height:152px;border-radius:12px;background:#8d8d8d;color:#111';
+    'display:grid;place-items:center;width:100%;height:100%;border-radius:12px;background:#8d8d8d;color:#111';
   host.append(card);
 }
 

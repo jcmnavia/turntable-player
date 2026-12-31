@@ -13,16 +13,18 @@ export function HintLine() {
   const refusal = useApp((s) => s.refusal);
   const hint = useApp((s) => s.hint);
   const hover = useApp((s) => s.hover);
-  const text = refusal ? REFUSALS[refusal] : (hint?.text ?? hover);
+  const said = refusal ? REFUSALS[refusal] : hint?.text;
   const warn = !refusal && hint?.tone === 'warn';
 
   // The region stays in the page while empty, or screen readers would miss what appears in it.
   return (
     <div className="tt-hintline" aria-live="polite">
-      {text && (
+      {/* The part under the pointer, named above, so that a standing hint does not hide it. */}
+      {hover && hover !== said && <p className="tt-glass tt-hint">{hover}</p>}
+      {said && (
         <p className="tt-glass tt-hint">
           {warn && <span className="tt-dot" aria-hidden="true" />}
-          {text}
+          {said}
         </p>
       )}
     </div>

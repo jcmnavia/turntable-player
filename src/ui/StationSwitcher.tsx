@@ -6,7 +6,7 @@ export function StationSwitcher() {
   const goTo = useApp((s) => s.actions.goTo);
 
   return (
-    <nav className="tt-stations" aria-label="Views">
+    <nav className="tt-stations" aria-label="Views" data-clear="">
       {STATIONS.map(({id, label}) => (
         <button
           key={id}

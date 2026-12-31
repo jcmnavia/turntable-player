@@ -20,10 +20,25 @@ describe('now playing card', () => {
     // Side B is playing: its own credit, licence and source, not side A's.
     expect(container).toHaveTextContent('The Lantern Jazz Band, Gennett 5140, 1924');
     expect(container).toHaveTextContent('Public domain in the United States (1924)');
+    // Small screens show the short one instead; the full licence stays one hover away.
+    expect(screen.getByText('Public domain (US)')).toHaveAttribute(
+      'title',
+      'Public domain in the United States (1924)',
+    );
+    expect(screen.getByText('Public domain (US)')).toHaveClass('tt-licence-short');
+    expect(screen.getByText('Public domain in the United States (1924)')).toHaveClass(
+      'tt-licence-full',
+    );
     const link = screen.getByRole('link', {name: 'Source'});
     expect(link).toHaveAttribute('href', 'https://example.org/gaslight-blues');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noreferrer');
+  });
+
+  it('marks itself as space the interface occupies', () => {
+    setState({nowPlaying: playing});
+    render(<NowPlayingCard />);
+    expect(screen.getByRole('region', {name: 'Now playing'})).toHaveAttribute('data-clear', '');
   });
 
   it("falls back to the record's own credit when a side has none", () => {

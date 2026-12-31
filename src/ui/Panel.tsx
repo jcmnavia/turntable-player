@@ -29,6 +29,7 @@ export function Panel({panel, children}: {panel: PanelId; children: ReactNode}) 
     <section
       ref={sheet}
       className="tt-paper tt-sheet"
+      data-clear=""
       role="dialog"
       aria-labelledby={heading}
       tabIndex={-1}

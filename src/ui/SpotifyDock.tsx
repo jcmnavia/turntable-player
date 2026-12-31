@@ -22,7 +22,12 @@ export function SpotifyDock() {
   const idle = status === 'idle';
 
   return (
-    <div className="tt-dock" data-idle={idle} style={{visibility: idle ? 'hidden' : 'visible'}}>
+    <div
+      className="tt-dock"
+      data-idle={idle}
+      data-clear={idle ? undefined : ''}
+      style={{visibility: idle ? 'hidden' : 'visible'}}
+    >
       <div className="tt-dock-status" role="status">
         {status === 'loading' && <p className="tt-glass tt-note">Connecting to Spotify…</p>}
         {status === 'needsTap' && (

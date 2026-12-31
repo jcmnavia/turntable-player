@@ -19,7 +19,7 @@ export function TopBar() {
   return (
     <header className="tt-top">
       <span className="tt-wordmark tt-brand text-[13px]">Turntable</span>
-      <div className="flex gap-1.5">
+      <div className="flex gap-1.5" data-clear="">
         {BUTTONS.map(({panel, Icon}) => (
           <button
             key={panel}

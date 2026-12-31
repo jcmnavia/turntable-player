@@ -54,6 +54,19 @@ describe('spotify dock', () => {
     expect(host(actions)).not.toBeVisible();
   });
 
+  it('counts as space the interface occupies, except while idle', () => {
+    setState({spotify: 'idle'});
+    const {container} = render(<SpotifyDock />);
+    const dock = container.firstElementChild!;
+    expect(dock).not.toHaveAttribute('data-clear');
+    for (const status of ['loading', 'ready', 'needsTap', 'unavailable'] as const) {
+      to(status);
+      expect(dock).toHaveAttribute('data-clear', '');
+    }
+    to('idle');
+    expect(dock).not.toHaveAttribute('data-clear');
+  });
+
   it('says what the card is doing, above the card and never inside it', () => {
     const actions = setState({spotify: 'loading'});
     render(<SpotifyDock />);

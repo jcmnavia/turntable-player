@@ -30,6 +30,17 @@ describe('top bar', () => {
     expect(actions.setPanel).toHaveBeenLastCalledWith('none');
   });
 
+  it('marks the buttons, not the wordmark, as space the interface occupies', () => {
+    setState({phase: 'entered'});
+    const {container} = render(<TopBar />);
+    const marked = container.querySelectorAll('[data-clear]');
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toHaveAttribute('data-clear', '');
+    expect(marked[0]).toContainElement(button('Records'));
+    expect(marked[0]).toContainElement(button('Mute'));
+    expect(marked[0]).not.toContainElement(screen.getByText('Turntable'));
+  });
+
   it('has a mute toggle whose label follows the state', async () => {
     const actions = setState({phase: 'entered', muted: false});
     render(<TopBar />);
