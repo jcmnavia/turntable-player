@@ -1,5 +1,5 @@
 import './styles.css';
+import {startApp} from './app/controller';
 
-// The app is wired in `src/app` (task T17). Until then the page only shows that it loads.
-const ui = document.getElementById('ui');
-if (ui) ui.textContent = '';
+const canvas = document.getElementById('world');
+if (canvas instanceof HTMLCanvasElement) void startApp(canvas);

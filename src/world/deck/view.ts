@@ -28,7 +28,10 @@ export class DeckView {
   private readonly weight: Spring = {x: 0, v: 0};
   private weightTarget = 0;
   private clip = 0;
-  private wobble = 0;
+  private warp = 0;
+  private readonly nudge: Spring = {x: 0, v: 0};
+  /** While a tip is being changed by hand, the cartridge shows none. */
+  hideStylus = false;
 
   constructor(
     readonly model: DeckModel,
@@ -48,6 +51,11 @@ export class DeckView {
     this.give.v -= 0.03 * strength;
   }
 
+  /** A hand tried to turn a record that will not give: it shudders and stays. */
+  wobble(): void {
+    this.nudge.v += 1.4;
+  }
+
   /** The tip was changed: the counterweight is turned to rebalance. */
   rebalance(): void {
     this.weightTarget += Math.PI * 0.75;
@@ -64,7 +72,8 @@ export class DeckView {
     const m = this.model;
 
     // Platter and strobe marks.
-    m.platter.rotation.y = -state.platter.angle;
+    stepSpring(this.nudge, 0, 420, 0.35, dt);
+    m.platter.rotation.y = -state.platter.angle - this.nudge.x * 0.6;
     const lit = state.glow > 0.4;
     if (lit) {
       this.drift += (state.platter.omega - omegaOf(state.speed)) * dt;
@@ -84,8 +93,8 @@ export class DeckView {
       tipY = floor + state.arm.lift * arm.liftHeight;
       // A record is never quite flat: the stylus rides a gentle wave once per turn.
       if (state.needle.where !== 'up' && state.needle.where !== 'mat' && state.record) {
-        this.wobble = Math.sin(state.platter.angle) * 0.00035;
-        tipY += this.wobble;
+        this.warp = Math.sin(state.platter.angle) * 0.00035;
+        tipY += this.warp;
       }
     }
     const pitch = (tipY - arm.pivotY - TIP_DROP) / arm.length;
@@ -134,7 +143,7 @@ export class DeckView {
     m.targetLight.position.y = -0.019 + state.targetLight.x * TARGET_RISE;
 
     // The fitted stylus.
-    for (const id of STYLUS_ORDER) m.styli[id].visible = id === state.stylus;
+    for (const id of STYLUS_ORDER) m.styli[id].visible = !this.hideStylus && id === state.stylus;
 
     // Counterweight creeps round after a tip change.
     stepSpring(this.weight, this.weightTarget, 60, 1, dt);

@@ -1,0 +1,366 @@
+import {Quaternion, Vector3, type Scene} from 'three/webgpu';
+import type {Sfx} from '../audio/types';
+import type {CatalogRecord} from '../data/types';
+import {DECK, FORMATS, omegaOf, surfaceY} from '../sim/constants';
+import type {DeckCommand, DeckState, LoadedRecord} from '../sim/types';
+import type {StationId} from '../state/types';
+import {ease, pose, type Pose, type Tweens} from '../world/choreo/tween';
+import {detach, reattach, restHeight, type Slot} from '../world/records/crates';
+import type {DiscModel} from '../world/records/disc';
+import {DustSpecks} from '../world/records/dust';
+import type {JacketModel} from '../world/records/jacket';
+import {LAYOUT} from '../world/types';
+import type {Stage} from './stage';
+
+/** What the record handling needs from the rest of the app. */
+export interface RecordsHost {
+  scene: Scene;
+  tweens: Tweens;
+  stage: Stage;
+  /** The deck's state, to read. */
+  deck: DeckState;
+  /** A finger on the deck. */
+  send(command: DeckCommand): void;
+  goTo(station: StationId): void;
+  sfx: Sfx;
+  /** Dust on a record side right now, 0..1. */
+  dustOf(recordId: string, side: number): number;
+  /** A side has landed on the platter: get its music ready. */
+  sideSeated(record: CatalogRecord, side: number): void;
+  /** The record left the platter. */
+  sideLifted(record: CatalogRecord, side: number): void;
+  /** Something the interface shows has changed. */
+  changed(): void;
+  toast(text: string): void;
+}
+
+interface Held {
+  record: CatalogRecord;
+  jacket: JacketModel;
+  slot: Slot;
+  back: boolean;
+}
+
+interface Playing {
+  record: CatalogRecord;
+  jacket: JacketModel;
+  slot: Slot;
+  disc: DiscModel;
+  side: number;
+  specks: DustSpecks;
+}
+
+const cratesX = (LAYOUT.crates[0].x + LAYOUT.crates[1].x) / 2;
+const spindle = {
+  x: LAYOUT.deck.x + DECK.spindle.x,
+  y: LAYOUT.deck.y,
+  z: LAYOUT.deck.z + DECK.spindle.z,
+};
+
+/** The jacket held up to the camera at the `jacket` station. */
+const HAND = (back: boolean): Pose =>
+  pose(cratesX + 0.1, 0.44, 0.66, -0.05, back ? Math.PI - 0.12 : 0.12, 0);
+/** Tipped back beside the deck, opening towards the platter, while the record comes out. */
+const STAGING: Pose = pose(LAYOUT.deck.x - 0.45, 0.33, 0.25, -0.95, 0, 0);
+/** Standing on the wall ledge while its record plays. */
+const onLedge = (jacket: JacketModel): Pose =>
+  pose(
+    LAYOUT.ledge.x,
+    LAYOUT.ledge.y + jacket.size / 2 + 0.002,
+    LAYOUT.wallZ + 0.03 + jacket.size * 0.05,
+    -0.1,
+    0,
+    0,
+  );
+
+const FLAT_UP = new Quaternion();
+const FLAT_DOWN = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI);
+
+/**
+ * The hands on the records: out of the crate, turned over, out of the sleeve, onto the platter,
+ * flipped, and all the way back. Every method is one uninterrupted motion; the caller runs
+ * them one at a time (see `createHands`).
+ */
+export class Records {
+  held: Held | null = null;
+  playing: Playing | null = null;
+
+  constructor(private readonly host: RecordsHost) {}
+
+  /** Out of the crate and up to the camera. */
+  async pick(recordId: string): Promise<void> {
+    const {host} = this;
+    const {riffle} = host.stage;
+    if (this.playing?.record.id === recordId) {
+      host.toast('That record is on the platter.');
+      host.goTo('deck');
+      return;
+    }
+    if (this.held) {
+      if (this.held.record.id === recordId) return;
+      await this.putBack();
+    }
+    const slot = riffle.open(recordId);
+    if (!slot?.jacket || slot.empty) return;
+    host.goTo('crate');
+    await host.tweens.wait(0.35);
+
+    const jacket = detach(slot, host.scene);
+    if (!jacket) return;
+    host.sfx.sleeve();
+    const up = {position: jacket.root.position.clone(), quaternion: jacket.root.quaternion.clone()};
+    up.position.y += jacket.size + 0.04;
+    await host.tweens.move(jacket.root, up, 0.42, {easing: ease.out});
+    jacket.prepare();
+    this.held = {record: jacket.record, jacket, slot, back: false};
+    host.changed();
+    host.goTo('jacket');
+    await host.tweens.move(jacket.root, HAND(false), 0.7, {lift: 0.06});
+  }
+
+  /** Front to back, or back to front. */
+  async turn(): Promise<void> {
+    const held = this.held;
+    if (!held) return;
+    held.back = !held.back;
+    this.host.changed();
+    await this.host.tweens.move(held.jacket.root, HAND(held.back), 0.55, {lift: 0.02});
+  }
+
+  /** From the hand back into its place in the crate. */
+  async putBack(): Promise<void> {
+    const held = this.held;
+    if (!held) return;
+    this.held = null;
+    this.host.changed();
+    this.host.goTo('crate');
+    await this.home(held.jacket, held.slot);
+  }
+
+  /** Slides a jacket down into its slot. */
+  private async home(jacket: JacketModel, slot: Slot): Promise<void> {
+    const {tweens, stage, sfx} = this.host;
+    stage.riffle.open(jacket.record.id);
+    reattach(slot);
+    const rest = restHeight(jacket);
+    await tweens.move(jacket.root, pose(0, rest + jacket.size + 0.04, 0), 0.6, {lift: 0.05});
+    sfx.sleeve();
+    await tweens.move(jacket.root, pose(0, rest, 0), 0.38, {easing: ease.in});
+  }
+
+  /**
+   * Plays a side: from the jacket in the hand, or by flipping (or restarting) the record on
+   * the platter.
+   */
+  async playSide(side: number): Promise<void> {
+    const {host} = this;
+    if (this.held) {
+      const held = this.held;
+      if (side >= held.record.sides.length || held.record.sides[side].tracks.length === 0) {
+        host.toast('That side is empty.');
+        return;
+      }
+      if (this.playing) await this.putAway();
+      this.held = null;
+      host.changed();
+      await this.unsleeve(held, side);
+      await this.autoplay();
+      return;
+    }
+    const playing = this.playing;
+    if (!playing) return;
+    if (side >= playing.record.sides.length || playing.record.sides[side].tracks.length === 0) {
+      host.toast('That side is empty.');
+      return;
+    }
+    host.goTo('deck');
+    if (side !== playing.side) await this.flip(side);
+    await this.autoplay();
+  }
+
+  /** Brings the arm home and waits for it. */
+  private async armHome(): Promise<void> {
+    const {host} = this;
+    if (!host.deck.arm.onRest) {
+      host.send({type: 'armReturn'});
+      await host.tweens.until(() => host.deck.arm.onRest, 6);
+    }
+  }
+
+  private async openCover(): Promise<void> {
+    const {host} = this;
+    if (!host.deck.cover.open) host.send({type: 'cover', open: true});
+    await host.tweens.until(() => host.deck.cover.x > 0.8, 3);
+  }
+
+  private loaded(record: CatalogRecord, jacket: JacketModel, side: number): LoadedRecord {
+    return {
+      id: record.id,
+      side,
+      format: record.format,
+      layout: jacket.layouts[side],
+      sealed: record.source.kind === 'spotify',
+      dust: this.host.dustOf(record.id, side),
+    };
+  }
+
+  /** Where the centre of a record's underside is when it lies on the platter. */
+  private seatY(): number {
+    return spindle.y + surfaceY(null);
+  }
+
+  /** Lays the record on the platter with `side` up, and tells the deck. */
+  private async land(
+    disc: DiscModel,
+    record: CatalogRecord,
+    jacket: JacketModel,
+    side: number,
+  ): Promise<DustSpecks> {
+    const {host} = this;
+    const thickness = FORMATS[record.format].thickness;
+    const up = side === 0;
+    const y = this.seatY() + (up ? 0 : thickness);
+    const facing = up ? FLAT_UP : FLAT_DOWN;
+    await host.tweens.move(
+      disc.root,
+      {position: new Vector3(spindle.x, y + 0.085, spindle.z), quaternion: facing},
+      0.75,
+      {lift: 0.05},
+    );
+    await host.tweens.move(
+      disc.root,
+      {position: new Vector3(spindle.x, y, spindle.z), quaternion: facing},
+      0.42,
+      {easing: ease.in},
+    );
+    host.stage.deck.seat.attach(disc.root);
+    disc.root.position.set(0, up ? 0 : thickness, 0);
+    disc.root.rotation.set(up ? 0 : Math.PI, 0, 0);
+    host.stage.deckView.bump(0.5);
+    host.sfx.thump(0.25);
+
+    const specks = new DustSpecks(host.stage.ctx, record.id, side, record.format);
+    if (!up) {
+      specks.mesh.rotation.x = Math.PI;
+      specks.mesh.position.y = -0.00012;
+    }
+    disc.root.add(specks.mesh);
+    host.send({type: 'place', record: this.loaded(record, jacket, side)});
+    host.sideSeated(record, side);
+    return specks;
+  }
+
+  /** Out of the sleeve and onto the platter; the jacket goes to the ledge. */
+  private async unsleeve(held: Held, side: number): Promise<void> {
+    const {host} = this;
+    const {jacket, record, slot} = held;
+    const {tweens} = host;
+    host.goTo('deck');
+    await this.armHome();
+    void this.openCover();
+    await tweens.move(jacket.root, STAGING, 0.9, {lift: 0.08});
+
+    const disc = jacket.prepare();
+    const inner = jacket.inner;
+    host.sfx.sleeve();
+    if (inner) {
+      inner.visible = true;
+      await tweens.run(0.5, (t) => (inner.position.x = t * 0.19), ease.out);
+    }
+    const slideFrom = disc.root.position.x;
+    await tweens.run(0.5, (t) => (disc.root.position.x = slideFrom + t * 0.18), ease.out);
+    host.scene.attach(disc.root);
+    if (inner) {
+      void tweens
+        .run(0.45, (t) => (inner.position.x = (1 - t) * 0.19), ease.inOut)
+        .then(() => (inner.visible = false));
+    }
+    await this.openCover();
+
+    const specks = await this.land(disc, record, jacket, side);
+    this.playing = {record, jacket, slot, disc, side, specks};
+    host.changed();
+    await tweens.move(jacket.root, onLedge(jacket), 0.9, {lift: 0.12});
+  }
+
+  /** Lifts the record off the platter, clear of the spindle. */
+  private async lift(playing: Playing): Promise<void> {
+    const {host} = this;
+    await this.armHome();
+    await this.openCover();
+    host.send({type: 'remove'});
+    host.sideLifted(playing.record, playing.side);
+    playing.specks.mesh.removeFromParent();
+    host.scene.attach(playing.disc.root);
+    const up = {
+      position: playing.disc.root.position.clone(),
+      quaternion: playing.disc.root.quaternion.clone(),
+    };
+    up.position.y += 0.1;
+    await host.tweens.move(playing.disc.root, up, 0.45, {easing: ease.out});
+  }
+
+  /** Turns the record on the platter over. */
+  private async flip(side: number): Promise<void> {
+    const playing = this.playing;
+    if (!playing) return;
+    const {host} = this;
+    await this.lift(playing);
+    playing.side = side;
+    playing.specks = await this.land(playing.disc, playing.record, playing.jacket, side);
+    host.changed();
+  }
+
+  /** Off the platter, into its sleeve, back into the crate. */
+  async putAway(): Promise<void> {
+    const playing = this.playing;
+    if (!playing) return;
+    const {host} = this;
+    const {tweens} = host;
+    const {jacket, disc, slot} = playing;
+    host.goTo('deck');
+    await this.lift(playing);
+    this.playing = null;
+    host.changed();
+
+    await tweens.move(jacket.root, STAGING, 0.8, {lift: 0.1});
+    const inner = jacket.inner;
+    const holder = inner ?? jacket.root;
+    if (inner) {
+      inner.visible = true;
+      await tweens.run(0.4, (t) => (inner.position.x = t * 0.19), ease.out);
+    }
+    // The record meets its sleeve: upright in the sleeve's plane, side A to the front.
+    holder.attach(disc.root);
+    const thickness = FORMATS[playing.record.format].thickness;
+    const slotIn = pose(0.18, 0, -thickness / 2, Math.PI / 2, 0, 0);
+    await tweens.move(disc.root, slotIn, 0.7, {lift: 0.03});
+    host.sfx.sleeve();
+    await tweens.move(disc.root, pose(0, 0, -thickness / 2, Math.PI / 2, 0, 0), 0.45, {
+      easing: ease.inOut,
+    });
+    if (inner) {
+      await tweens.run(0.4, (t) => (inner.position.x = (1 - t) * 0.19), ease.inOut);
+      inner.visible = false;
+    }
+    host.goTo('crate');
+    await this.home(jacket, slot);
+  }
+
+  /** Power, motor, and the needle at the start of the side. */
+  async autoplay(): Promise<void> {
+    const {host} = this;
+    const {deck} = host;
+    if (!deck.record) return;
+    await this.openCover();
+    if (!deck.power) host.send({type: 'power'});
+    if (!deck.motor) host.send({type: 'startStop'});
+    const speed = FORMATS[deck.record.format].speed;
+    await host.tweens.until(
+      () => Math.abs(deck.platter.omega - omegaOf(deck.speed, deck.pitch)) < 0.03,
+      4,
+    );
+    if (deck.speed !== speed && deck.record.sealed) host.send({type: 'speed', speed});
+    host.send({type: 'armTo', band: 0, lower: true});
+  }
+}
