@@ -386,3 +386,76 @@ describe('continuous sounds', () => {
     });
   });
 });
+
+describe('ducking', () => {
+  const targets = (param: FakeParam) => param.events.map(({method, args}) => [method, ...args]);
+  const to = (level: number) => ['setTargetAtTime', level, NOW, 0.01];
+
+  function oneShots(sfx: Sfx) {
+    for (const kind of ['button', 'key', 'lever', 'detent', 'switch'] as const) sfx.click(kind);
+    sfx.thump();
+    sfx.runOutTick();
+    sfx.sleeve();
+    sfx.coverThud();
+    sfx.tipSnap();
+  }
+
+  it('fades the master out and back in', () => {
+    const {sfx, master} = setup();
+    sfx.setDucked(true);
+    expect(targets(master.gain)).toEqual([to(0)]);
+
+    sfx.setDucked(false);
+    expect(targets(master.gain)).toEqual([to(0), to(1)]);
+  });
+
+  it('does nothing when told what it already knows', () => {
+    const {sfx, master} = setup();
+    sfx.setDucked(false);
+    expect(targets(master.gain)).toEqual([]);
+
+    sfx.setDucked(true);
+    sfx.setDucked(true);
+    expect(targets(master.gain)).toEqual([to(0)]);
+  });
+
+  it('builds no one-shot while ducked, and builds them again after', () => {
+    const {context, sfx} = setup();
+    sfx.setDucked(true);
+    oneShots(sfx);
+    expect(context.nodes).toHaveLength(1);
+
+    sfx.setDucked(false);
+    sfx.click('key');
+    expect(context.nodes.length).toBeGreaterThan(1);
+  });
+
+  it('keeps the continuous levels up to date behind the silent master', () => {
+    const {context, sfx} = setup();
+    sfx.setDucked(true);
+    sfx.motor(0.5);
+    sfx.brush(0.4);
+
+    const levels = context.nodes
+      .filter((node): node is FakeGain => node.kind === 'gain')
+      .flatMap((node) => targets(node.gain))
+      .map(([, level]) => level);
+    expect(levels).toEqual([0, 0.5, 0.4]);
+  });
+
+  it('asked for before attach starts silent', () => {
+    const context = createContext();
+    const sfx = createSfx();
+    sfx.setDucked(true);
+    attach(sfx, context);
+    const master = context.nodes[0] as FakeGain;
+    expect(master.gain.value).toBe(0);
+    expect(targets(master.gain)).toEqual([]);
+
+    oneShots(sfx);
+    expect(context.nodes).toHaveLength(1);
+
+    sfx.setDucked(false);
+    expect(targets(master.gain)).toEqual([to(1)]);
+  });
+});

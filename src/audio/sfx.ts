@@ -189,17 +189,19 @@ export function createSfx(): Sfx & {
   attach(context: AudioContext, destination: AudioNode): void;
 } {
   let deck: Deck | null = null;
+  let ducked = false;
   const motor = continuous(() => deck, createMotor, 0.05);
   const brush = continuous(() => deck, createBrush, 0.08);
 
-  /** Builds a one-shot, unless there is nothing to build it on. */
+  /** Builds a one-shot, unless there is nothing to build it on or it must not be heard. */
   function play(sound: (deck: Deck, now: number) => void): void {
-    if (deck) sound(deck, deck.context.currentTime);
+    if (deck && !ducked) sound(deck, deck.context.currentTime);
   }
 
   return {
     attach(context, destination) {
-      const master = createGain(context, 1);
+      // Ducked already: silent from the start, with no fade for anything to leak through.
+      const master = createGain(context, ducked ? 0 : 1);
       master.connect(destination);
       deck = {context, master, noise: createNoise(context)};
       motor.resume();
@@ -258,6 +260,10 @@ export function createSfx(): Sfx & {
       });
     },
 
-    setDucked() {},
+    setDucked(next) {
+      if (next === ducked) return;
+      ducked = next;
+      deck?.master.gain.setTargetAtTime(ducked ? 0 : 1, deck.context.currentTime, 0.01);
+    },
   };
 }
