@@ -116,10 +116,25 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     set({spotify: status});
   };
 
-  const toast = (text: string, tone: 'info' | 'warn' = 'info'): void => {
+  /** Says something for a few seconds; with `lasts` 0, until it is dismissed. Returns its id. */
+  const toast = (text: string, tone: 'info' | 'warn' = 'info', lasts = 4600): number => {
     const id = Date.now() + Math.random();
     set({toasts: [...get().toasts, {id, text, tone}]});
-    window.setTimeout(() => actions.dismissToast(id), 4600);
+    if (lasts > 0) window.setTimeout(() => actions.dismissToast(id), lasts);
+    return id;
+  };
+
+  /**
+   * A new look or quality can take the graphics card seconds the first time, with the picture
+   * standing still: past a third of a second, say what is going on until it is there.
+   */
+  const whileGettingReady = (ready: Promise<void>, text: string): void => {
+    let note = 0;
+    const slow = window.setTimeout(() => (note = toast(text, 'info', 0)), 350);
+    void ready.finally(() => {
+      window.clearTimeout(slow);
+      if (note) actions.dismissToast(note);
+    });
   };
 
   let refusalTimer = 0;
@@ -444,14 +459,14 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     },
     setLook(look) {
       saved.look = look;
-      world.setLook(look);
+      whileGettingReady(world.setLook(look), 'Getting the new look ready…');
       set({look});
       persist();
     },
     setQuality(quality) {
       saved.quality = quality;
       const next = quality === 'auto' ? firstQuality() : quality;
-      world.setQuality(next);
+      whileGettingReady(world.setQuality(next), 'Getting the picture ready…');
       set({quality: next, autoQuality: quality === 'auto'});
       persist();
     },
@@ -469,7 +484,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     const next: Quality | null =
       get().quality === 'high' ? 'medium' : get().quality === 'medium' ? 'low' : null;
     if (!next) return;
-    world.setQuality(next);
+    void world.setQuality(next);
     set({quality: next});
   };
 
@@ -966,8 +981,11 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
     window.__tt = {deck, send, world, stage, hand, engine, spotify, store: useApp, tweens};
   }
 
+  // The shaders of everything in the room, made ready before the first frame has to wait for them.
+  await world.settle();
+  set({progress: 0.95});
   world.start();
-  // Let the first frames compile their shaders before the entry button lights up.
+  // And the few that only the first frames can ask for, before the entry button lights up.
   await tweens.wait(0.6);
   set({phase: 'ready', progress: 1});
 }

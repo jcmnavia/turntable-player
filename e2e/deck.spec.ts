@@ -109,3 +109,41 @@ test('a link to a record opens with its jacket in hand', async ({page}) => {
   expect((await peek(page)).inHand).toBe('fleetwood-mac-rumours');
   await expect(page.getByRole('button', {name: 'Play side A'})).toBeVisible();
 });
+
+test('a change of quality does not hold the deck up while the graphics card gets ready', async ({
+  page,
+}) => {
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const state = () =>
+    page.evaluate(() => {
+      const tt = (window as any).__tt;
+      return {
+        settling: tt.world.settling as number,
+        drawn: tt.world.renderer.info.render.calls as number,
+        time: tt.deck.time as number,
+      };
+    });
+  // The graphics card takes as long as the test says over the new shaders.
+  await page.evaluate(() => {
+    const tt = (window as any).__tt;
+    tt.world.runtime.compile = () =>
+      new Promise<void>((resolve) => ((window as any).__shadersReady = resolve));
+  });
+  await page.getByRole('button', {name: 'Settings'}).click();
+  await page.getByRole('radio', {name: 'Low'}).click({force: true});
+  await expect.poll(async () => (await state()).settling).toBe(1);
+
+  // Meanwhile nothing is drawn, the deck's time goes on, and the page says what it is doing.
+  const before = await state();
+  await page.waitForTimeout(700);
+  const during = await state();
+  expect(during.drawn).toBe(before.drawn);
+  expect(during.time).toBeGreaterThan(before.time + 0.4);
+  await expect(page.getByText('Getting the picture ready…')).toBeVisible();
+
+  await page.evaluate(() => (window as any).__shadersReady());
+  await expect.poll(async () => (await state()).settling).toBe(0);
+  await expect.poll(async () => (await state()).drawn).toBeGreaterThan(during.drawn);
+  await expect(page.getByText('Getting the picture ready…')).toBeHidden();
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+});

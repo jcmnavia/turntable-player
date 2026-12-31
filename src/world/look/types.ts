@@ -16,6 +16,12 @@ export type Practical = 'lamp' | 'strobe' | 'target' | 'meters';
 export interface LookRuntime {
   /** Draws one frame. */
   render(): void;
+  /**
+   * Has the graphics card make ready whatever the next frames need, in the background. A look
+   * that is new, or changed in quality, means new shaders for everything in the room, and the
+   * first `render` would otherwise wait seconds for them with the whole page held up.
+   */
+  compile(): Promise<void>;
   setQuality(quality: Quality): void;
   /** Brightness 0..1 of a practical light. */
   setPractical(light: Practical, level: number): void;

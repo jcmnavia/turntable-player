@@ -464,6 +464,12 @@ function installRoom({renderer, scene, camera}: LookHost, mood: Mood): LookRunti
       pipeline.render();
     },
 
+    async compile() {
+      await scenePass.compileAsync(renderer);
+      // The pass the ambient occlusion reads is drawn at the highest quality only.
+      if (quality === 'high') await prePass.compileAsync(renderer);
+    },
+
     setQuality(next) {
       quality = next;
       sun.castShadow = next !== 'low';

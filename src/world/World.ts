@@ -1,4 +1,4 @@
-import {PerspectiveCamera, Scene, Timer, WebGPURenderer} from 'three/webgpu';
+import {PerspectiveCamera, Scene, Timer, WebGPURenderer, type Object3D} from 'three/webgpu';
 import type {Quality} from '../state/types';
 import {createBuildContext, rematerial} from './build';
 import {CameraRig} from './camera';
@@ -35,7 +35,10 @@ export class World {
   private readonly frames = new Set<(dt: number, time: number) => void>();
   private readonly practicals = new Map<string, number>();
   private running = false;
-  private hiddenTimer = 0;
+  private hidden = false;
+  /** Looks and qualities still being made ready: nothing is drawn until they are. */
+  private settling = 0;
+  private stepTimer = 0;
   /** Seconds the world has run, drawn or not. */
   private elapsed = 0;
   /** Frame times of the last couple of seconds, for stepping quality down. */
@@ -83,9 +86,10 @@ export class World {
     return () => this.frames.delete(callback);
   }
 
-  setLook(id: LookId): void {
+  /** Resolves when the room is drawn in the new look. */
+  setLook(id: LookId): Promise<void> {
     const next = getLook(id);
-    if (next === this.look) return;
+    if (next === this.look) return Promise.resolve();
     this.pointer.clearHover();
     this.runtime.dispose();
     this.look = next;
@@ -93,12 +97,43 @@ export class World {
     this.runtime = next.install({renderer: this.renderer, scene: this.scene, camera: this.camera});
     this.runtime.setQuality(this.quality);
     for (const [name, level] of this.practicals) this.runtime.setPractical(name as never, level);
+    return this.settle();
   }
 
-  setQuality(quality: Quality): void {
+  /** Resolves when the room is drawn at the new quality. */
+  setQuality(quality: Quality): Promise<void> {
+    if (quality === this.quality) return Promise.resolve();
     this.quality = quality;
     this.runtime.setQuality(quality);
     this.resize();
+    return this.settle();
+  }
+
+  /**
+   * Has the graphics card make everything in the room ready for the look and quality set, in
+   * the background: the first time, a driver can take seconds over the shaders. Meanwhile the
+   * last picture stays up, time goes on (`onFrame`), and the page is not held up. Call it once
+   * before `start` as well, so that the first frame does not have to wait either.
+   */
+  async settle(): Promise<void> {
+    this.settling++;
+    this.pace();
+    // Also what the camera does not see just now: the next view must not have to wait for it.
+    const culled: Object3D[] = [];
+    this.scene.traverse((object) => {
+      if (!object.frustumCulled) return;
+      object.frustumCulled = false;
+      culled.push(object);
+    });
+    try {
+      await this.runtime.compile();
+    } catch {
+      // What could not be made ready ahead of time is made ready by the frame that needs it.
+    } finally {
+      for (const object of culled) object.frustumCulled = true;
+      this.settling--;
+      this.pace();
+    }
   }
 
   /** Brightness 0..1 of a light the app controls. */
@@ -111,38 +146,43 @@ export class World {
   start(): void {
     if (this.running) return;
     this.running = true;
-    this.timer.reset();
-    void this.renderer.setAnimationLoop(this.tick);
+    this.pace();
   }
 
   stop(): void {
     this.running = false;
-    void this.renderer.setAnimationLoop(null);
-    window.clearInterval(this.hiddenTimer);
+    this.pace();
+  }
+
+  /** A hidden tab gets no frames: see `pace`. */
+  setHidden(hidden: boolean): void {
+    this.hidden = hidden;
+    this.pace();
   }
 
   /**
-   * A hidden tab gets no frames. The world then stops drawing and keeps time with a timer
-   * instead, so whatever listens to `onFrame` (the deck, the music's sequencing) carries on.
+   * Draws every frame while there is something to show. While the tab is hidden, or a look is
+   * being made ready, the world stops drawing and keeps time with a timer instead, so whatever
+   * listens to `onFrame` (the deck, the music's sequencing) carries on.
    */
-  setHidden(hidden: boolean): void {
-    window.clearInterval(this.hiddenTimer);
-    if (!this.running) return;
-    if (!hidden) {
-      this.timer.reset();
-      void this.renderer.setAnimationLoop(this.tick);
-      return;
-    }
-    void this.renderer.setAnimationLoop(null);
+  private pace(): void {
+    window.clearInterval(this.stepTimer);
+    const drawing = this.running && !this.hidden && this.settling === 0;
+    if (drawing) this.timer.reset();
+    void this.renderer.setAnimationLoop(drawing ? this.tick : null);
+    if (drawing || !this.running) return;
     let last = performance.now();
-    this.hiddenTimer = window.setInterval(() => {
-      const now = performance.now();
-      // Browsers slow a hidden tab's timers to about one a second.
-      const dt = Math.min((now - last) / 1000, 1.5);
-      last = now;
-      this.elapsed += dt;
-      for (const frame of this.frames) frame(dt, this.elapsed);
-    }, 250);
+    this.stepTimer = window.setInterval(
+      () => {
+        const now = performance.now();
+        const dt = Math.min((now - last) / 1000, 1.5);
+        last = now;
+        this.elapsed += dt;
+        for (const frame of this.frames) frame(dt, this.elapsed);
+      },
+      // Browsers slow a hidden tab's timers to about one a second anyway.
+      this.hidden ? 250 : 50,
+    );
   }
 
   dispose(): void {

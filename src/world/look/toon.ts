@@ -215,6 +215,8 @@ function installToon({renderer, scene, camera}: LookHost): LookRuntime {
       pipeline.render();
     },
 
+    compile: () => inked.compileAsync(renderer),
+
     setQuality(quality) {
       sun.castShadow = quality !== 'low';
     },
