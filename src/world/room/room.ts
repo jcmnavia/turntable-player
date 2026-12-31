@@ -257,7 +257,9 @@ function buildLamp(ctx: BuildContext): {group: Group; bulb: Mesh; switch: Group}
 
   // Three spokes carry the shade from the socket.
   const armY = 0.304;
-  const reach = SHADE.wide - ((SHADE.wide - SHADE.narrow) * (armY - SHADE.bottom)) / SHADE.height;
+  const taper = (SHADE.wide - SHADE.narrow) / SHADE.height;
+  // Just short of the fabric, so their ends do not show through it.
+  const reach = SHADE.wide - taper * (armY - SHADE.bottom) - 0.0025;
   for (let i = 0; i < 3; i++) {
     const spoke = ctx.part(cylinder(0.0022, reach, 8).rotateZ(-Math.PI / 2), 'brass');
     spoke.rotation.y = (i / 3) * Math.PI * 2 + Math.PI / 6;
@@ -300,8 +302,8 @@ const LEAVES = [
   {turn: 1.9, length: 0.94, arch: 0.85, roll: 0.9},
   {turn: 2.75, length: 0.74, arch: 0.95, roll: -0.6},
   {turn: 3.45, length: 1.1, arch: 0.6, roll: 0.8},
-  {turn: 4.35, length: 0.8, arch: 0.42, roll: 1.25},
-  {turn: 5.2, length: 1, arch: 0.4, roll: -1.1},
+  {turn: 4.35, length: 0.8, arch: 0.3, roll: 1.25},
+  {turn: 5.2, length: 1, arch: 0.3, roll: -1.1},
   {turn: 5.95, length: 0.5, arch: 1.45, roll: 0.3},
   {turn: 0.85, length: 1.05, arch: 0.35, roll: -0.85},
 ] as const;
@@ -317,12 +319,12 @@ function buildLeaf(ctx: BuildContext, spec: (typeof LEAVES)[number]): Group {
   const points = [new Vector3()];
   for (let i = 0; i < steps; i++) {
     const t = (i + 0.5) / steps;
-    const angle = 0.06 + (spec.arch - 0.06) * t * t;
+    const angle = 0.14 + (spec.arch - 0.14) * t * t;
     points.push(points[i].clone().addScaledVector(heading(angle), spec.length / steps));
   }
 
   const group = new Group();
-  group.position.set(out.x * 0.025, SOIL_Y, out.z * 0.025);
+  group.position.set(out.x * 0.055, SOIL_Y, out.z * 0.055);
   group.add(
     ctx.part(
       tube(
