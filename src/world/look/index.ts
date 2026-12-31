@@ -1,10 +1,12 @@
 import type {LookId} from '../types';
 import {createNightLook} from './night';
 import {createStudioLook} from './studio';
+import {createToonLook} from './toon';
 import type {FullLook} from './types';
 
 const makers: Partial<Record<LookId, () => FullLook>> = {
   studio: createStudioLook,
+  toon: createToonLook,
   night: createNightLook,
 };
 

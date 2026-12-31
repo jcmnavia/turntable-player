@@ -1,6 +1,8 @@
 import {
   DataTexture,
   DoubleSide,
+  MeshToonNodeMaterial,
+  NearestFilter,
   Texture,
   type Material,
   type MeshStandardNodeMaterial,
@@ -10,6 +12,7 @@ import type {MaterialSlot} from '../types';
 import {getLook} from '.';
 import {createNightLook} from './night';
 import {createStudioLook} from './studio';
+import {createToonLook} from './toon';
 
 /** Every slot; the type makes a new one fail the type check until it is listed here. */
 const EVERY_SLOT: Record<MaterialSlot, true> = {
@@ -49,14 +52,16 @@ const SLOTS = Object.keys(EVERY_SLOT) as MaterialSlot[];
 
 type Coloured = Material & MeshStandardNodeMaterial;
 
-/** What `setGlowLevel` changes on a glow material. */
+/** What `setGlowLevel` changes on a glow material: a uniform in Toon, emissive elsewhere. */
 function brightness(material: Material): number {
-  return (material as Coloured).emissiveIntensity;
+  const glow = material as Coloured & {brightness?: {value: number}};
+  return glow.brightness?.value ?? glow.emissiveIntensity;
 }
 
 describe.each([
   ['studio', createStudioLook],
   ['night', createNightLook],
+  ['toon', createToonLook],
 ])('the %s look', (id, create) => {
   it('has its id', () => {
     expect(create().id).toBe(id);
@@ -151,9 +156,99 @@ describe('the night look', () => {
   });
 });
 
+describe('the toon look', () => {
+  /** What the ink pass asks of a material before it draws an outline around its mesh. */
+  const inked = (material: Material): boolean => {
+    const toon = material as {isMeshToonMaterial?: boolean; isMeshToonNodeMaterial?: boolean};
+    return toon.isMeshToonMaterial === true || toon.isMeshToonNodeMaterial === true;
+  };
+
+  it('shades every slot in the same four flat steps', () => {
+    const look = createToonLook();
+    const first = look.material('plinth') as MeshToonNodeMaterial;
+    for (const slot of SLOTS) {
+      const material = look.material(slot) as MeshToonNodeMaterial;
+      expect(material, slot).toBeInstanceOf(MeshToonNodeMaterial);
+      expect(material.gradientMap, slot).toBe(first.gradientMap);
+    }
+    const steps = first.gradientMap as DataTexture;
+    expect(steps.image.width).toBe(4);
+    expect(steps.image.height).toBe(1);
+    const levels = Array.from(steps.image.data as Uint8Array, (value) => value / 255);
+    [0.45, 0.72, 0.9, 1].forEach((level, i) => expect(levels[i]).toBeCloseTo(level, 2));
+    expect(steps.magFilter).toBe(NearestFilter);
+    expect(steps.minFilter).toBe(NearestFilter);
+    expect(steps.generateMipmaps).toBe(false);
+  });
+
+  it('paints the slots in its own flat palette', () => {
+    const look = createToonLook();
+    const hex = (slot: MaterialSlot): string =>
+      (look.material(slot) as Coloured).color.getHexString();
+    expect(hex('plinth')).toBe('f7efe2');
+    expect(hex('accent')).toBe('ff6a3d');
+    expect(hex('rug')).toBe('7b6fe0');
+    expect(hex('black')).toBe('2b2740');
+  });
+
+  it('keeps the cover clear', () => {
+    const cover = createToonLook().material('acrylic');
+    expect(cover.transparent).toBe(true);
+    expect(cover.opacity).toBe(0.22);
+    expect(cover.depthWrite).toBe(false);
+    expect(cover.side).toBe(DoubleSide);
+  });
+
+  it('inks solid parts and leaves clear, printed and glowing ones alone', () => {
+    const look = createToonLook();
+    const clear = look.material('acrylic');
+    const print = look.material('ink', {map: new Texture(), cutout: true});
+    for (const slot of SLOTS) {
+      expect(inked(look.material(slot)), slot).toBe(slot !== 'acrylic');
+    }
+    expect(inked(look.glowMaterial('#ff5a1f'))).toBe(false);
+    expect(inked(print)).toBe(false);
+    // The pointer must not give them an outline.
+    expect(inked(look.hover(clear))).toBe(false);
+    expect(inked(look.hover(print))).toBe(false);
+    expect(inked(look.hover(look.material('key')))).toBe(true);
+  });
+
+  it('shows a glow at a quarter of its colour when off and all of it when on', () => {
+    const look = createToonLook();
+    const glow = look.glowMaterial('#ff5a1f');
+    expect(brightness(glow)).toBe(0.25);
+    look.setGlowLevel(glow, 1);
+    expect(brightness(glow)).toBe(1);
+    look.setGlowLevel(glow, 0.5);
+    expect(brightness(glow)).toBe(0.625);
+    look.setGlowLevel(glow, 0);
+    expect(brightness(glow)).toBe(0.25);
+  });
+
+  it('lights a glow that is under the pointer', () => {
+    const look = createToonLook();
+    const glow = look.glowMaterial('#ff5a1f');
+    const lit = look.hover(glow);
+    look.setGlowLevel(lit, 1);
+    expect(brightness(lit)).toBe(1);
+    expect(brightness(glow)).toBe(1);
+  });
+
+  it('is 12 % lighter under the pointer', () => {
+    const look = createToonLook();
+    const material = look.material('rug') as Coloured;
+    const lit = look.hover(material) as Coloured;
+    expect(lit.color.r).toBeCloseTo(material.color.r * 1.12);
+    expect(lit.color.g).toBeCloseTo(material.color.g * 1.12);
+    expect(lit.color.b).toBeCloseTo(material.color.b * 1.12);
+  });
+});
+
 describe('getLook', () => {
   it('gives the look asked for', () => {
     expect(getLook('studio').id).toBe('studio');
     expect(getLook('night').id).toBe('night');
+    expect(getLook('toon').id).toBe('toon');
   });
 });
